@@ -8,52 +8,67 @@ runConfig:
   cpu: 1
   memoryMiB: 512
 
-# Proměnné prostředí. Citlivé hodnoty ukládejte do Secret Manageru a
-# odkazujte přes `secret:`. Hodnoty s NEXT_PUBLIC_ prefixem jsou dostupné i v prohlížeči.
 env:
+  # ---- Veřejné / necitlivé hodnoty (klidně v gitu) ----
   - variable: NEXT_PUBLIC_BASE_URL
     value: https://akce.faktaoklimatu.cz
-    availability:
-      - BUILD
-      - RUNTIME
+    availability: [BUILD, RUNTIME]
 
+  # Firebase web konfigurace je veřejná (zapéká se do prohlížečového kódu),
+  # proto musí být dostupná i při BUILD.
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: AIzaSyC81VvkGG_1XboGDYwkVJWwkfpeNQGxxjE
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: cz-fakta-o-klimatu-akce.firebaseapp.com
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: cz-fakta-o-klimatu-akce
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: cz-fakta-o-klimatu-akce.firebasestorage.app
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    value: "1002857488046"
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: "1:1002857488046:web:08077ca6306a5f77f8573f"
+    availability: [BUILD, RUNTIME]
+
+  # ---- Admin / provoz ----
   - variable: ADMIN_ALLOWED_DOMAIN
     value: faktaoklimatu.cz
-    availability:
-      - RUNTIME
+    availability: [RUNTIME]
+  - variable: ADMIN_NOTIFY_EMAIL
+    value: michal.berg@faktaoklimatu.cz
+    availability: [RUNTIME]
 
-  # --- Firebase (klient) ---
-  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
-    secret: NEXT_PUBLIC_FIREBASE_API_KEY
-  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
-    secret: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
-  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
-    secret: NEXT_PUBLIC_FIREBASE_PROJECT_ID
-  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
-    secret: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
-  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
-    secret: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
-  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
-    secret: NEXT_PUBLIC_FIREBASE_APP_ID
-
-  # --- SMTP (Google Workspace) ---
+  # ---- SMTP (Google Workspace) – necitlivé, heslo je secret níže ----
   - variable: SMTP_HOST
-    secret: SMTP_HOST
+    value: smtp.gmail.com
+    availability: [RUNTIME]
   - variable: SMTP_PORT
-    secret: SMTP_PORT
+    value: "465"
+    availability: [RUNTIME]
   - variable: SMTP_USER
-    secret: SMTP_USER
+    value: akce@faktaoklimatu.cz
+    availability: [RUNTIME]
+  - variable: SMTP_FROM
+    value: "Fakta o klimatu <akce@faktaoklimatu.cz>"
+    availability: [RUNTIME]
+
+  # ---- Ecomail ----
+  - variable: ECOMAIL_LIST_ID
+    value: "12"
+    availability: [RUNTIME]
+
+  # ---- Tajné hodnoty – uložit do Secret Manageru ----
+  # firebase apphosting:secrets:set SMTP_PASS
+  # firebase apphosting:secrets:set ECOMAIL_API_KEY
+  # firebase apphosting:secrets:set SLACK_WEBHOOK_URL
   - variable: SMTP_PASS
     secret: SMTP_PASS
-  - variable: SMTP_FROM
-    secret: SMTP_FROM
-
-  # --- Ecomail ---
   - variable: ECOMAIL_API_KEY
     secret: ECOMAIL_API_KEY
-  - variable: ECOMAIL_LIST_ID
-    secret: ECOMAIL_LIST_ID
-
-  # --- Slack ---
   - variable: SLACK_WEBHOOK_URL
     secret: SLACK_WEBHOOK_URL
