@@ -1,0 +1,121 @@
+import { z } from "zod";
+import type { AgeCategory, BulkRow } from "./types";
+
+export const ageCategorySchema = z.union([
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+]);
+
+export const registrationSchema = z.object({
+  firstName: z.string().trim().min(1, "Vyplňte jméno."),
+  lastName: z.string().trim().min(1, "Vyplňte příjmení."),
+  email: z.string().trim().email("Zadejte platný e-mail."),
+  aboutYou: z.string().trim().optional(),
+  ageCategory: ageCategorySchema,
+  newsletterConsent: z.boolean(),
+  utm: z
+    .object({
+      source: z.string().optional(),
+      medium: z.string().optional(),
+      campaign: z.string().optional(),
+      term: z.string().optional(),
+      content: z.string().optional(),
+    })
+    .optional(),
+});
+
+export const eventSchema = z.object({
+  name: z.string().trim().min(1, "Vyplňte název akce."),
+  eventType: z.enum([
+    "webinar",
+    "workshop-scenarioveho-planovani",
+    "workshop-mapovani-akteru",
+    "hackathon",
+    "world-cafe-workshop",
+    "zive-nahravani-podcastu",
+    "kratkodoby-kurz",
+    "dlouhodoby-kurz",
+  ]),
+  slug: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9-]+$/, "Slug smí obsahovat jen malá písmena, číslice a pomlčky."),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Neplatné datum."),
+  startTime: z.string().regex(/^\d{2}:\d{2}$/, "Neplatný čas začátku."),
+  endTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional()
+    .or(z.literal("")),
+  location: z.string().trim().min(1, "Vyplňte místo konání."),
+  isOnline: z.boolean(),
+  isOpjak: z.boolean(),
+  descriptionHtml: z.string(),
+  lecturers: z.string().optional(),
+  moreInfoUrl: z.string().url("Neplatná URL.").optional().or(z.literal("")),
+  outputTypeAndNumber: z.string().optional(),
+  capacity: z.coerce.number().int().min(1, "Kapacita musí být alespoň 1."),
+  registrationClosed: z.boolean(),
+  substitutesOnly: z.boolean(),
+  registrationDeadline: z.string().optional().or(z.literal("")),
+  ogImageUrl: z.string().url("Neplatná URL.").optional().or(z.literal("")),
+  confirmationEmailText: z.string().min(1),
+  substituteEmailText: z.string().min(1),
+});
+
+export type EventFormValues = z.infer<typeof eventSchema>;
+
+const scale = z.coerce.number().int().min(1).max(5);
+
+export const feedbackSchema = z.object({
+  q1: scale,
+  q2: scale,
+  q3: scale,
+  q4: scale,
+  q5: z.string().trim().optional(),
+  q6: z.string().trim().optional(),
+  email: z.string().trim().email("Zadejte platný e-mail.").optional().or(z.literal("")),
+  newsletterConsent: z.boolean(),
+});
+
+/**
+ * Parsuje textarea hromadného importu.
+ * Řádek: "Jméno, Příjmení, email, věk(1/2/3)".
+ * Vrací úspěšně rozparsované řádky a chyby s číslem řádku.
+ */
+export function parseBulkRows(text: string): {
+  rows: BulkRow[];
+  errors: { line: number; message: string }[];
+} {
+  const rows: BulkRow[] = [];
+  const errors: { line: number; message: string }[] = [];
+  const lines = text.split(/\r?\n/);
+
+  lines.forEach((raw, idx) => {
+    const line = raw.trim();
+    if (!line) return;
+    const parts = line.split(/[,;\t]/).map((p) => p.trim());
+    if (parts.length < 4) {
+      errors.push({ line: idx + 1, message: "Očekávám 4 položky oddělené čárkou." });
+      return;
+    }
+    const [firstName, lastName, email, ageRaw] = parts;
+    const age = parseInt(ageRaw, 10);
+    if (!firstName || !lastName) {
+      errors.push({ line: idx + 1, message: "Chybí jméno nebo příjmení." });
+      return;
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      errors.push({ line: idx + 1, message: `Neplatný e-mail: ${email}` });
+      return;
+    }
+    if (![1, 2, 3].includes(age)) {
+      errors.push({ line: idx + 1, message: "Věk musí být 1, 2 nebo 3." });
+      return;
+    }
+    rows.push({ firstName, lastName, email, ageCategory: age as AgeCategory });
+  });
+
+  return { rows, errors };
+}

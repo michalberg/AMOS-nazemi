@@ -1,0 +1,122 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getEventById } from "@/lib/events";
+import { listRegistrationsByEvent } from "@/lib/registrations";
+import { EVENT_TYPE_LABELS } from "@/lib/types";
+import { formatEventDate, registrationCloseAt } from "@/lib/utils";
+import ParticipantsTable from "./ParticipantsTable";
+import BulkAddForm from "./BulkAddForm";
+import SendEmailForm from "./SendEmailForm";
+import SendFeedbackEmailForm from "./SendFeedbackEmailForm";
+import DeleteEventButton from "./DeleteEventButton";
+import {
+  defaultFeedbackEmail,
+  EVENT_NAME_TOKEN,
+  FEEDBACK_LINK_TOKEN,
+  feedbackSubject,
+} from "@/lib/constants";
+
+export const dynamic = "force-dynamic";
+
+export default async function EventDetailPage({
+  params,
+}: {
+  params: { id: string };
+}) {
+  const event = await getEventById(params.id);
+  if (!event) notFound();
+  const regs = await listRegistrationsByEvent(params.id);
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? "https://akce.faktaoklimatu.cz";
+
+  const active = regs.filter((r) => r.status !== "cancelled");
+  const participants = active.filter((r) => r.status === "participant");
+  const substitutes = active.filter((r) => r.status === "substitute");
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <Link href="/admin" className="text-sm text-accent hover:underline">
+          ← Zpět na seznam
+        </Link>
+        <div className="mt-2">
+          <p className="text-sm uppercase tracking-wide text-accent">
+            {EVENT_TYPE_LABELS[event.eventType]}
+          </p>
+          <h1 className="text-2xl font-bold text-dark">{event.name}</h1>
+          {event.substitutesOnly ? (
+            <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+              Režim „pouze náhradníci" je zapnutý
+            </span>
+          ) : null}
+          <p className="mt-1 text-muted">
+            {formatEventDate(event)} · {event.isOnline ? "online" : event.location}
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            Registrace do: {registrationCloseAt(event).toLocaleString("cs-CZ")}
+          </p>
+          <p className="mt-1 text-sm">
+            Veřejná stránka:{" "}
+            <Link href={`/akce/${event.slug}`} className="text-accent hover:underline" target="_blank">
+              /akce/{event.slug}
+            </Link>
+          </p>
+        </div>
+
+        {/* Ovládací řádek: obsazenost + akce */}
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="rounded-lg bg-white px-4 py-2 text-center shadow-sm">
+            <div className="text-xl font-bold text-dark">
+              {event.participantCount}/{event.capacity}
+            </div>
+            <div className="text-xs text-muted">obsazenost</div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={`/admin/akce/${event.id}/edit`}
+              className="rounded-lg border border-accent px-3 py-2 text-sm font-medium text-accent hover:bg-accent/5"
+            >
+              Upravit
+            </Link>
+            <Link
+              href={`/admin/akce/${event.id}/zpetna-vazba`}
+              className="rounded-lg border border-accent px-3 py-2 text-sm font-medium text-accent hover:bg-accent/5"
+            >
+              Zpětná vazba
+            </Link>
+            <a
+              href={`/admin/akce/${event.id}/prezencni-listina`}
+              className="rounded-lg bg-accent px-3 py-2 text-sm font-bold text-white hover:bg-accent/90"
+            >
+              Prezenční listina (PDF)
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <ParticipantsTable
+        eventId={event.id}
+        participants={participants}
+        substitutes={substitutes}
+        capacity={event.capacity}
+      />
+
+      <BulkAddForm eventId={event.id} />
+
+      <SendEmailForm eventId={event.id} defaultSubject={`Informace k akci ${event.name}`} />
+
+      <SendFeedbackEmailForm
+        eventId={event.id}
+        defaultSubject={feedbackSubject(event.name)}
+        defaultBody={defaultFeedbackEmail()
+          .split(EVENT_NAME_TOKEN)
+          .join(event.name)
+          .split(FEEDBACK_LINK_TOKEN)
+          .join(`${baseUrl}/zpetna-vazba/${event.slug}`)}
+      />
+
+      <div className="border-t border-black/10 pt-6">
+        <DeleteEventButton eventId={event.id} eventName={event.name} />
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,43 @@
+import { createElement } from "react";
+import { NextRequest, NextResponse } from "next/server";
+import { renderToBuffer } from "@react-pdf/renderer";
+import { getSessionUser } from "@/lib/auth";
+import { getEventById } from "@/lib/events";
+import { listRegistrationsByEvent } from "@/lib/registrations";
+import { AttendanceSheet } from "@/lib/pdf/AttendanceSheet";
+import { slugify } from "@/lib/utils";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET(
+  _req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ error: "Nepřihlášeno." }, { status: 401 });
+  }
+
+  const event = await getEventById(params.id);
+  if (!event) {
+    return NextResponse.json({ error: "Akce nenalezena." }, { status: 404 });
+  }
+
+  const regs = await listRegistrationsByEvent(params.id);
+  const participants = regs.filter((r) => r.status === "participant");
+
+  const buffer = await renderToBuffer(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    createElement(AttendanceSheet, { event, participants }) as any
+  );
+
+  const filename = `prezencni-listina-${slugify(event.name)}.pdf`;
+  return new NextResponse(new Uint8Array(buffer), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `inline; filename="${filename}"`,
+    },
+  });
+}
