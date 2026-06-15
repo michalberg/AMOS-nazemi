@@ -1,15 +1,18 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { Font } from "@react-pdf/renderer";
 import { DEJAVU_SANS_B64, DEJAVU_SANS_BOLD_B64 } from "@/lib/pdf/assets";
 
-// Registrace fontu DejaVu pro PDF. Voláme až z route handleru těsně před
-// renderToBuffer – na úrovni modulu (AttendanceSheet) se v App Hosting standalone
-// buildu registrace nepropsala do FontStore instance, kterou používá render
-// (chyba "Could not resolve font for DejaVu, fontWeight 400"). Base64 fontů je
-// zapečený v assets.ts; @react-pdf neumí načíst font z data URL, proto ho
-// zapisujeme do /tmp a registrujeme přes reálnou cestu k souboru.
+// Registrace fontu DejaVu na KONKRÉTNÍ instanci FontStore (Font) – tu musí předat
+// volající ze stejného dynamického import()u @react-pdf/renderer, jaký použije pro
+// renderToBuffer. Jinak (statický import) Next v standalone buildu rozdělí import
+// na dvě instance FontStore a render font nevidí ("Could not resolve font").
+// @react-pdf neumí načíst font z data URL, proto zapečený base64 zapisujeme do /tmp
+// a registrujeme přes cestu k souboru.
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type FontStore = { register: (data: any) => void };
+
 let registered = false;
 
 function writeFontToTmp(name: string, b64: string): string {
@@ -18,7 +21,7 @@ function writeFontToTmp(name: string, b64: string): string {
   return p;
 }
 
-export function registerPdfFonts(): void {
+export function registerPdfFontsOn(Font: FontStore): void {
   if (registered) return;
   Font.register({
     family: "DejaVu",
