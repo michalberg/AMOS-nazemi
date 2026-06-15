@@ -1,5 +1,6 @@
 import { createElement } from "react";
 import { NextRequest, NextResponse } from "next/server";
+import { Font, renderToBuffer } from "@react-pdf/renderer";
 import { getSessionUser } from "@/lib/auth";
 import { getEventById } from "@/lib/events";
 import { listRegistrationsByEvent } from "@/lib/registrations";
@@ -29,13 +30,8 @@ export async function GET(
 
   let buffer: Buffer;
   try {
-    // Načíst Font i renderToBuffer z JEDNOHO dynamického import()u – tím je
-    // zaručeno, že registrace fontu i render použijí TUTÉŽ instanci FontStore.
-    // Statický import je Next v standalone buildu rozděloval na dvě instance
-    // (CJS/ESM dual-package), proto render font neviděl.
-    const ReactPDF = await import("@react-pdf/renderer");
-    registerPdfFontsOn(ReactPDF.Font);
-    buffer = await ReactPDF.renderToBuffer(
+    registerPdfFontsOn(Font);
+    buffer = await renderToBuffer(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       createElement(AttendanceSheet, { event, participants }) as any
     );
