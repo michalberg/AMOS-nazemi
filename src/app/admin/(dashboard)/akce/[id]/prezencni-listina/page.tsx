@@ -132,9 +132,7 @@ export default async function AttendanceSheetPage({
 
         <p className="mt-2 text-[8px] italic leading-relaxed">* {ATTENDANCE_GDPR_TEXT}</p>
 
-        <div className="mt-2 bg-[#D6E4F0] px-2 py-1 font-bold">Potvrzení uvedených údajů</div>
-        <div className="mt-2 flex justify-between">
-          <span>Datum: ……………………………………</span>
+        <div className="mt-3">
           <span>Podpis lektora: ………………………………………………………………….</span>
         </div>
 
