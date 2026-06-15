@@ -3,7 +3,6 @@
 import { getEventBySlug } from "@/lib/events";
 import {
   createRegistration,
-  listRegistrationsByEvent,
   markEcomailSynced,
 } from "@/lib/registrations";
 import { sendEmail } from "@/lib/email";
@@ -75,16 +74,8 @@ export async function submitRegistration(
 
   const data = parsed.data;
 
-  // Dedup: stejný e-mail se na stejnou akci nepřihlásí podruhé (kromě zrušených).
-  const existing = await listRegistrationsByEvent(event.id);
-  const emailLower = data.email.toLowerCase();
-  if (existing.some((r) => r.status !== "cancelled" && r.email.toLowerCase() === emailLower)) {
-    return {
-      ok: false,
-      fieldErrors: { email: "Na tuto akci už jste s tímto e-mailem přihlášeni." },
-      error: "Na tuto akci už jste s tímto e-mailem přihlášeni.",
-    };
-  }
+  // Pozn.: záměrně NEblokujeme opakovaný e-mail na akci – legitimní je sdílený
+  // e-mail (pár/rodina) nebo přihlášení kolegy. Spam řeší rate limit + honeypot.
 
   // 1) Uložení v transakci → určí status účastník/náhradník
   const result = await createRegistration({
