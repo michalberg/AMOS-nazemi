@@ -13,7 +13,6 @@ import {
 import {
   bulkAddRegistrations,
   changeStatus,
-  getRegistrationById,
   listRegistrationsByEvent,
   updateRegistration,
 } from "@/lib/registrations";

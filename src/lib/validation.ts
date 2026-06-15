@@ -7,11 +7,19 @@ export const ageCategorySchema = z.union([
   z.literal(3),
 ]);
 
+const nameField = (label: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, `Vyplňte ${label}.`)
+    .max(100, `${label[0].toUpperCase()}${label.slice(1)} je příliš dlouhé.`)
+    .regex(/^[^\r\n]+$/, "Pole obsahuje neplatné znaky.");
+
 export const registrationSchema = z.object({
-  firstName: z.string().trim().min(1, "Vyplňte jméno."),
-  lastName: z.string().trim().min(1, "Vyplňte příjmení."),
-  email: z.string().trim().email("Zadejte platný e-mail."),
-  aboutYou: z.string().trim().optional(),
+  firstName: nameField("jméno"),
+  lastName: nameField("příjmení"),
+  email: z.string().trim().email("Zadejte platný e-mail.").max(254, "E-mail je příliš dlouhý."),
+  aboutYou: z.string().trim().max(2000, "Text je příliš dlouhý.").optional(),
   ageCategory: ageCategorySchema,
   newsletterConsent: z.boolean(),
   utm: z
@@ -73,9 +81,9 @@ export const feedbackSchema = z.object({
   q2: scale,
   q3: scale,
   q4: scale,
-  q5: z.string().trim().optional(),
-  q6: z.string().trim().optional(),
-  email: z.string().trim().email("Zadejte platný e-mail.").optional().or(z.literal("")),
+  q5: z.string().trim().max(5000, "Text je příliš dlouhý.").optional(),
+  q6: z.string().trim().max(5000, "Text je příliš dlouhý.").optional(),
+  email: z.string().trim().email("Zadejte platný e-mail.").max(254).optional().or(z.literal("")),
   newsletterConsent: z.boolean(),
 });
 

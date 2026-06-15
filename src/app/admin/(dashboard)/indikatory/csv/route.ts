@@ -6,7 +6,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 function csvCell(value: string): string {
-  const v = value ?? "";
+  let v = value ?? "";
+  // Ochrana proti CSV/formula injection: buňka začínající =, +, -, @ (nebo tab/CR)
+  // by se v Excelu mohla vyhodnotit jako vzorec. Předřadíme apostrof → bere se text.
+  if (/^[=+\-@\t\r]/.test(v)) v = `'${v}`;
   if (/[";\n]/.test(v)) {
     return `"${v.replace(/"/g, '""')}"`;
   }

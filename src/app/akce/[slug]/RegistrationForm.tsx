@@ -96,6 +96,14 @@ export default function RegistrationForm(props: RegistrationFormProps) {
       {UTM_KEYS.map((k) => (
         <input key={k} type="hidden" name={k} value={utm[k] ?? ""} />
       ))}
+      {/* Honeypot proti botům – skryté, lidé nevyplní. Nesmí být type=hidden,
+          aby ho boti viděli jako běžné pole. */}
+      <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
+        <label>
+          Website
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
 
       <div>
         <h2 className="text-xl font-bold text-dark">

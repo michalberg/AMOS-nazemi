@@ -94,11 +94,6 @@ export async function listAllRegistrations(): Promise<RegistrationDoc[]> {
     .sort((a, b) => a.createdAt - b.createdAt);
 }
 
-export async function getRegistrationById(id: string): Promise<RegistrationDoc | null> {
-  const doc = await adminDb.collection(REGS).doc(id).get();
-  return doc.exists ? mapReg(doc.id, doc.data()!) : null;
-}
-
 export async function getRegistrationByToken(
   token: string
 ): Promise<RegistrationDoc | null> {
@@ -147,15 +142,6 @@ export async function changeStatus(
     }
     tx.update(regRef, { status: newStatus });
   });
-}
-
-/** Zruší účast podle cancel tokenu. Vrací zrušenou přihlášku, nebo null. */
-export async function cancelByToken(token: string): Promise<RegistrationDoc | null> {
-  const existing = await getRegistrationByToken(token);
-  if (!existing) return null;
-  if (existing.status === "cancelled") return existing;
-  await changeStatus(existing.id, "cancelled");
-  return { ...existing, status: "cancelled" };
 }
 
 /** Hromadné vložení účastníků (z adminu). Vytvoří je se statusem dle kapacity. */

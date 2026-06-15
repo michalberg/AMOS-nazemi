@@ -3,12 +3,14 @@
 import { getEventBySlug } from "@/lib/events";
 import {
   createRegistration,
+  listRegistrationsByEvent,
   markEcomailSynced,
 } from "@/lib/registrations";
 import { sendEmail } from "@/lib/email";
 import { notifySlack } from "@/lib/slack";
 import { subscribeToEcomail } from "@/lib/ecomail";
 import { registrationSchema } from "@/lib/validation";
+import { checkRateLimit } from "@/lib/rateLimit";
 import { isRegistrationClosed } from "@/lib/utils";
 import {
   applyEmailTokens,
@@ -28,6 +30,17 @@ export async function submitRegistration(
   _prev: SubmitState,
   formData: FormData
 ): Promise<SubmitState> {
+  // Honeypot: skryté pole, které vyplní jen boti. Tváříme se jako úspěch,
+  // ať robot nepozná, že byl odhalen – ale nic neuložíme ani neodešleme.
+  if (String(formData.get("website") ?? "").trim() !== "") {
+    return { ok: true, status: "participant" };
+  }
+
+  // Rate limit podle IP – ochrana proti spamu přihlášek a e-mail bombingu.
+  if (!(await checkRateLimit("registration", { max: 5, windowMs: 15 * 60 * 1000 }))) {
+    return { ok: false, error: "Příliš mnoho pokusů. Zkuste to prosím za chvíli." };
+  }
+
   const slug = String(formData.get("slug") ?? "");
   const event = await getEventBySlug(slug);
   if (!event) return { ok: false, error: "Akce nebyla nalezena." };
@@ -61,6 +74,17 @@ export async function submitRegistration(
   }
 
   const data = parsed.data;
+
+  // Dedup: stejný e-mail se na stejnou akci nepřihlásí podruhé (kromě zrušených).
+  const existing = await listRegistrationsByEvent(event.id);
+  const emailLower = data.email.toLowerCase();
+  if (existing.some((r) => r.status !== "cancelled" && r.email.toLowerCase() === emailLower)) {
+    return {
+      ok: false,
+      fieldErrors: { email: "Na tuto akci už jste s tímto e-mailem přihlášeni." },
+      error: "Na tuto akci už jste s tímto e-mailem přihlášeni.",
+    };
+  }
 
   // 1) Uložení v transakci → určí status účastník/náhradník
   const result = await createRegistration({

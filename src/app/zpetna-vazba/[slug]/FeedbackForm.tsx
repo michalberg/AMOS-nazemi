@@ -84,6 +84,13 @@ export default function FeedbackForm({ slug }: { slug: string }) {
   return (
     <form action={formAction} className="space-y-6">
       <input type="hidden" name="slug" value={slug} />
+      {/* Honeypot proti botům – skryté, lidé nevyplní. */}
+      <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
+        <label>
+          Website
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
 
       {state.error ? (
         <div ref={errorRef} role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">

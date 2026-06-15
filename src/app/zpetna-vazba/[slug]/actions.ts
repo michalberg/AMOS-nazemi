@@ -4,6 +4,7 @@ import { getEventBySlug } from "@/lib/events";
 import { createFeedback } from "@/lib/feedback";
 import { subscribeToEcomail } from "@/lib/ecomail";
 import { feedbackSchema } from "@/lib/validation";
+import { checkRateLimit } from "@/lib/rateLimit";
 
 export interface FeedbackState {
   ok: boolean;
@@ -15,6 +16,15 @@ export async function submitFeedback(
   _prev: FeedbackState,
   formData: FormData
 ): Promise<FeedbackState> {
+  // Honeypot proti botům – tváříme se jako úspěch, nic neuložíme.
+  if (String(formData.get("website") ?? "").trim() !== "") {
+    return { ok: true };
+  }
+
+  if (!(await checkRateLimit("feedback", { max: 10, windowMs: 15 * 60 * 1000 }))) {
+    return { ok: false, error: "Příliš mnoho pokusů. Zkuste to prosím za chvíli." };
+  }
+
   const slug = String(formData.get("slug") ?? "");
   const event = await getEventBySlug(slug);
   if (!event) return { ok: false, error: "Akce nebyla nalezena." };
