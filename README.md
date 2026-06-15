@@ -6,18 +6,20 @@ Webová aplikace pro přihlašování veřejnosti na akce pořádané v rámci p
 
 Každá akce má vlastní veřejnou URL (`/akce/<slug>`) s dynamickými OG tagy,
 registračním formulářem, logikou náhradníků podle kapacity, automatickými
-e-maily, napojením na Ecomail a Slack a administrací včetně exportu PDF
-prezenční listiny dle vzoru OP JAK.
+e-maily, napojením na Ecomail a Slack a administrací včetně prezenční listiny
+dle vzoru OP JAK (HTML stránka k tisku).
+
+**Provoz:** nasazeno na Firebase App Hosting, veřejně na **https://akce.faktaoklimatu.cz**.
 
 ## Tech stack
 
-- **Next.js 14 (App Router, TypeScript)** – SSR na **Firebase App Hosting**
-- **Firestore** – databáze (`events`, `registrations`)
+- **Next.js 14 (App Router, TypeScript)** – SSR na **Firebase App Hosting** (Cloud Run)
+- **Firestore** – databáze (`events`, `registrations`, `rateLimits`)
 - **Firebase Auth** – přihlášení do administrace (Google, omezeno na doménu)
 - **Tailwind CSS** – design dle vizuálního stylu Fakta o klimatu
 - **Nodemailer** – e-maily přes Google Workspace SMTP
-- **@react-pdf/renderer** – PDF prezenční listina
-- **Ecomail API** + **Slack webhook**
+- **Ecomail API** + **Slack webhook** – newsletter a notifikace
+- Prezenční listina = **HTML stránka optimalizovaná pro tisk** (žádný server-side PDF engine)
 
 ## Lokální vývoj
 
@@ -38,36 +40,68 @@ Viz `.env.local.example`. Lokálně je nutné vyplnit:
 - `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` –
   z service account JSON (Project settings → Service accounts → Generate new
   private key). `FIREBASE_PRIVATE_KEY` vlož v uvozovkách i s `\n`.
+  (V produkci se nepoužívají – App Hosting jede na Application Default Credentials.)
 - `SMTP_*` – Google Workspace (`smtp.gmail.com`, port 465). Jako `SMTP_PASS`
-  použij **App Password** účtu `akce@faktaoklimatu.cz`.
+  použij **App Password** odesílacího účtu.
 - `ECOMAIL_API_KEY`, `ECOMAIL_LIST_ID` – z Ecomailu (seznam pro newsletter).
 - `SLACK_WEBHOOK_URL` – Incoming Webhook do kanálu pro notifikace.
 - `ADMIN_ALLOWED_DOMAIN` – povolená doména pro admin (výchozí `faktaoklimatu.cz`).
 
-## Firebase nastavení (jednorázově)
+> **Pozn.:** Odesílatel e-mailů (`SMTP_USER`/`SMTP_FROM`) i kontakt `CONTACT_EMAIL`
+> jsou dočasně nastaveny na `michal.berg@faktaoklimatu.cz`, dokud nevznikne schránka
+> `akce@faktaoklimatu.cz`. Pak je přepnout zpět (`apphosting.yaml` + `src/lib/constants.ts`).
 
-1. **Authentication** → zapnout poskytovatele **Google**.
-2. **Firestore Database** → vytvořit databázi (production mode).
-3. Nasadit pravidla: `firebase deploy --only firestore:rules`
-   (veškerý přístup jde přes server, klientský přístup je zakázán).
+## Produkce – Firebase App Hosting
 
-## Nasazení na Firebase App Hosting
+Projekt: **`cz-fakta-o-klimatu-akce`** · backend **`prihlasovaci-system`** (region `europe-west4`).
+Deploy běží automaticky při pushi do větve `main` propojeného GitHub repozitáře.
 
-1. `firebase experiments:enable webframeworks` (pokud potřeba) a propojit
-   GitHub repozitář přes **App Hosting** v konzoli, nebo:
+### Jednorázové nastavení
+
+1. **App Hosting** → Create backend → propojit GitHub repo, root `/`, live branch `main`.
+2. **Authentication** → zapnout poskytovatele **Google**.
+   - **Authorized domains** musí obsahovat každou doménu, ze které se přihlašuje
+     (`akce.faktaoklimatu.cz` i výchozí `…hosted.app`), jinak `auth/unauthorized-domain`.
+3. **Firestore Database** → vytvořit (production mode), nasadit pravidla:
    ```bash
-   firebase apphosting:backends:create
+   firebase deploy --only firestore:rules   # deny-all, veškerý přístup jde přes server
    ```
-2. Tajné hodnoty ulož do Secret Manageru (názvy odpovídají `apphosting.yaml`):
+4. **Secrety** do Secret Manageru (názvy dle `apphosting.yaml`) + udělit přístup backendu:
    ```bash
-   firebase apphosting:secrets:set SMTP_PASS
-   firebase apphosting:secrets:set ECOMAIL_API_KEY
-   # … atd. pro všechny secret: položky v apphosting.yaml
+   printf '%s' 'HODNOTA' | firebase apphosting:secrets:set SMTP_PASS --data-file - --force
+   #  … stejně pro ECOMAIL_API_KEY, SLACK_WEBHOOK_URL
+   firebase apphosting:secrets:grantaccess SMTP_PASS,ECOMAIL_API_KEY,SLACK_WEBHOOK_URL \
+     --backend prihlasovaci-system
    ```
-3. Push do propojené větve spustí build a deploy (App Hosting používá
-   Application Default Credentials Cloud Runu – server. Firebase Admin SDK
-   tedy nepotřebuje `FIREBASE_PRIVATE_KEY` v produkci).
-4. **Custom doména** `akce.faktaoklimatu.cz` → App Hosting → Domains.
+5. **IAM** – service account App Hostingu (`firebase-app-hosting-compute@…`) potřebuje
+   role *Cloud Datastore User* a *Firebase Authentication Admin*.
+6. **Custom doména** `akce.faktaoklimatu.cz` → App Hosting → Domains; v DNS nastavit záznamy
+   z wizardu (A na App Hosting IP, ne na IP klasického Hostingu, + TXT a CNAME pro cert).
+
+### Deploy / rollout
+
+Push do `main` spustí rollout sám. Ručně (např. po grantaccess) lze vynutit:
+```bash
+firebase apphosting:rollouts:create prihlasovaci-system --git-branch main --force
+```
+> Prázdný commit App Hosting přeskočí („skipped based on rollout triggers“) – pro vynucení
+> použij `rollouts:create`. Při souběhu buildů může API vrátit HTTP 409 „unable to queue“ –
+> stačí opakovat, až se předchozí build dokončí.
+
+Pomocný lokální skript `deploy.sh` (mimo git) obaluje secrets / rules / push.
+
+## Bezpečnost
+
+- **Auth:** session cookie `httpOnly`/`secure`/`sameSite=lax`, ověřená přes Admin SDK
+  (`verifySessionCookie` s `checkRevoked`), přístup omezen na `ADMIN_ALLOWED_DOMAIN`.
+- **Firestore:** pravidla deny-all, veškerý přístup výhradně přes server (Admin SDK).
+- **Veřejné formuláře** (přihláška, zpětná vazba): **honeypot** pole + **rate limit podle IP**
+  (`src/lib/rateLimit.ts`, kolekce `rateLimits`) proti spamu a e-mail bombingu.
+- **CSV export** indikátorů je ošetřen proti formula/CSV injection.
+- **Validace** vstupů (zod) s max délkami; `descriptionHtml` se renderuje jako text (ne HTML).
+
+> Volitelně: ve Firestore konzoli lze na kolekci `rateLimits` (pole `expireAt`)
+> nastavit TTL politiku pro automatický úklid.
 
 ## Datový model
 
@@ -76,8 +110,10 @@ Viz `.env.local.example`. Lokálně je nutné vyplnit:
   pro prezenční listinu.
 - `registrations/{id}` – centrální evidence přihlášek napříč akcemi
   (`eventId`, jméno, e-mail, `ageCategory` 1/2/3, `status`, `utm`, `cancelToken`).
+- `rateLimits/{bucket:ip}` – čítač rate limitu (fixed window).
 
-Věkové kategorie jsou sjednocené dle prezenční listiny OP JAK:
+Status **účastník / náhradník** se určuje atomicky ve Firestore transakci
+(`participantCount` vs. `capacity`). Věkové kategorie dle prezenční listiny OP JAK:
 **1 = 15–29 let, 2 = 30–64 let, 3 = 65 a více let**.
 
 ## Struktura
@@ -87,24 +123,39 @@ src/
   app/
     page.tsx                       # veřejný rozcestník akcí
     akce/[slug]/                   # veřejná stránka akce + formulář (SSR, OG tagy)
-    zrusit/[token]/                # zrušení účasti
+      og/route.tsx                 # dynamický OG obrázek (next/og)
+    zrusit/[token]/                # zrušení účasti přes cancel token
+    zpetna-vazba/[slug]/           # veřejný dotazník zpětné vazby
     admin/login/                   # přihlášení (Google)
     admin/(dashboard)/             # chráněná administrace
       page.tsx                     # seznam akcí s obsazeností
       actions.ts                   # server actions adminu
-      akce/nova/ , akce/[id]/      # založení, detail, editace, PDF route
+      akce/nova/ , akce/[id]/      # založení, detail, editace
+        akce/[id]/prezencni-listina/   # HTML prezenční listina k tisku (page.tsx + PrintButton)
+      indikatory/                  # přehled + CSV export
     api/auth/session/              # vytvoření/zrušení session cookie
-  components/                      # Header, OpjakPublicity, admin/EventForm, RichTextEditor
+  components/                      # Header, OpjakPublicity, admin/EventForm, …
   lib/                             # firebaseAdmin, firebaseClient, auth, events,
-                                   # registrations, email, ecomail, slack, pdf, utils, validation
-public/fonts/                      # DejaVu Sans (čeština v PDF)
+                                   # registrations, email, ecomail, slack, rateLimit,
+                                   # indicators, feedback, utils, validation, constants
+public/fonts/                      # DejaVu Sans – používá OG route (next/og)
 ```
+
+## Prezenční listina
+
+Generuje se jako **HTML stránka k tisku** na `/admin/akce/<id>/prezencni-listina`
+(otevře se v novém tabu, tlačítko **Tisk** → uložit jako PDF). Tisk řeší `@media print`
+(schová admin navigaci), češtinu i fonty zajišťuje prohlížeč. Layout je laděný tak,
+aby se hlavička, patička a ~15 řádků účastníků vešly na jednu A4.
+
+> Historická poznámka: dřívější varianta přes `@react-pdf/renderer` byla opuštěna –
+> ve standalone buildu App Hostingu se balíček (dual-package CJS/ESM) načítal dvakrát,
+> takže render neviděl registrovaný font („Could not resolve font“). HTML k tisku je
+> robustní řešení bez závislosti na PDF enginu.
 
 ## Poznámky
 
-- **Logo v hlavičce** je dočasně textové; po dodání assetu `logofaktakruh.png`
-  jej lze vložit do `src/components/Header.tsx`.
-- **Logo Fakta o klimatu v PDF** je dočasně textové; banner EU + MŠMT se načítá
-  z `faktaoklimatu.cz`. Pro plnou shodu se vzorem lze doplnit lokální logo.
+- **Logo v hlavičce** je dočasně textové; po dodání assetu jej lze vložit do
+  `src/components/Header.tsx`.
 - E-maily přes Workspace SMTP mají denní limit (~2000 příjemců/den). Při větších
   objemech zvaž SMTP relay nebo transakční e-maily přes Ecomail.
