@@ -39,13 +39,15 @@ export async function GET(
     // DOČASNÁ DIAGNOSTIKA: vrátit konkrétní chybu místo generické 500,
     // ať víme, na čem PDF v App Hosting runtime padá (fonty / obrázek / ...).
     const e = err as Error;
-    // Co render-time FontStore reálně vidí:
+    // Co render-time FontStore reálně vidí (interní metody, typovaný cast):
+    const fontStore = Font as unknown as {
+      getRegisteredFontFamilies?: () => string[];
+      getRegisteredFonts?: () => Record<string, { sources?: unknown[] }>;
+    };
     let fontDebug = "";
     try {
-      // @ts-expect-error – interní diagnostické metody FontStore
-      const fams: string[] = Font.getRegisteredFontFamilies?.() ?? [];
-      // @ts-expect-error – interní
-      const reg = Font.getRegisteredFonts?.() ?? {};
+      const fams = fontStore.getRegisteredFontFamilies?.() ?? [];
+      const reg = fontStore.getRegisteredFonts?.() ?? {};
       const dejavuSources = reg?.DejaVu?.sources?.length ?? "n/a";
       fontDebug = `\n\n[debug] registered families: [${fams.join(", ")}] | DejaVu sources: ${dejavuSources}`;
     } catch {
