@@ -94,16 +94,15 @@ export default async function AttendanceSheetPage({
         <table>
           <thead>
             <tr>
-              <th style={{ width: "34%" }}>
+              <th style={{ width: "36%" }}>
                 Jméno a příjmení *<br />
                 (HŮLKOVÝM PÍSMEM)
               </th>
-              <th style={{ width: "20%" }}>
+              <th style={{ width: "22%" }}>
                 Věk<br />
                 (ZAŠKRTNĚTE)
               </th>
-              <th style={{ width: "28%" }}>E-mail</th>
-              <th style={{ width: "18%" }}>Podpis</th>
+              <th style={{ width: "42%" }}>Podpis</th>
             </tr>
           </thead>
           <tbody>
@@ -113,7 +112,6 @@ export default async function AttendanceSheetPage({
                 <td>
                   <AgeCell category={p.ageCategory} />
                 </td>
-                <td>{p.email}</td>
                 <td>&nbsp;</td>
               </tr>
             ))}
@@ -123,7 +121,6 @@ export default async function AttendanceSheetPage({
                 <td>
                   <AgeCell />
                 </td>
-                <td>&nbsp;</td>
                 <td>&nbsp;</td>
               </tr>
             ))}
