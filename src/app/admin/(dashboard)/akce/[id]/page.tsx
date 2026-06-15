@@ -85,9 +85,11 @@ export default async function EventDetailPage({
             </Link>
             <a
               href={`/admin/akce/${event.id}/prezencni-listina`}
+              target="_blank"
+              rel="noopener noreferrer"
               className="rounded-lg bg-accent px-3 py-2 text-sm font-bold text-white hover:bg-accent/90"
             >
-              Prezenční listina (PDF)
+              Prezenční listina
             </a>
           </div>
         </div>
