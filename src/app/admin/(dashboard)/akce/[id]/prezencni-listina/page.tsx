@@ -70,7 +70,7 @@ export default async function AttendanceSheetPage({
         .sheet thead th { background: #D6E4F0; text-align: left; }
         .sheet .meta th { background: #D6E4F0; width: 30%; text-align: left; font-weight: 700; }
         .sheet .meta td, .sheet .meta th { padding: 2px 5px; }
-        .sheet .rows td { height: 30px; }
+        .sheet .rows td { height: 48px; }
         .sheet .age { font-size: 8.5px; line-height: 1.2; }
       `}</style>
 
@@ -132,7 +132,8 @@ export default async function AttendanceSheetPage({
 
         <p className="mt-2 text-[8px] italic leading-relaxed">* {ATTENDANCE_GDPR_TEXT}</p>
 
-        <div className="mt-3">
+        <div className="mt-3 flex justify-between">
+          <span>Číslo listu: ……………………</span>
           <span>Podpis lektora: ………………………………………………………………….</span>
         </div>
 
