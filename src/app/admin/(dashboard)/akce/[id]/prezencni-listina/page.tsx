@@ -14,7 +14,7 @@ import PrintButton from "./PrintButton";
 export const dynamic = "force-dynamic";
 
 // Cílový počet řádků na listině – doplníme prázdné, aby jich bylo vždy aspoň tolik.
-const MIN_ROWS = 10;
+const MIN_ROWS = 15;
 
 function AgeCell({ category }: { category?: AgeCategory }) {
   const opts: [AgeCategory, string][] = [
