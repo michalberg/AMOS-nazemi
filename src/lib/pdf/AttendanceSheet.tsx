@@ -1,9 +1,5 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import {
   Document,
-  Font,
   Image,
   Page,
   StyleSheet,
@@ -18,27 +14,13 @@ import {
   PROJECT_REG_NUMBER,
   PUBLICITY_IMAGE_URL,
 } from "@/lib/constants";
-import { DEJAVU_SANS_B64, DEJAVU_SANS_BOLD_B64, FAKTA_LOGO } from "@/lib/pdf/assets";
+import { FAKTA_LOGO } from "@/lib/pdf/assets";
 
 // Logo jako data URL stačí (Image data URL @react-pdf zvládá).
+// Registrace fontu "DejaVu" se dělá v route handleru těsně před renderem
+// (viz registerPdfFonts) – na úrovni modulu se v App Hosting standalone buildu
+// nepropsala do té instance FontStore, kterou používá renderToBuffer.
 const faktaLogoDataUrl = FAKTA_LOGO;
-
-// Fonty: @react-pdf v běhu App Hostingu (standalone) neumí načíst font z data URL
-// ("Could not resolve font"). Zapíšeme proto base64 (zapečený v assets.ts) do
-// /tmp a registrujeme přes reálnou cestu k souboru, kterou loader zvládá.
-function writeFontToTmp(name: string, b64: string): string {
-  const p = path.join(os.tmpdir(), name);
-  fs.writeFileSync(p, Buffer.from(b64, "base64"));
-  return p;
-}
-
-Font.register({
-  family: "DejaVu",
-  fonts: [
-    { src: writeFontToTmp("DejaVuSans.ttf", DEJAVU_SANS_B64) },
-    { src: writeFontToTmp("DejaVuSans-Bold.ttf", DEJAVU_SANS_BOLD_B64), fontWeight: 700 },
-  ],
-});
 
 const BLUE = "#D6E4F0";
 const BORDER = "#333333";

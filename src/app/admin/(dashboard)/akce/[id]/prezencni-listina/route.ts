@@ -1,10 +1,11 @@
 import { createElement } from "react";
 import { NextRequest, NextResponse } from "next/server";
-import { renderToBuffer } from "@react-pdf/renderer";
+import { Font, renderToBuffer } from "@react-pdf/renderer";
 import { getSessionUser } from "@/lib/auth";
 import { getEventById } from "@/lib/events";
 import { listRegistrationsByEvent } from "@/lib/registrations";
 import { AttendanceSheet } from "@/lib/pdf/AttendanceSheet";
+import { registerPdfFonts } from "@/lib/pdf/registerFonts";
 import { slugify } from "@/lib/utils";
 
 export const runtime = "nodejs";
@@ -29,6 +30,7 @@ export async function GET(
 
   let buffer: Buffer;
   try {
+    registerPdfFonts();
     buffer = await renderToBuffer(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       createElement(AttendanceSheet, { event, participants }) as any
@@ -37,9 +39,21 @@ export async function GET(
     // DOČASNÁ DIAGNOSTIKA: vrátit konkrétní chybu místo generické 500,
     // ať víme, na čem PDF v App Hosting runtime padá (fonty / obrázek / ...).
     const e = err as Error;
+    // Co render-time FontStore reálně vidí:
+    let fontDebug = "";
+    try {
+      // @ts-expect-error – interní diagnostické metody FontStore
+      const fams: string[] = Font.getRegisteredFontFamilies?.() ?? [];
+      // @ts-expect-error – interní
+      const reg = Font.getRegisteredFonts?.() ?? {};
+      const dejavuSources = reg?.DejaVu?.sources?.length ?? "n/a";
+      fontDebug = `\n\n[debug] registered families: [${fams.join(", ")}] | DejaVu sources: ${dejavuSources}`;
+    } catch {
+      fontDebug = "\n\n[debug] nelze přečíst stav FontStore";
+    }
     console.error("PDF render selhal:", e);
     return new NextResponse(
-      `PDF render error:\n${e?.message}\n\n${e?.stack}`,
+      `PDF render error:\n${e?.message}\n\n${e?.stack}${fontDebug}`,
       { status: 500, headers: { "Content-Type": "text/plain; charset=utf-8" } }
     );
   }
