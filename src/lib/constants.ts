@@ -8,7 +8,8 @@ export const GDPR_POLICY_URL = "https://faktaoklimatu.cz/gdpr";
 export const PUBLICITY_IMAGE_URL =
   "https://faktaoklimatu.cz/assets-local/opjak/eu-msmt-publicita.jpg";
 export const PUBLICITY_TEXT = "Tento projekt je spolufinancován Evropskou unií.";
-export const CONTACT_EMAIL = "akce@faktaoklimatu.cz";
+// Dočasně michal.berg@ – schránka akce@ zatím neexistuje, později přepnout zpět.
+export const CONTACT_EMAIL = "michal.berg@faktaoklimatu.cz";
 
 // Druh a číslo výstupu (pro prezenční listinu) – uzavřený seznam dle projektu OP JAK
 export const OUTPUT_TYPES = [

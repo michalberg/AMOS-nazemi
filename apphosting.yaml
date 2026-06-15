@@ -50,11 +50,12 @@ env:
   - variable: SMTP_PORT
     value: "465"
     availability: [RUNTIME]
+  # Dočasně michal.berg@ – schránka akce@ zatím neexistuje, později přepnout zpět.
   - variable: SMTP_USER
-    value: akce@faktaoklimatu.cz
+    value: michal.berg@faktaoklimatu.cz
     availability: [RUNTIME]
   - variable: SMTP_FROM
-    value: "Fakta o klimatu <akce@faktaoklimatu.cz>"
+    value: "Fakta o klimatu <michal.berg@faktaoklimatu.cz>"
     availability: [RUNTIME]
 
   # ---- Ecomail ----
