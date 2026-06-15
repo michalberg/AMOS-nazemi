@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import {
   Document,
   Font,
@@ -17,23 +15,18 @@ import {
   PROJECT_REG_NUMBER,
   PUBLICITY_IMAGE_URL,
 } from "@/lib/constants";
+import { DEJAVU_SANS, DEJAVU_SANS_BOLD, FAKTA_LOGO } from "@/lib/pdf/assets";
 
-// Fonty i logo vkládáme jako base64 data URL – registrace přes cestu k souboru
-// v běhovém prostředí Next.js selhává ("Could not resolve font").
-const publicDir = path.join(process.cwd(), "public");
-const fontDir = path.join(publicDir, "fonts");
-
-function dataUrl(file: string, mime: string): string {
-  return `data:${mime};base64,${fs.readFileSync(file).toString("base64")}`;
-}
-
-const faktaLogoDataUrl = dataUrl(path.join(publicDir, "logo-fakta.png"), "image/png");
+// Fonty i logo jsou zapečené jako base64 (src/lib/pdf/assets.ts), aby PDF
+// nezáviselo na čtení souborů z disku za běhu – na App Hosting (Next standalone)
+// fs.readFileSync(process.cwd()/public/...) padalo na ENOENT.
+const faktaLogoDataUrl = FAKTA_LOGO;
 
 Font.register({
   family: "DejaVu",
   fonts: [
-    { src: dataUrl(path.join(fontDir, "DejaVuSans.ttf"), "font/ttf") },
-    { src: dataUrl(path.join(fontDir, "DejaVuSans-Bold.ttf"), "font/ttf"), fontWeight: 700 },
+    { src: DEJAVU_SANS },
+    { src: DEJAVU_SANS_BOLD, fontWeight: 700 },
   ],
 });
 

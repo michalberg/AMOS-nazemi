@@ -27,10 +27,22 @@ export async function GET(
   const regs = await listRegistrationsByEvent(params.id);
   const participants = regs.filter((r) => r.status === "participant");
 
-  const buffer = await renderToBuffer(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    createElement(AttendanceSheet, { event, participants }) as any
-  );
+  let buffer: Buffer;
+  try {
+    buffer = await renderToBuffer(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      createElement(AttendanceSheet, { event, participants }) as any
+    );
+  } catch (err) {
+    // DOČASNÁ DIAGNOSTIKA: vrátit konkrétní chybu místo generické 500,
+    // ať víme, na čem PDF v App Hosting runtime padá (fonty / obrázek / ...).
+    const e = err as Error;
+    console.error("PDF render selhal:", e);
+    return new NextResponse(
+      `PDF render error:\n${e?.message}\n\n${e?.stack}`,
+      { status: 500, headers: { "Content-Type": "text/plain; charset=utf-8" } }
+    );
+  }
 
   const filename = `prezencni-listina-${slugify(event.name)}.pdf`;
   return new NextResponse(new Uint8Array(buffer), {
