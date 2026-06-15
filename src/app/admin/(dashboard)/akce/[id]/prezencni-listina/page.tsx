@@ -13,7 +13,8 @@ import PrintButton from "./PrintButton";
 
 export const dynamic = "force-dynamic";
 
-const BLANK_ROWS = 5;
+// Cílový počet řádků na listině – doplníme prázdné, aby jich bylo vždy aspoň tolik.
+const MIN_ROWS = 10;
 
 function AgeCell({ category }: { category?: AgeCategory }) {
   const opts: [AgeCategory, string][] = [
@@ -22,7 +23,7 @@ function AgeCell({ category }: { category?: AgeCategory }) {
     [3, "65 a více let"],
   ];
   return (
-    <div className="space-y-0.5">
+    <div className="age">
       {opts.map(([val, label]) => (
         <div key={val}>
           {category === val ? "☒" : "☐"} {label}
@@ -42,6 +43,7 @@ export default async function AttendanceSheetPage({
 
   const regs = await listRegistrationsByEvent(params.id);
   const participants = regs.filter((r) => r.status === "participant");
+  const blankRows = Math.max(0, MIN_ROWS - participants.length);
 
   const metaRows: [string, string][] = [
     ["Název projektu:", PROJECT_NAME],
@@ -53,18 +55,23 @@ export default async function AttendanceSheetPage({
 
   return (
     <>
-      {/* Při tisku schovat admin navigaci a ovládací prvky, vytisknout jen listinu. */}
+      {/* Kompaktní layout, ať se hlavička + patička + 10 řádků vejdou na jednu A4.
+          Při tisku se schová admin navigace i ovládací prvky. */}
       <style>{`
         @media print {
           header, .no-print { display: none !important; }
           main { max-width: none !important; padding: 0 !important; }
-          @page { size: A4; margin: 12mm; }
+          @page { size: A4; margin: 10mm; }
           body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
+        .sheet { font-size: 9.5px; line-height: 1.25; color: #000; }
         .sheet table { border-collapse: collapse; width: 100%; }
-        .sheet th, .sheet td { border: 1px solid #333; padding: 4px 6px; vertical-align: top; }
+        .sheet th, .sheet td { border: 1px solid #333; padding: 2px 5px; vertical-align: top; }
         .sheet thead th { background: #D6E4F0; text-align: left; }
-        .sheet .meta th { background: #D6E4F0; width: 32%; text-align: left; }
+        .sheet .meta th { background: #D6E4F0; width: 30%; text-align: left; font-weight: 700; }
+        .sheet .meta td, .sheet .meta th { padding: 2px 5px; }
+        .sheet .rows td { height: 30px; }
+        .sheet .age { font-size: 8.5px; line-height: 1.2; }
       `}</style>
 
       <div className="no-print mb-4 flex items-center justify-between">
@@ -74,17 +81,16 @@ export default async function AttendanceSheetPage({
         <PrintButton />
       </div>
 
-      <div className="sheet mx-auto max-w-[800px] bg-white p-4 text-[12px] leading-snug text-black">
-        <h1 className="mb-2 text-center text-2xl font-bold">Prezenční listina</h1>
-        <p className="mb-4 text-center text-base">
-          Název akce: <span className="font-bold">{event.name}</span>
-        </p>
+      <div className="sheet mx-auto max-w-[800px] bg-white p-3">
+        <h1 className="mb-3 text-center text-[15px] font-bold">
+          Prezenční listina — {event.name}
+        </h1>
 
-        <table className="meta mb-4">
+        <table className="meta mb-3">
           <tbody>
             {metaRows.map(([label, value]) => (
               <tr key={label}>
-                <th className="font-bold">{label}</th>
+                <th>{label}</th>
                 <td>{value}</td>
               </tr>
             ))}
@@ -98,16 +104,13 @@ export default async function AttendanceSheetPage({
                 Jméno a příjmení *<br />
                 (HŮLKOVÝM PÍSMEM)
               </th>
-              <th style={{ width: "22%" }}>
-                Věk<br />
-                (ZAŠKRTNĚTE)
-              </th>
+              <th style={{ width: "22%" }}>Věk (ZAŠKRTNĚTE)</th>
               <th style={{ width: "42%" }}>Podpis</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="rows">
             {participants.map((p) => (
-              <tr key={p.id} style={{ height: "42px" }}>
+              <tr key={p.id}>
                 <td>{`${p.firstName} ${p.lastName}`.toUpperCase()}</td>
                 <td>
                   <AgeCell category={p.ageCategory} />
@@ -115,8 +118,8 @@ export default async function AttendanceSheetPage({
                 <td>&nbsp;</td>
               </tr>
             ))}
-            {Array.from({ length: BLANK_ROWS }).map((_, i) => (
-              <tr key={`blank-${i}`} style={{ height: "42px" }}>
+            {Array.from({ length: blankRows }).map((_, i) => (
+              <tr key={`blank-${i}`}>
                 <td>&nbsp;</td>
                 <td>
                   <AgeCell />
@@ -127,19 +130,19 @@ export default async function AttendanceSheetPage({
           </tbody>
         </table>
 
-        <p className="mt-4 text-[10px] italic leading-relaxed">* {ATTENDANCE_GDPR_TEXT}</p>
+        <p className="mt-2 text-[8px] italic leading-relaxed">* {ATTENDANCE_GDPR_TEXT}</p>
 
-        <div className="mt-4 bg-[#D6E4F0] p-2 font-bold">Potvrzení uvedených údajů</div>
-        <div className="mt-4 flex justify-between">
+        <div className="mt-2 bg-[#D6E4F0] px-2 py-1 font-bold">Potvrzení uvedených údajů</div>
+        <div className="mt-2 flex justify-between">
           <span>Datum: ……………………………………</span>
           <span>Podpis lektora: ………………………………………………………………….</span>
         </div>
 
-        <div className="mt-8 flex items-center justify-between">
+        <div className="mt-3 flex items-center justify-between">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={PUBLICITY_IMAGE_URL} alt="Spolufinancováno Evropskou unií" style={{ height: "36px" }} />
+          <img src={PUBLICITY_IMAGE_URL} alt="Spolufinancováno Evropskou unií" style={{ height: "32px" }} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-fakta.png" alt="Fakta o klimatu" style={{ height: "28px" }} />
+          <img src="/logo-fakta.png" alt="Fakta o klimatu" style={{ height: "26px" }} />
         </div>
       </div>
     </>
