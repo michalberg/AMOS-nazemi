@@ -108,7 +108,8 @@ export async function submitRegistration(
   await notifySlack(
     `:wave: Nová přihláška na *${event.name}* (${EVENT_TYPE_LABELS[event.eventType]})\n` +
       `${data.firstName} ${data.lastName} – ${data.email}\n` +
-      `Status: *${STATUS_LABELS[result.status]}* · obsazenost ${event.participantCount + (isSubstitute ? 0 : 1)}/${event.capacity}`
+      `Status: *${STATUS_LABELS[result.status]}* · obsazenost ${event.participantCount + (isSubstitute ? 0 : 1)}/${event.capacity}` +
+      (data.aboutYou ? `\n:memo: O sobě: ${data.aboutYou}` : "")
   );
 
   // 4) Ecomail (pouze při souhlasu)
