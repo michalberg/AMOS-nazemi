@@ -40,15 +40,37 @@ export async function slugExists(slug: string, exceptId?: string): Promise<boole
   return snap.docs[0].id !== exceptId;
 }
 
+export async function getEventByNumber(num: number): Promise<EventDoc | null> {
+  const snap = await adminDb
+    .collection(COLLECTION)
+    .where("eventNumber", "==", num)
+    .limit(1)
+    .get();
+  if (snap.empty) return null;
+  const d = snap.docs[0];
+  return mapEvent(d.id, d.data());
+}
+
 export async function createEvent(
-  data: Omit<EventDoc, "id" | "participantCount" | "createdAt">
+  data: Omit<EventDoc, "id" | "eventNumber" | "participantCount" | "createdAt">
 ): Promise<string> {
-  const ref = await adminDb.collection(COLLECTION).add({
-    ...data,
-    participantCount: 0,
-    createdAt: Date.now(),
+  // Pořadové číslo akce přidělíme atomicky z čítače (counters/events.lastNumber),
+  // aby krátká URL akce.faktaoklimatu.cz/{n} byla co nejkratší.
+  const counterRef = adminDb.collection("counters").doc("events");
+  const eventRef = adminDb.collection(COLLECTION).doc();
+  await adminDb.runTransaction(async (tx) => {
+    const counterSnap = await tx.get(counterRef);
+    const last = counterSnap.exists ? (counterSnap.get("lastNumber") as number) : 0;
+    const next = (typeof last === "number" ? last : 0) + 1;
+    tx.set(eventRef, {
+      ...data,
+      eventNumber: next,
+      participantCount: 0,
+      createdAt: Date.now(),
+    });
+    tx.set(counterRef, { lastNumber: next }, { merge: true });
   });
-  return ref.id;
+  return eventRef.id;
 }
 
 export async function updateEvent(

@@ -60,6 +60,24 @@ export default async function EventDetailPage({
               /akce/{event.slug}
             </Link>
           </p>
+          {event.eventNumber ? (
+            <p className="mt-1 text-sm">
+              Zpětná vazba (projekce):{" "}
+              <Link
+                href={`/zpetna-vazba/${event.slug}/qr`}
+                className="font-medium text-accent hover:underline"
+                target="_blank"
+              >
+                QR kód →
+              </Link>{" "}
+              <span className="text-muted">
+                krátká adresa{" "}
+                <span className="font-medium text-dark">
+                  {baseUrl.replace(/^https?:\/\//, "")}/{event.eventNumber}
+                </span>
+              </span>
+            </p>
+          ) : null}
         </div>
 
         {/* Ovládací řádek: obsazenost + akce */}

@@ -35,6 +35,7 @@ export interface Utm {
 
 export interface EventDoc {
   id: string;
+  eventNumber?: number; // pořadové číslo akce pro krátkou URL (akce.faktaoklimatu.cz/{n})
   slug: string;
   name: string;
   eventType: EventType;
