@@ -64,7 +64,7 @@ export default async function EventDetailPage({
             <p className="mt-1 text-sm">
               Zpětná vazba (projekce):{" "}
               <Link
-                href={`/zpetna-vazba/${event.slug}/qr`}
+                href={`/akce/${event.slug}/qr`}
                 className="font-medium text-accent hover:underline"
                 target="_blank"
               >
