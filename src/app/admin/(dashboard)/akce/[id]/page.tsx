@@ -102,6 +102,12 @@ export default async function EventDetailPage({
               Zpětná vazba
             </Link>
             <a
+              href={`/admin/akce/${event.id}/csv`}
+              className="rounded-lg border border-accent px-3 py-2 text-sm font-medium text-accent hover:bg-accent/5"
+            >
+              Stáhnout účastníky (CSV)
+            </a>
+            <a
               href={`/admin/akce/${event.id}/prezencni-listina`}
               target="_blank"
               rel="noopener noreferrer"
