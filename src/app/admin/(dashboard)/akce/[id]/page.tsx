@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getEventById } from "@/lib/events";
 import { listRegistrationsByEvent } from "@/lib/registrations";
 import { EVENT_TYPE_LABELS } from "@/lib/types";
-import { formatEventDate, registrationCloseAt } from "@/lib/utils";
+import { EVENT_TIME_ZONE, formatEventDate, registrationCloseAt } from "@/lib/utils";
 import ParticipantsTable from "./ParticipantsTable";
 import BulkAddForm from "./BulkAddForm";
 import SendEmailForm from "./SendEmailForm";
@@ -52,7 +52,10 @@ export default async function EventDetailPage({
             {formatEventDate(event)} · {event.isOnline ? "online" : event.location}
           </p>
           <p className="mt-1 text-sm text-muted">
-            Registrace do: {registrationCloseAt(event).toLocaleString("cs-CZ")}
+            Registrace do:{" "}
+            {registrationCloseAt(event).toLocaleString("cs-CZ", {
+              timeZone: EVENT_TIME_ZONE,
+            })}
           </p>
           <p className="mt-1 text-sm">
             Veřejná stránka:{" "}

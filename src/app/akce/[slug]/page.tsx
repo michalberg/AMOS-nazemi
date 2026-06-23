@@ -6,7 +6,13 @@ import CapacityIndicator from "@/components/CapacityIndicator";
 import RegistrationForm from "./RegistrationForm";
 import { getEventBySlug } from "@/lib/events";
 import { EVENT_TYPE_LABELS } from "@/lib/types";
-import { formatEventDate, isFull, isRegistrationClosed } from "@/lib/utils";
+import {
+  EVENT_TIME_ZONE,
+  formatEventDate,
+  isFull,
+  isRegistrationClosed,
+  registrationCloseAt,
+} from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -84,12 +90,13 @@ export default async function EventPage({
 
   // Termín registrace zobrazíme jen pokud je explicitně nastavený
   const deadlineText = event.registrationDeadline
-    ? new Date(event.registrationDeadline).toLocaleString("cs-CZ", {
+    ? registrationCloseAt(event).toLocaleString("cs-CZ", {
         day: "numeric",
         month: "long",
         year: "numeric",
         hour: "2-digit",
         minute: "2-digit",
+        timeZone: EVENT_TIME_ZONE,
       })
     : undefined;
 

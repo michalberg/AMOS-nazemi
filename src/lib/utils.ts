@@ -21,14 +21,58 @@ export function randomToken(): string {
   );
 }
 
+export const EVENT_TIME_ZONE = "Europe/Prague";
+
+// Zjistí posun dané časové zóny (v ms) pro konkrétní okamžik – kvůli letnímu času.
+function tzOffsetMs(instant: number): number {
+  const dtf = new Intl.DateTimeFormat("en-US", {
+    timeZone: EVENT_TIME_ZONE,
+    hour12: false,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+  const m: Record<string, string> = {};
+  for (const p of dtf.formatToParts(new Date(instant))) m[p.type] = p.value;
+  const asUTC = Date.UTC(
+    +m.year,
+    +m.month - 1,
+    +m.day,
+    m.hour === "24" ? 0 : +m.hour,
+    +m.minute,
+    +m.second
+  );
+  return asUTC - instant;
+}
+
+// Vezme nástěnný čas (YYYY,MM,DD,HH,mm) a vrátí Date v daném okamžiku,
+// jako by šlo o čas v zóně Europe/Prague (nezávisle na zóně serveru).
+function pragueWallClock(y: number, mo: number, d: number, h: number, mi: number): Date {
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  return new Date(guess - tzOffsetMs(guess));
+}
+
+// Hodnota z <input type="datetime-local"> nemá zónu → bereme ji jako pražský čas.
+// Pokud už zóna v řetězci je (Z nebo ±hh:mm), parsujeme standardně.
+export function parseEventDateTime(s: string): Date {
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  const hasTz = /[zZ]$|[+-]\d{2}:?\d{2}$/.test(s);
+  if (m && !hasTz) return pragueWallClock(+m[1], +m[2], +m[3], +m[4], +m[5]);
+  return new Date(s);
+}
+
 // Okamžik, kdy se registrace uzavírá.
 // Buď explicitní registrationDeadline, jinak den akce v startTime − 1 hodina.
 export function registrationCloseAt(event: EventDoc): Date {
   if (event.registrationDeadline) {
-    return new Date(event.registrationDeadline);
+    return parseEventDateTime(event.registrationDeadline);
   }
   const [h, m] = event.startTime.split(":").map((x) => parseInt(x, 10));
-  const start = new Date(`${event.date}T${pad(h)}:${pad(m || 0)}:00`);
+  const [y, mo, d] = event.date.split("-").map((x) => parseInt(x, 10));
+  const start = pragueWallClock(y, mo, d, h, m || 0);
   return new Date(start.getTime() - 60 * 60 * 1000);
 }
 
@@ -38,10 +82,6 @@ export function isRegistrationClosed(event: EventDoc, now: Date = new Date()): b
 
 export function isFull(event: EventDoc): boolean {
   return event.participantCount >= event.capacity;
-}
-
-function pad(n: number): string {
-  return String(n).padStart(2, "0");
 }
 
 // Formát datumu/času pro zobrazení (cs-CZ), včetně dne v týdnu
