@@ -144,6 +144,36 @@ export async function changeStatus(
   });
 }
 
+/**
+ * Hromadně zapíše docházku z reportu: nastaví status (participant / no-show)
+ * a reálnou délku účasti, a konzistentně dopočítá participantCount akce.
+ * Jednotlivé přihlášky se aktualizují v transakci kvůli korektnímu čítači.
+ */
+export async function applyAttendance(
+  updates: { regId: string; status: RegistrationStatus; minutes: number }[]
+): Promise<{ updated: number }> {
+  let updated = 0;
+  for (const u of updates) {
+    const regRef = adminDb.collection(REGS).doc(u.regId);
+    await adminDb.runTransaction(async (tx) => {
+      const snap = await tx.get(regRef);
+      if (!snap.exists) return;
+      const reg = snap.data() as Omit<RegistrationDoc, "id">;
+      const eventRef = adminDb.collection(EVENTS).doc(reg.eventId);
+      const wasParticipant = reg.status === "participant";
+      const willBeParticipant = u.status === "participant";
+      if (wasParticipant && !willBeParticipant) {
+        tx.update(eventRef, { participantCount: FieldValue.increment(-1) });
+      } else if (!wasParticipant && willBeParticipant) {
+        tx.update(eventRef, { participantCount: FieldValue.increment(1) });
+      }
+      tx.update(regRef, { status: u.status, attendedMinutes: u.minutes });
+    });
+    updated++;
+  }
+  return { updated };
+}
+
 /** Hromadné vložení účastníků (z adminu). Vytvoří je se statusem dle kapacity. */
 export async function bulkAddRegistrations(
   eventId: string,

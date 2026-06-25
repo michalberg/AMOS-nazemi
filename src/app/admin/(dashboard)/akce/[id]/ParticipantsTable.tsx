@@ -9,17 +9,22 @@ import {
   AGE_CATEGORY_LABELS,
   type AgeCategory,
   type RegistrationDoc,
+  type RegistrationStatus,
 } from "@/lib/types";
+
+type GroupStatus = "participant" | "substitute" | "no-show";
 
 export default function ParticipantsTable({
   eventId,
   participants,
   substitutes,
+  noShows,
   capacity,
 }: {
   eventId: string;
   participants: RegistrationDoc[];
   substitutes: RegistrationDoc[];
+  noShows: RegistrationDoc[];
   capacity: number;
 }) {
   return (
@@ -28,13 +33,22 @@ export default function ParticipantsTable({
         title={`Účastníci (${participants.length}/${capacity})`}
         rows={participants}
         eventId={eventId}
+        group="participant"
       />
       <Group
         title={`Náhradníci (${substitutes.length})`}
         rows={substitutes}
         eventId={eventId}
-        isSubstituteGroup
+        group="substitute"
       />
+      {noShows.length > 0 ? (
+        <Group
+          title={`Neúčastníci (${noShows.length})`}
+          rows={noShows}
+          eventId={eventId}
+          group="no-show"
+        />
+      ) : null}
     </div>
   );
 }
@@ -43,12 +57,12 @@ function Group({
   title,
   rows,
   eventId,
-  isSubstituteGroup = false,
+  group,
 }: {
   title: string;
   rows: RegistrationDoc[];
   eventId: string;
-  isSubstituteGroup?: boolean;
+  group: GroupStatus;
 }) {
   return (
     <div className="overflow-hidden rounded-xl bg-white shadow-sm">
@@ -63,12 +77,13 @@ function Group({
               <th className="px-4 py-2 font-medium">E-mail</th>
               <th className="px-4 py-2 font-medium">Věk</th>
               <th className="px-4 py-2 font-medium">Newsletter</th>
+              <th className="px-4 py-2 font-medium">Účast</th>
               <th className="px-4 py-2 font-medium">Akce</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
-              <Row key={r.id} reg={r} eventId={eventId} isSubstituteGroup={isSubstituteGroup} />
+              <Row key={r.id} reg={r} eventId={eventId} group={group} />
             ))}
           </tbody>
         </table>
@@ -80,11 +95,11 @@ function Group({
 function Row({
   reg,
   eventId,
-  isSubstituteGroup,
+  group,
 }: {
   reg: RegistrationDoc;
   eventId: string;
-  isSubstituteGroup: boolean;
+  group: GroupStatus;
 }) {
   const [editing, setEditing] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -109,29 +124,21 @@ function Row({
     });
   }
 
-  function promote() {
+  function setStatus(status: RegistrationStatus) {
     startTransition(async () => {
-      await changeStatusAction(reg.id, "participant", eventId);
-    });
-  }
-
-  function demote() {
-    startTransition(async () => {
-      await changeStatusAction(reg.id, "substitute", eventId);
+      await changeStatusAction(reg.id, status, eventId);
     });
   }
 
   function cancel() {
     if (!window.confirm("Opravdu zrušit tuto přihlášku?")) return;
-    startTransition(async () => {
-      await changeStatusAction(reg.id, "cancelled", eventId);
-    });
+    setStatus("cancelled");
   }
 
   if (editing) {
     return (
       <tr className="border-b border-black/5 bg-surface/50 align-top last:border-0">
-        <td className="px-4 py-2" colSpan={5}>
+        <td className="px-4 py-2" colSpan={6}>
           <div className="grid gap-2 sm:grid-cols-2">
             <input className={editInput} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} placeholder="Jméno" />
             <input className={editInput} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} placeholder="Příjmení" />
@@ -166,20 +173,27 @@ function Row({
         <td className="px-4 py-2 align-top">{AGE_CATEGORY_LABELS[reg.ageCategory]}</td>
         <td className="px-4 py-2 align-top">{reg.newsletterConsent ? "ano" : "—"}</td>
         <td className="px-4 py-2 align-top">
+          {typeof reg.attendedMinutes === "number" ? `${reg.attendedMinutes} min` : "—"}
+        </td>
+        <td className="px-4 py-2 align-top">
           <div className="flex flex-wrap gap-2 text-xs">
             <button onClick={() => setEditing(true)} className="text-accent hover:underline">Upravit</button>
-            {isSubstituteGroup ? (
-              <button onClick={promote} disabled={pending} className="text-green-700 hover:underline disabled:opacity-60">→ účastník</button>
-            ) : (
-              <button onClick={demote} disabled={pending} className="text-muted hover:underline disabled:opacity-60">→ náhradník</button>
-            )}
+            {group !== "participant" ? (
+              <button onClick={() => setStatus("participant")} disabled={pending} className="text-green-700 hover:underline disabled:opacity-60">→ účastník</button>
+            ) : null}
+            {group !== "substitute" ? (
+              <button onClick={() => setStatus("substitute")} disabled={pending} className="text-muted hover:underline disabled:opacity-60">→ náhradník</button>
+            ) : null}
+            {group !== "no-show" ? (
+              <button onClick={() => setStatus("no-show")} disabled={pending} className="text-amber-700 hover:underline disabled:opacity-60">→ neúčastník</button>
+            ) : null}
             <button onClick={cancel} disabled={pending} className="text-red-600 hover:underline disabled:opacity-60">Zrušit</button>
           </div>
         </td>
       </tr>
       {hasDetail ? (
         <tr className="border-b border-black/5 last:border-0">
-          <td colSpan={5} className="px-4 pb-3 pt-0">
+          <td colSpan={6} className="px-4 pb-3 pt-0">
             {reg.aboutYou ? (
               <p className="text-sm text-ink">
                 <span className="font-medium text-muted">Více o sobě:</span> {reg.aboutYou}

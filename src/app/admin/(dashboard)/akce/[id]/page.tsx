@@ -5,6 +5,7 @@ import { listRegistrationsByEvent } from "@/lib/registrations";
 import { EVENT_TYPE_LABELS } from "@/lib/types";
 import { EVENT_TIME_ZONE, formatEventDate, registrationCloseAt } from "@/lib/utils";
 import ParticipantsTable from "./ParticipantsTable";
+import AttendanceUpload from "./AttendanceUpload";
 import BulkAddForm from "./BulkAddForm";
 import SendEmailForm from "./SendEmailForm";
 import SendFeedbackEmailForm from "./SendFeedbackEmailForm";
@@ -31,6 +32,10 @@ export default async function EventDetailPage({
   const active = regs.filter((r) => r.status !== "cancelled");
   const participants = active.filter((r) => r.status === "participant");
   const substitutes = active.filter((r) => r.status === "substitute");
+  const noShows = active.filter((r) => r.status === "no-show");
+  const processedCount = active.filter(
+    (r) => typeof r.attendedMinutes === "number"
+  ).length;
 
   return (
     <div className="space-y-8">
@@ -126,8 +131,11 @@ export default async function EventDetailPage({
         eventId={event.id}
         participants={participants}
         substitutes={substitutes}
+        noShows={noShows}
         capacity={event.capacity}
       />
+
+      <AttendanceUpload eventId={event.id} processedCount={processedCount} />
 
       <BulkAddForm eventId={event.id} />
 

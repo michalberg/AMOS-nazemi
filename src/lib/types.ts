@@ -23,7 +23,11 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   "dlouhodoby-kurz": "Dlouhodobý kurz",
 };
 
-export type RegistrationStatus = "participant" | "substitute" | "cancelled";
+export type RegistrationStatus =
+  | "participant"
+  | "substitute"
+  | "no-show"
+  | "cancelled";
 
 export interface Utm {
   source?: string;
@@ -73,6 +77,7 @@ export interface RegistrationDoc {
   utm: Utm;
   cancelToken: string;
   ecomailSynced: boolean;
+  attendedMinutes?: number; // reálná délka účasti z reportu (Zoom); nastaveno až po zpracování docházky
   createdAt: number; // epoch ms
 }
 
@@ -106,5 +111,6 @@ export const AGE_CATEGORY_LABELS: Record<AgeCategory, string> = {
 export const STATUS_LABELS: Record<RegistrationStatus, string> = {
   participant: "účastník/účastnice",
   substitute: "náhradník/náhradnice",
+  "no-show": "neúčastník/neúčastnice",
   cancelled: "zrušeno",
 };

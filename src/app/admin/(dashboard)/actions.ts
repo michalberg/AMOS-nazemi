@@ -11,15 +11,21 @@ import {
   deleteEvent,
 } from "@/lib/events";
 import {
+  applyAttendance,
   bulkAddRegistrations,
   changeStatus,
   listRegistrationsByEvent,
   updateRegistration,
 } from "@/lib/registrations";
+import { parseZoomReport } from "@/lib/zoomReport";
 import { sendEmail } from "@/lib/email";
 import { applyEmailTokens, FEEDBACK_LINK_TOKEN } from "@/lib/constants";
 import { eventSchema, parseBulkRows } from "@/lib/validation";
-import type { AgeCategory, EventType, RegistrationStatus } from "@/lib/types";
+import type {
+  AgeCategory,
+  EventType,
+  RegistrationStatus,
+} from "@/lib/types";
 import { slugify } from "@/lib/utils";
 
 export interface EventFormState {
@@ -200,10 +206,10 @@ export async function sendBulkEmailAction(
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? "https://akce.faktaoklimatu.cz";
   const all = await listRegistrationsByEvent(eventId);
   const recipients = all.filter((r) => {
-    if (r.status === "cancelled") return false;
     if (audience === "substitutes") return r.status === "substitute";
     if (audience === "participants") return r.status === "participant";
-    return true; // all = účastníci i náhradníci
+    // all = účastníci i náhradníci (ne zrušení, ne neúčastníci)
+    return r.status === "participant" || r.status === "substitute";
   });
 
   const bodyWithName = applyEmailTokens(body, event.name);
@@ -255,6 +261,226 @@ export async function sendFeedbackEmailAction(
     }
   }
   return { ok: true, sent };
+}
+
+// --- Docházka z reportu (Zoom) ---
+
+export type MatchType = "email" | "name" | "none";
+
+export interface AttendanceDecision {
+  regId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  previousStatus: RegistrationStatus;
+  minutes: number; // reálná účast (0 = v reportu nenalezen)
+  matched: boolean; // nalezen v reportu (e-mailem nebo potvrzeným jménem)
+  matchType: MatchType; // jak byl spárován
+  zoomName?: string; // jen u shody podle jména – jak se jmenoval v reportu
+  zoomEmail?: string; // jen u shody podle jména – pod jakým e-mailem se připojil
+  willBe: "participant" | "no-show";
+  changed: boolean; // mění se status oproti současnému
+}
+
+export interface AttendanceUnmatched {
+  name: string;
+  email: string;
+  minutes: number;
+}
+
+export interface AttendancePreview {
+  ok: boolean;
+  error?: string;
+  topic?: string;
+  threshold: number;
+  countFrom?: string;
+  decisions?: AttendanceDecision[];
+  unmatched?: AttendanceUnmatched[]; // byli v reportu, ale nejsou mezi registrovanými
+  totalInReport?: number;
+  willAttend?: number;
+  willNoShow?: number;
+  changedCount?: number;
+  nameMatchCount?: number; // kolik je shod podle jména k potvrzení
+  applied?: boolean; // true po skutečném zápisu
+  updated?: number;
+}
+
+// Normalizovaný klíč jména: bez diakritiky, malými písmeny, tokeny seřazené
+// (nezáleží na pořadí jméno/příjmení). Slouží k „měkkému" párování, když
+// se e-mail v reportu liší od e-mailu při registraci.
+function nameKey(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .sort()
+    .join(" ");
+}
+
+async function buildAttendancePreview(
+  eventId: string,
+  formData: FormData
+): Promise<{ preview: AttendancePreview; decisions: AttendanceDecision[] }> {
+  const file = formData.get("report");
+  const threshold = Math.max(0, Number(formData.get("threshold") ?? 30) || 30);
+  const countFromRaw = String(formData.get("countFrom") ?? "").trim();
+  const countFrom = /^\d{1,2}:\d{2}$/.test(countFromRaw) ? countFromRaw : undefined;
+
+  const event = await getEventById(eventId);
+  if (!event) {
+    return { preview: { ok: false, error: "Akce neexistuje.", threshold }, decisions: [] };
+  }
+  if (!(file instanceof File) || file.size === 0) {
+    return { preview: { ok: false, error: "Nahrajte prosím CSV report.", threshold }, decisions: [] };
+  }
+
+  const csv = await file.text();
+  const parsed = parseZoomReport(csv, { countFrom, eventDate: event.date });
+  if (!parsed.ok) {
+    return { preview: { ok: false, error: parsed.error, threshold, countFrom }, decisions: [] };
+  }
+
+  // Shody podle jména, které admin v náhledu zamítl (regId), se neberou.
+  let rejected: Set<string> = new Set();
+  try {
+    const raw = String(formData.get("rejectedNameMatches") ?? "");
+    if (raw) rejected = new Set(JSON.parse(raw) as string[]);
+  } catch {
+    /* ignoruj nevalidní vstup */
+  }
+
+  const minutesByEmail = new Map(parsed.attendees.map((a) => [a.email, a]));
+  const regs = await listRegistrationsByEvent(eventId);
+  const active = regs.filter((r) => r.status !== "cancelled");
+
+  // 1) Párování podle e-mailu.
+  const matchedZoomEmails = new Set<string>();
+  type Match = { type: MatchType; minutes: number; zoomName?: string; zoomEmail?: string };
+  const matchByReg = new Map<string, Match>();
+  const unmatchedRegs: typeof active = [];
+  for (const r of active) {
+    const hit = minutesByEmail.get(r.email.trim().toLowerCase());
+    if (hit) {
+      matchByReg.set(r.id, { type: "email", minutes: hit.minutes });
+      matchedZoomEmails.add(hit.email);
+    } else {
+      unmatchedRegs.push(r);
+    }
+  }
+
+  // 2) Fallback podle jména – jen mezi účastníky reportu, kteří se nespárovali
+  // e-mailem. Vyžadujeme přesnou shodu množiny tokenů a jednoznačnost (právě
+  // jeden volný kandidát), jinak necháváme nespárované.
+  const freeByName = new Map<string, typeof parsed.attendees>();
+  for (const a of parsed.attendees) {
+    if (matchedZoomEmails.has(a.email)) continue;
+    const k = nameKey(a.name);
+    if (!k) continue;
+    const arr = freeByName.get(k);
+    if (arr) arr.push(a);
+    else freeByName.set(k, [a]);
+  }
+  for (const r of unmatchedRegs) {
+    const k = nameKey(`${r.firstName} ${r.lastName}`);
+    const candidates = (freeByName.get(k) ?? []).filter(
+      (a) => !matchedZoomEmails.has(a.email)
+    );
+    if (candidates.length === 1) {
+      const a = candidates[0];
+      matchedZoomEmails.add(a.email); // spotřebuj kandidáta (1:1)
+      matchByReg.set(r.id, {
+        type: "name",
+        minutes: a.minutes,
+        zoomName: a.name,
+        zoomEmail: a.email,
+      });
+    }
+  }
+
+  const decisions: AttendanceDecision[] = active.map((r) => {
+    let m = matchByReg.get(r.id);
+    // Zamítnutou jmennou shodu bereme, jako by se nespárovala.
+    if (m?.type === "name" && rejected.has(r.id)) m = undefined;
+    const matched = !!m;
+    const minutes = m?.minutes ?? 0;
+    const willBe: "participant" | "no-show" =
+      matched && minutes >= threshold ? "participant" : "no-show";
+    return {
+      regId: r.id,
+      firstName: r.firstName,
+      lastName: r.lastName,
+      email: r.email,
+      previousStatus: r.status,
+      minutes,
+      matched,
+      matchType: m?.type ?? "none",
+      zoomName: m?.zoomName,
+      zoomEmail: m?.zoomEmail,
+      willBe,
+      changed: willBe !== r.status,
+    };
+  });
+
+  // Nespárovaní z reportu = nikým (ani e-mailem, ani potvrzeným jménem) nespotřebovaní.
+  const consumed = new Set<string>();
+  for (const d of decisions) {
+    if (d.matchType === "email") consumed.add(d.email.trim().toLowerCase());
+    if (d.matchType === "name" && d.zoomEmail) consumed.add(d.zoomEmail);
+  }
+  const unmatched: AttendanceUnmatched[] = parsed.attendees
+    .filter((a) => !consumed.has(a.email))
+    .map((a) => ({ name: a.name, email: a.email, minutes: a.minutes }));
+
+  decisions.sort((a, b) => b.minutes - a.minutes);
+
+  const preview: AttendancePreview = {
+    ok: true,
+    topic: parsed.topic,
+    threshold,
+    countFrom,
+    decisions,
+    unmatched,
+    totalInReport: parsed.attendees.length,
+    willAttend: decisions.filter((d) => d.willBe === "participant").length,
+    willNoShow: decisions.filter((d) => d.willBe === "no-show").length,
+    changedCount: decisions.filter((d) => d.changed).length,
+    nameMatchCount: decisions.filter((d) => d.matchType === "name").length,
+  };
+  return { preview, decisions };
+}
+
+/** Náhled docházky – nic nezapisuje. */
+export async function previewAttendanceAction(
+  eventId: string,
+  _prev: AttendancePreview,
+  formData: FormData
+): Promise<AttendancePreview> {
+  await requireAdmin();
+  const { preview } = await buildAttendancePreview(eventId, formData);
+  return preview;
+}
+
+/** Potvrzení docházky – zapíše statusy a reálnou délku účasti. */
+export async function applyAttendanceAction(
+  eventId: string,
+  _prev: AttendancePreview,
+  formData: FormData
+): Promise<AttendancePreview> {
+  await requireAdmin();
+  const { preview, decisions } = await buildAttendancePreview(eventId, formData);
+  if (!preview.ok) return preview;
+
+  // Zapisujeme všem párovaným i nepárovaným registrovaným: status + reálné minuty.
+  const { updated } = await applyAttendance(
+    decisions.map((d) => ({ regId: d.regId, status: d.willBe, minutes: d.minutes }))
+  );
+
+  revalidatePath(`/admin/akce/${eventId}`);
+  revalidatePath("/admin/indikatory");
+  return { ...preview, applied: true, updated };
 }
 
 // --- helpers ---
