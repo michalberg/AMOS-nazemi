@@ -1,40 +1,84 @@
 import "server-only";
 import { listAllRegistrations } from "./registrations";
 import { listEvents } from "./events";
+import type { EventDoc } from "./types";
 
 export interface IndicatorPerson {
   firstName: string;
   lastName: string;
   email: string;
   events: string[]; // názvy akcí, kterých se osoba účastnila
-  count: number; // počet různých akcí
+  count: number;
+}
+
+export interface TypeStat {
+  eventType: string;
+  eventsCount: number; // počet akcí tohoto typu v DB
+  participations: number; // celkový počet účastí
+  uniquePeople: number; // unikátní osoby dle e-mailu
+}
+
+export interface IndicatorsFilter {
+  eventIds?: string[];
+  eventTypes?: string[];
+  duplicatesOnly?: boolean;
 }
 
 export interface IndicatorsData {
   people: IndicatorPerson[];
-  totalRecords: number; // počet účastí (účastníků) napříč akcemi
-  uniqueCount: number; // počet unikátních účastníků dle e-mailu
+  totalRecords: number;
+  uniqueCount: number;
+  duplicatesCount: number; // unikátní účastníci na 2+ akcích (v aktuálním filtru)
+  events: EventDoc[];
+  typeStats: TypeStat[]; // vždy z celku, bez filtru – pro přehled cílů
 }
 
-/**
- * Agreguje účastníky napříč všemi akcemi do přehledu osob (unikátnost dle e-mailu).
- * Počítají se jen reální účastníci (status "participant"), ne náhradníci ani zrušení.
- */
-export async function getIndicators(): Promise<IndicatorsData> {
+export async function getIndicators(filter?: IndicatorsFilter): Promise<IndicatorsData> {
   const [regs, events] = await Promise.all([listAllRegistrations(), listEvents()]);
   const nameById = new Map(events.map((e) => [e.id, e.name]));
+  const typeById = new Map(events.map((e) => [e.id, e.eventType]));
 
-  // Do indikátorů počítáme jen reálné účastníky (ne náhradníky, ne zrušené)
-  const active = regs.filter((r) => r.status === "participant");
+  const allActive = regs.filter((r) => r.status === "participant");
+
+  // typeStats vždy z celku – nezávislé na filtru
+  const eventsByType = new Map<string, number>();
+  for (const e of events) {
+    eventsByType.set(e.eventType, (eventsByType.get(e.eventType) ?? 0) + 1);
+  }
+  const typeMap = new Map<string, { participations: number; emails: Set<string> }>();
+  for (const r of allActive) {
+    const type = typeById.get(r.eventId) ?? "";
+    if (!type) continue;
+    const s = typeMap.get(type) ?? { participations: 0, emails: new Set() };
+    s.participations++;
+    s.emails.add(r.email.trim().toLowerCase());
+    typeMap.set(type, s);
+  }
+  const typeStats: TypeStat[] = Array.from(typeMap.entries()).map(([type, s]) => ({
+    eventType: type,
+    eventsCount: eventsByType.get(type) ?? 0,
+    participations: s.participations,
+    uniquePeople: s.emails.size,
+  }));
+
+  // Filtrace pro tabulku osob
+  let filtered = allActive;
+  if (filter?.eventTypes?.length) {
+    filtered = filtered.filter((r) =>
+      filter.eventTypes!.includes(typeById.get(r.eventId) ?? "")
+    );
+  }
+  if (filter?.eventIds?.length) {
+    filtered = filtered.filter((r) => filter.eventIds!.includes(r.eventId));
+  }
 
   const byEmail = new Map<string, IndicatorPerson>();
-  for (const r of active) {
+  for (const r of filtered) {
     const key = r.email.trim().toLowerCase();
     const eventName = nameById.get(r.eventId) ?? "(neznámá akce)";
     const existing = byEmail.get(key);
     if (existing) {
       if (!existing.events.includes(eventName)) existing.events.push(eventName);
-      // ponecháme nejnovější podobu jména (přihlášky jsou seřazené vzestupně)
       existing.firstName = r.firstName;
       existing.lastName = r.lastName;
     } else {
@@ -48,9 +92,22 @@ export async function getIndicators(): Promise<IndicatorsData> {
     }
   }
 
-  const people = Array.from(byEmail.values())
+  let people = Array.from(byEmail.values())
     .map((p) => ({ ...p, count: p.events.length }))
     .sort((a, b) => a.lastName.localeCompare(b.lastName, "cs"));
 
-  return { people, totalRecords: active.length, uniqueCount: byEmail.size };
+  const duplicatesCount = people.filter((p) => p.count > 1).length;
+
+  if (filter?.duplicatesOnly) {
+    people = people.filter((p) => p.count > 1);
+  }
+
+  return {
+    people,
+    totalRecords: filtered.length,
+    uniqueCount: byEmail.size,
+    duplicatesCount,
+    events,
+    typeStats,
+  };
 }
