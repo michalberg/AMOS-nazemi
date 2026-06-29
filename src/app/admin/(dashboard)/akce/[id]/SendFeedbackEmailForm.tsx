@@ -26,9 +26,24 @@ export default function SendFeedbackEmailForm({
       </p>
 
       {state.ok ? (
-        <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-800">
-          Dotazník odeslán {state.sent} účastníkům.
-        </p>
+        <div className="mt-3 space-y-2">
+          <p className="rounded-lg bg-green-50 p-3 text-sm text-green-800">
+            Dotazník odeslán {state.sent} účastníkům.
+            {state.failed && state.failed.length > 0
+              ? ` ${state.failed.length} e-mail${state.failed.length === 1 ? " se nepodařilo odeslat" : "y se nepodařilo odeslat"}.`
+              : null}
+          </p>
+          {state.failed && state.failed.length > 0 ? (
+            <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+              <p className="font-medium">Selhané adresy:</p>
+              <ul className="mt-1 list-inside list-disc">
+                {state.failed.map((email) => (
+                  <li key={email}>{email}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
       ) : null}
       {state.error ? (
         <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{state.error}</p>

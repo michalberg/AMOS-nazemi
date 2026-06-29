@@ -11,6 +11,7 @@ import {
   deleteEvent,
 } from "@/lib/events";
 import {
+  addRegistrationWithAttendance,
   applyAttendance,
   bulkAddRegistrations,
   changeStatus,
@@ -183,6 +184,7 @@ export async function bulkAddAction(
 export interface SendEmailState {
   ok: boolean;
   sent?: number;
+  failed?: string[];
   error?: string;
 }
 
@@ -252,15 +254,17 @@ export async function sendFeedbackEmailAction(
   const finalBody = applyEmailTokens(body, event.name).split(FEEDBACK_LINK_TOKEN).join(feedbackUrl);
 
   let sent = 0;
+  const failed: string[] = [];
   for (const r of recipients) {
     try {
       await sendEmail({ to: r.email, subject: finalSubject, text: finalBody });
       sent++;
     } catch (err) {
       console.error("Dotazník zpětné vazby selhal pro", r.email, err);
+      failed.push(r.email);
     }
   }
-  return { ok: true, sent };
+  return { ok: true, sent, failed };
 }
 
 // --- Docházka z reportu (Zoom) ---
@@ -303,6 +307,7 @@ export interface AttendancePreview {
   nameMatchCount?: number; // kolik je shod podle jména k potvrzení
   applied?: boolean; // true po skutečném zápisu
   updated?: number;
+  addedFromReport?: number; // nové registrace přidané z reportu
 }
 
 // Normalizovaný klíč jména: bez diakritiky, malými písmeny, tokeny seřazené
@@ -478,9 +483,34 @@ export async function applyAttendanceAction(
     decisions.map((d) => ({ regId: d.regId, status: d.willBe, minutes: d.minutes }))
   );
 
+  // Přidáme nespárované z reportu, které admin vybral k přidání.
+  let addedFromReport = 0;
+  const addUnmatchedRaw = String(formData.get("addUnmatchedEmails") ?? "");
+  if (addUnmatchedRaw) {
+    try {
+      const emailsToAdd: string[] = JSON.parse(addUnmatchedRaw);
+      const toAdd = (preview.unmatched ?? [])
+        .filter((u) => emailsToAdd.includes(u.email))
+        .map((u) => {
+          const spaceIdx = u.name.indexOf(" ");
+          const firstName = spaceIdx > -1 ? u.name.slice(0, spaceIdx) : u.name;
+          const lastName = spaceIdx > -1 ? u.name.slice(spaceIdx + 1) : "";
+          const status: "participant" | "no-show" =
+            u.minutes >= preview.threshold ? "participant" : "no-show";
+          return { firstName, lastName, email: u.email, status, minutes: u.minutes };
+        });
+      if (toAdd.length > 0) {
+        const result = await addRegistrationWithAttendance(eventId, toAdd);
+        addedFromReport = result.added;
+      }
+    } catch {
+      /* ignoruj nevalidní vstup */
+    }
+  }
+
   revalidatePath(`/admin/akce/${eventId}`);
   revalidatePath("/admin/indikatory");
-  return { ...preview, applied: true, updated };
+  return { ...preview, applied: true, updated, addedFromReport };
 }
 
 // --- helpers ---

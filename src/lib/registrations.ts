@@ -174,6 +174,51 @@ export async function applyAttendance(
   return { updated };
 }
 
+/**
+ * Přidá nové registrace z Zoom reportu s explicitním statusem a reálnou délkou účasti.
+ * Nerespektuje kapacitu – určeno pro přidání lidí, kteří se zúčastnili, ale nebyli registrováni.
+ */
+export async function addRegistrationWithAttendance(
+  eventId: string,
+  rows: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    status: "participant" | "no-show";
+    minutes: number;
+  }[]
+): Promise<{ added: number }> {
+  let added = 0;
+  for (const row of rows) {
+    const eventRef = adminDb.collection(EVENTS).doc(eventId);
+    const regRef = adminDb.collection(REGS).doc();
+    const cancelToken = randomToken();
+    await adminDb.runTransaction(async (tx) => {
+      const reg: Omit<RegistrationDoc, "id"> = {
+        eventId,
+        firstName: row.firstName,
+        lastName: row.lastName,
+        email: row.email,
+        aboutYou: "",
+        ageCategory: 2,
+        newsletterConsent: false,
+        status: row.status,
+        utm: { source: "zoom-import" },
+        cancelToken,
+        ecomailSynced: false,
+        attendedMinutes: row.minutes,
+        createdAt: Date.now(),
+      };
+      tx.set(regRef, reg);
+      if (row.status === "participant") {
+        tx.update(eventRef, { participantCount: FieldValue.increment(1) });
+      }
+    });
+    added++;
+  }
+  return { added };
+}
+
 /** Hromadné vložení účastníků (z adminu). Vytvoří je se statusem dle kapacity. */
 export async function bulkAddRegistrations(
   eventId: string,

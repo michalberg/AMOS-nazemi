@@ -36,6 +36,7 @@ export default async function EventDetailPage({
   const processedCount = active.filter(
     (r) => typeof r.attendedMinutes === "number"
   ).length;
+  const isPast = event.date < new Date().toISOString().slice(0, 10);
 
   return (
     <div className="space-y-8">
@@ -88,14 +89,29 @@ export default async function EventDetailPage({
           ) : null}
         </div>
 
-        {/* Ovládací řádek: obsazenost + akce */}
+        {/* Ovládací řádek: statistiky + akce */}
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <div className="rounded-lg bg-white px-4 py-2 text-center shadow-sm">
-            <div className="text-xl font-bold text-dark">
-              {event.participantCount}/{event.capacity}
-            </div>
-            <div className="text-xs text-muted">obsazenost</div>
-          </div>
+          {isPast ? (
+            <>
+              <StatBox value={participants.length + noShows.length} label="přihlášených" />
+              {processedCount > 0 ? (
+                <>
+                  <StatBox value={participants.length} label="zúčastnilo se" accent />
+                  <StatBox value={noShows.length} label="nedorazilo" />
+                </>
+              ) : null}
+              {substitutes.length > 0 ? (
+                <StatBox value={substitutes.length} label="náhradníků" />
+              ) : null}
+            </>
+          ) : (
+            <>
+              <StatBox value={`${event.participantCount}/${event.capacity}`} label="obsazenost" />
+              {substitutes.length > 0 ? (
+                <StatBox value={substitutes.length} label="náhradníků" />
+              ) : null}
+            </>
+          )}
           <div className="flex flex-wrap gap-2">
             <Link
               href={`/admin/akce/${event.id}/edit`}
@@ -154,6 +170,23 @@ export default async function EventDetailPage({
       <div className="border-t border-black/10 pt-6">
         <DeleteEventButton eventId={event.id} eventName={event.name} />
       </div>
+    </div>
+  );
+}
+
+function StatBox({
+  value,
+  label,
+  accent,
+}: {
+  value: number | string;
+  label: string;
+  accent?: boolean;
+}) {
+  return (
+    <div className="rounded-lg bg-white px-4 py-2 text-center shadow-sm">
+      <div className={`text-xl font-bold ${accent ? "text-accent" : "text-dark"}`}>{value}</div>
+      <div className="text-xs text-muted">{label}</div>
     </div>
   );
 }

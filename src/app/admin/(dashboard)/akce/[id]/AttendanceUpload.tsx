@@ -26,6 +26,8 @@ export default function AttendanceUpload({
   // Zamítnuté shody podle jména (regId) + potvrzení, že je admin zkontroloval.
   const [rejected, setRejected] = useState<Set<string>>(new Set());
   const [acknowledged, setAcknowledged] = useState(false);
+  // E-maily nespárovaných z reportu, které admin vybral k přidání.
+  const [addUnmatched, setAddUnmatched] = useState<Set<string>>(new Set());
 
   function runPreview() {
     if (!formRef.current) return;
@@ -33,8 +35,13 @@ export default function AttendanceUpload({
     setMode("preview");
     setRejected(new Set());
     setAcknowledged(false);
+    setAddUnmatched(new Set());
     startTransition(async () => {
-      setResult(await previewAttendanceAction(eventId, EMPTY, fd));
+      const r = await previewAttendanceAction(eventId, EMPTY, fd);
+      setResult(r);
+      if (r.ok && r.unmatched) {
+        setAddUnmatched(new Set(r.unmatched.filter((u) => u.minutes >= r.threshold).map((u) => u.email)));
+      }
     });
   }
 
@@ -86,6 +93,7 @@ export default function AttendanceUpload({
       return;
     const fd = new FormData(formRef.current);
     fd.set("rejectedNameMatches", JSON.stringify(Array.from(rejected)));
+    fd.set("addUnmatchedEmails", JSON.stringify(Array.from(addUnmatched)));
     setMode("apply");
     startTransition(async () => {
       setResult(await applyAttendanceAction(eventId, EMPTY, fd));
@@ -169,7 +177,11 @@ export default function AttendanceUpload({
       {showDone ? (
         <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-800">
           Hotovo – zapsáno {result!.updated} záznamů: {result!.willAttend} účastníků,{" "}
-          {result!.willNoShow} neúčastníků. Tabulka účastníků je nahoře aktualizovaná.
+          {result!.willNoShow} neúčastníků.
+          {result!.addedFromReport
+            ? ` Přidáno ${result!.addedFromReport} nových registrací z reportu.`
+            : null}{" "}
+          Tabulka účastníků je nahoře aktualizovaná.
         </p>
       ) : null}
 
@@ -243,16 +255,53 @@ export default function AttendanceUpload({
           {result!.unmatched!.length ? (
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
               <p className="font-medium text-amber-900">
-                V reportu, ale nejsou mezi registrovanými ({result!.unmatched!.length}) –
-                nezapisují se, případně je přidejte ručně:
+                V reportu, ale nejsou mezi registrovanými ({result!.unmatched!.length})
               </p>
-              <ul className="mt-1 space-y-0.5 text-amber-900">
-                {result!.unmatched!.map((u) => (
-                  <li key={u.email}>
-                    {u.name} · {u.email} · {u.minutes} min
-                  </li>
-                ))}
+              <p className="mt-0.5 text-amber-900">
+                Vyberte, koho přidat jako novou registraci. Ti s {result!.threshold}+ minutami jsou
+                předvybrání.
+              </p>
+              <ul className="mt-2 space-y-1">
+                {result!.unmatched!.map((u) => {
+                  const included = addUnmatched.has(u.email);
+                  return (
+                    <li key={u.email} className="flex items-start gap-2">
+                      <input
+                        type="checkbox"
+                        className="mt-0.5"
+                        checked={included}
+                        onChange={() =>
+                          setAddUnmatched((prev) => {
+                            const next = new Set(prev);
+                            if (next.has(u.email)) next.delete(u.email);
+                            else next.add(u.email);
+                            return next;
+                          })
+                        }
+                      />
+                      <span className={included ? "text-dark" : "text-muted"}>
+                        <strong>{u.name}</strong>{" "}
+                        <span className="text-muted">({u.email})</span> · {u.minutes} min
+                        {u.minutes >= result!.threshold ? (
+                          <span className="ml-1 rounded bg-green-100 px-1 text-xs text-green-800">
+                            účastník
+                          </span>
+                        ) : (
+                          <span className="ml-1 rounded bg-gray-100 px-1 text-xs text-gray-600">
+                            neúčastník
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
+              {addUnmatched.size > 0 ? (
+                <p className="mt-2 text-xs text-amber-800">
+                  Vybrané osoby budou přidány jako nové registrace (věková kategorie 30–64 let,
+                  zdroj: zoom-import).
+                </p>
+              ) : null}
             </div>
           ) : null}
 
