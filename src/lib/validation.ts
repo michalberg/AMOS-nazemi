@@ -36,7 +36,6 @@ export const registrationSchema = z.object({
 export const eventSchema = z.object({
   name: z.string().trim().min(1, "Vyplňte název akce."),
   eventType: z.enum([
-    "webinar",
     "webinar-explaineru",
     "webinar-dekarbonizace",
     "workshop-scenarioveho-planovani",
