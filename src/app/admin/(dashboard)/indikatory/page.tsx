@@ -46,6 +46,19 @@ export default async function IndicatorsPage({
 
   const statByType = new Map(typeStats.map((s) => [s.eventType, s]));
 
+  const TOTAL_PARTICIPANTS_TARGET = 897; // součet všech typů + 200 Discord (mimo systém)
+  const TOTAL_EVENTS_TARGET = Object.values(TARGETS).reduce((s, t) => s + t.events, 0);
+  const globalParticipations = typeStats.reduce((s, t) => s + t.participations, 0);
+  const globalEventsCount = events.length;
+  const participationsPct = Math.min(
+    100,
+    Math.round((globalParticipations / TOTAL_PARTICIPANTS_TARGET) * 100)
+  );
+  const eventsPct = Math.min(
+    100,
+    Math.round((globalEventsCount / TOTAL_EVENTS_TARGET) * 100)
+  );
+
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -56,6 +69,40 @@ export default async function IndicatorsPage({
         >
           Stáhnout CSV
         </a>
+      </div>
+
+      {/* Celkový postup projektu */}
+      <div className="rounded-xl bg-white p-5 shadow-sm">
+        <div className="flex items-baseline justify-between">
+          <span className="text-sm font-semibold text-dark">Účastníci celkem</span>
+          <span className="text-sm text-muted">
+            <strong className="text-dark">{globalParticipations}</strong> / {TOTAL_PARTICIPANTS_TARGET}{" "}
+            <span className="text-xs">({participationsPct} %)</span>
+          </span>
+        </div>
+        <div className="mt-2 h-4 w-full rounded-full bg-black/10">
+          <div
+            className="h-4 rounded-full bg-accent transition-all"
+            style={{ width: `${participationsPct}%` }}
+          />
+        </div>
+        <p className="mt-1.5 text-xs text-muted">
+          Zahrnuje 200 účastníků Discord komunity, kteří nejsou evidováni v tomto systému.
+        </p>
+
+        <div className="mt-4 flex items-baseline justify-between">
+          <span className="text-sm font-medium text-dark">Akce celkem</span>
+          <span className="text-sm text-muted">
+            <strong className="text-dark">{globalEventsCount}</strong> / {TOTAL_EVENTS_TARGET}{" "}
+            <span className="text-xs">({eventsPct} %)</span>
+          </span>
+        </div>
+        <div className="mt-1.5 h-2 w-full rounded-full bg-black/10">
+          <div
+            className="h-2 rounded-full bg-accent/60 transition-all"
+            style={{ width: `${eventsPct}%` }}
+          />
+        </div>
       </div>
 
       {/* Cíle OP JAK */}
