@@ -22,7 +22,8 @@ const TARGETS: Partial<Record<EventType, Target>> = {
     perEvent: 12,
   },
   "world-cafe-workshop": { label: "World café sessions", events: 5, perEvent: 25 },
-  webinar: { label: "Série webinářů", events: 22, perEvent: 10 },
+  "webinar-explaineru": { label: "Webináře k explainerům", events: 10, perEvent: 10 },
+  "webinar-dekarbonizace": { label: "Webináře k dekarbonizaci", events: 12, perEvent: 10 },
   "kratkodoby-kurz": { label: "Kurz ochrany klimatu", events: 2, perEvent: 20 },
   "dlouhodoby-kurz": { label: "Akademie ochrany klimatu", events: 2, perEvent: 20 },
 };

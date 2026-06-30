@@ -4,6 +4,8 @@ export type AgeCategory = 1 | 2 | 3; // 1 = 15–29 let, 2 = 30–64 let, 3 = 65
 
 export type EventType =
   | "webinar"
+  | "webinar-explaineru"
+  | "webinar-dekarbonizace"
   | "workshop-scenarioveho-planovani"
   | "workshop-mapovani-akteru"
   | "hackathon"
@@ -13,7 +15,9 @@ export type EventType =
   | "dlouhodoby-kurz";
 
 export const EVENT_TYPE_LABELS: Record<EventType, string> = {
-  webinar: "Webinář",
+  webinar: "Webinář (obecný)",
+  "webinar-explaineru": "Webinář k explainerům",
+  "webinar-dekarbonizace": "Webinář k dekarbonizaci",
   "workshop-scenarioveho-planovani": "Workshop scénářového plánování",
   "workshop-mapovani-akteru": "Workshop mapování aktérů",
   hackathon: "Hackathon",
