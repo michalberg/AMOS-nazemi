@@ -46,6 +46,13 @@ export default async function IndicatorsPage({
 
   const statByType = new Map(typeStats.map((s) => [s.eventType, s]));
 
+  function progressColor(pct: number) {
+    if (pct >= 100) return "bg-green-500";
+    if (pct >= 80) return "bg-accent";
+    if (pct >= 50) return "bg-amber-400";
+    return "bg-red-400";
+  }
+
   const TOTAL_PARTICIPANTS_TARGET = 897; // součet všech typů + 200 Discord (mimo systém)
   const TOTAL_EVENTS_TARGET = Object.values(TARGETS).reduce((s, t) => s + t.events, 0);
   const globalParticipations = typeStats.reduce((s, t) => s + t.participations, 0);
@@ -82,7 +89,7 @@ export default async function IndicatorsPage({
         </div>
         <div className="mt-2 h-4 w-full rounded-full bg-black/10">
           <div
-            className="h-4 rounded-full bg-accent transition-all"
+            className={`h-4 rounded-full transition-all ${progressColor(participationsPct)}`}
             style={{ width: `${participationsPct}%` }}
           />
         </div>
@@ -99,7 +106,7 @@ export default async function IndicatorsPage({
         </div>
         <div className="mt-1.5 h-2 w-full rounded-full bg-black/10">
           <div
-            className="h-2 rounded-full bg-accent/60 transition-all"
+            className={`h-2 rounded-full transition-all ${progressColor(eventsPct)}`}
             style={{ width: `${eventsPct}%` }}
           />
         </div>
@@ -118,14 +125,7 @@ export default async function IndicatorsPage({
             const eventsCount = stat?.eventsCount ?? 0;
             const pct =
               totalTarget > 0 ? Math.min(100, Math.round((participations / totalTarget) * 100)) : 0;
-            const barColor =
-              pct >= 100
-                ? "bg-green-500"
-                : pct >= 80
-                  ? "bg-accent"
-                  : pct >= 50
-                    ? "bg-amber-400"
-                    : "bg-red-400";
+            const barColor = progressColor(pct);
             return (
               <div key={type} className="rounded-xl bg-white p-4 shadow-sm">
                 <p className="text-sm font-semibold text-dark">{target.label}</p>
