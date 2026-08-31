@@ -13,6 +13,21 @@ export function slugify(input: string): string {
     .slice(0, 80);
 }
 
+// Normalizovaný klíč jména: bez diakritiky, malými písmeny, tokeny seřazené
+// (nezáleží na pořadí jméno/příjmení). Slouží k „měkkému" párování osob podle
+// jména, když email chybí nebo se liší (Zoom report, indikátory).
+export function nameKey(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(DIACRITICS, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .sort()
+    .join(" ");
+}
+
 export function randomToken(): string {
   // dostupné v Node 18+ i v prohlížeči
   return (

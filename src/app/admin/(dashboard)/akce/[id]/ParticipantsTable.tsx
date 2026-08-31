@@ -169,7 +169,7 @@ function Row({
         <td className="px-4 py-2 align-top">
           {reg.firstName} {reg.lastName}
         </td>
-        <td className="px-4 py-2 align-top">{reg.email}</td>
+        <td className="px-4 py-2 align-top">{reg.email || "—"}</td>
         <td className="px-4 py-2 align-top">{AGE_CATEGORY_LABELS[reg.ageCategory]}</td>
         <td className="px-4 py-2 align-top">{reg.newsletterConsent ? "ano" : "—"}</td>
         <td className="px-4 py-2 align-top">

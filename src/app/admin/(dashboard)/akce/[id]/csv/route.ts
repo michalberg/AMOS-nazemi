@@ -43,7 +43,8 @@ export async function GET(
   }
 
   const regs = await listRegistrationsByEvent(params.id);
-  const participants = regs.filter((r) => r.status === "participant");
+  // Bez e-mailu nejde do Zoomu předregistrovat (typicky offline účastníci).
+  const participants = regs.filter((r) => r.status === "participant" && r.email.trim());
 
   const header = ["Email Address", "First Name", "Last Name"];
   const rows = participants.map((r) =>

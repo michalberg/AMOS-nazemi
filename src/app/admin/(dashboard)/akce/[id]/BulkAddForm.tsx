@@ -16,7 +16,8 @@ export default function BulkAddForm({ eventId }: { eventId: string }) {
         Jeden řádek = jeden účastník ve formátu:{" "}
         <code className="rounded bg-surface px-1">jméno, příjmení, email, věk</code>, kde
         věk je 1 (15–29), 2 (30–64) nebo 3 (65+). Status (účastník/náhradník) se přidělí
-        automaticky podle kapacity.
+        automaticky podle kapacity. Email lze vynechat (např. u prezenční listiny z
+        offline akce) – pak stačí <code className="rounded bg-surface px-1">jméno, příjmení, věk</code>.
       </p>
 
       {state.ok ? (
@@ -39,7 +40,7 @@ export default function BulkAddForm({ eventId }: { eventId: string }) {
         <textarea
           name="rows"
           rows={5}
-          placeholder={"Jan, Novák, jan@example.cz, 2\nEva, Svobodová, eva@example.cz, 1"}
+          placeholder={"Jan, Novák, jan@example.cz, 2\nEva, Svobodová, 1"}
           className="w-full rounded-lg border border-black/15 px-3 py-2 font-mono text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
         />
         <SubmitButton />

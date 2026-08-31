@@ -214,14 +214,14 @@ export default async function IndicatorsPage({
               <tbody>
                 {people.map((p) => (
                   <tr
-                    key={p.email}
+                    key={p.key}
                     className={`border-b border-black/5 align-top last:border-0 ${
                       p.count > 1 ? "bg-accent/5" : ""
                     }`}
                   >
                     <td className="px-4 py-2">{p.firstName}</td>
                     <td className="px-4 py-2">{p.lastName}</td>
-                    <td className="px-4 py-2">{p.email}</td>
+                    <td className="px-4 py-2">{p.email || "—"}</td>
                     <td className="px-4 py-2">
                       <ul className="list-disc pl-4">
                         {p.events.map((e, i) => (

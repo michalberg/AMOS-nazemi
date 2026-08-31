@@ -32,6 +32,7 @@ export default function SendFeedbackEmailForm({
             {state.failed && state.failed.length > 0
               ? ` ${state.failed.length} e-mail${state.failed.length === 1 ? " se nepodařilo odeslat" : "y se nepodařilo odeslat"}.`
               : null}
+            {state.skipped ? ` Přeskočeno bez e-mailu: ${state.skipped}.` : ""}
           </p>
           {state.failed && state.failed.length > 0 ? (
             <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">

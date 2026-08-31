@@ -25,6 +25,7 @@ export default function SendEmailForm({
       {state.ok ? (
         <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-800">
           E-mail odeslán {state.sent} příjemcům.
+          {state.skipped ? ` Přeskočeno bez e-mailu: ${state.skipped}.` : ""}
         </p>
       ) : null}
       {state.error ? (

@@ -27,7 +27,7 @@ import type {
   EventType,
   RegistrationStatus,
 } from "@/lib/types";
-import { slugify } from "@/lib/utils";
+import { nameKey, slugify } from "@/lib/utils";
 
 export interface EventFormState {
   ok: boolean;
@@ -184,6 +184,7 @@ export async function bulkAddAction(
 export interface SendEmailState {
   ok: boolean;
   sent?: number;
+  skipped?: number;
   failed?: string[];
   error?: string;
 }
@@ -207,12 +208,14 @@ export async function sendBulkEmailAction(
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? "https://akce.faktaoklimatu.cz";
   const all = await listRegistrationsByEvent(eventId);
-  const recipients = all.filter((r) => {
+  const withEmail = all.filter((r) => {
     if (audience === "substitutes") return r.status === "substitute";
     if (audience === "participants") return r.status === "participant";
     // all = účastníci i náhradníci (ne zrušení, ne neúčastníci)
     return r.status === "participant" || r.status === "substitute";
   });
+  const skipped = withEmail.filter((r) => !r.email.trim()).length;
+  const recipients = withEmail.filter((r) => r.email.trim());
 
   const bodyWithName = applyEmailTokens(body, event.name);
   let sent = 0;
@@ -228,7 +231,7 @@ export async function sendBulkEmailAction(
     }
   }
 
-  return { ok: true, sent };
+  return { ok: true, sent, skipped };
 }
 
 export async function sendFeedbackEmailAction(
@@ -248,7 +251,9 @@ export async function sendFeedbackEmailAction(
   const feedbackUrl = `${baseUrl}/zpetna-vazba/${event.slug}`;
 
   const all = await listRegistrationsByEvent(eventId);
-  const recipients = all.filter((r) => r.status === "participant");
+  const withEmail = all.filter((r) => r.status === "participant");
+  const skipped = withEmail.filter((r) => !r.email.trim()).length;
+  const recipients = withEmail.filter((r) => r.email.trim());
 
   const finalSubject = applyEmailTokens(subject, event.name);
   const finalBody = applyEmailTokens(body, event.name).split(FEEDBACK_LINK_TOKEN).join(feedbackUrl);
@@ -264,7 +269,7 @@ export async function sendFeedbackEmailAction(
       failed.push(r.email);
     }
   }
-  return { ok: true, sent, failed };
+  return { ok: true, sent, skipped, failed };
 }
 
 // --- Docházka z reportu (Zoom) ---
@@ -308,21 +313,6 @@ export interface AttendancePreview {
   applied?: boolean; // true po skutečném zápisu
   updated?: number;
   addedFromReport?: number; // nové registrace přidané z reportu
-}
-
-// Normalizovaný klíč jména: bez diakritiky, malými písmeny, tokeny seřazené
-// (nezáleží na pořadí jméno/příjmení). Slouží k „měkkému" párování, když
-// se e-mail v reportu liší od e-mailu při registraci.
-function nameKey(s: string): string {
-  return s
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
-    .split(/\s+/)
-    .filter(Boolean)
-    .sort()
-    .join(" ");
 }
 
 async function buildAttendancePreview(

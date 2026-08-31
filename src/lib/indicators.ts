@@ -1,14 +1,24 @@
 import "server-only";
 import { listAllRegistrations } from "./registrations";
 import { listEvents } from "./events";
-import type { EventDoc } from "./types";
+import { nameKey } from "./utils";
+import type { EventDoc, RegistrationDoc } from "./types";
 
 export interface IndicatorPerson {
+  key: string; // stabilní klíč osoby (pro React key i CSV), viz personKey()
   firstName: string;
   lastName: string;
   email: string;
   events: string[]; // názvy akcí, kterých se osoba účastnila
   count: number;
+}
+
+// Klíč pro párování téže osoby napříč akcemi: podle e-mailu, nebo (bez
+// e-mailu, typicky prezenční listina z offline akce) podle jména a příjmení.
+function personKey(r: RegistrationDoc): string {
+  const email = r.email.trim().toLowerCase();
+  if (email) return `email:${email}`;
+  return `name:${nameKey(`${r.firstName} ${r.lastName}`)}`;
 }
 
 export interface TypeStat {
@@ -45,20 +55,20 @@ export async function getIndicators(filter?: IndicatorsFilter): Promise<Indicato
   for (const e of events) {
     eventsByType.set(e.eventType, (eventsByType.get(e.eventType) ?? 0) + 1);
   }
-  const typeMap = new Map<string, { participations: number; emails: Set<string> }>();
+  const typeMap = new Map<string, { participations: number; people: Set<string> }>();
   for (const r of allActive) {
     const type = typeById.get(r.eventId) ?? "";
     if (!type) continue;
-    const s = typeMap.get(type) ?? { participations: 0, emails: new Set() };
+    const s = typeMap.get(type) ?? { participations: 0, people: new Set() };
     s.participations++;
-    s.emails.add(r.email.trim().toLowerCase());
+    s.people.add(personKey(r));
     typeMap.set(type, s);
   }
   const typeStats: TypeStat[] = Array.from(typeMap.entries()).map(([type, s]) => ({
     eventType: type,
     eventsCount: eventsByType.get(type) ?? 0,
     participations: s.participations,
-    uniquePeople: s.emails.size,
+    uniquePeople: s.people.size,
   }));
 
   // Filtrace pro tabulku osob
@@ -72,17 +82,18 @@ export async function getIndicators(filter?: IndicatorsFilter): Promise<Indicato
     filtered = filtered.filter((r) => filter.eventIds!.includes(r.eventId));
   }
 
-  const byEmail = new Map<string, IndicatorPerson>();
+  const byPerson = new Map<string, IndicatorPerson>();
   for (const r of filtered) {
-    const key = r.email.trim().toLowerCase();
+    const key = personKey(r);
     const eventName = nameById.get(r.eventId) ?? "(neznámá akce)";
-    const existing = byEmail.get(key);
+    const existing = byPerson.get(key);
     if (existing) {
       if (!existing.events.includes(eventName)) existing.events.push(eventName);
       existing.firstName = r.firstName;
       existing.lastName = r.lastName;
     } else {
-      byEmail.set(key, {
+      byPerson.set(key, {
+        key,
         firstName: r.firstName,
         lastName: r.lastName,
         email: r.email,
@@ -92,7 +103,7 @@ export async function getIndicators(filter?: IndicatorsFilter): Promise<Indicato
     }
   }
 
-  let people = Array.from(byEmail.values())
+  let people = Array.from(byPerson.values())
     .map((p) => ({ ...p, count: p.events.length }))
     .sort((a, b) => a.lastName.localeCompare(b.lastName, "cs"));
 
@@ -105,7 +116,7 @@ export async function getIndicators(filter?: IndicatorsFilter): Promise<Indicato
   return {
     people,
     totalRecords: filtered.length,
-    uniqueCount: byEmail.size,
+    uniqueCount: byPerson.size,
     duplicatesCount,
     events,
     typeStats,

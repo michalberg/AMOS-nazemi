@@ -90,7 +90,8 @@ export const feedbackSchema = z.object({
 
 /**
  * Parsuje textarea hromadného importu.
- * Řádek: "Jméno, Příjmení, email, věk(1/2/3)".
+ * Řádek: "Jméno, Příjmení, email, věk(1/2/3)" nebo bez emailu
+ * "Jméno, Příjmení, věk(1/2/3)" (např. prezenční listina z offline akce).
  * Vrací úspěšně rozparsované řádky a chyby s číslem řádku.
  */
 export function parseBulkRows(text: string): {
@@ -105,17 +106,21 @@ export function parseBulkRows(text: string): {
     const line = raw.trim();
     if (!line) return;
     const parts = line.split(/[,;\t]/).map((p) => p.trim());
-    if (parts.length < 4) {
-      errors.push({ line: idx + 1, message: "Očekávám 4 položky oddělené čárkou." });
+    if (parts.length < 3 || parts.length > 4) {
+      errors.push({
+        line: idx + 1,
+        message: "Očekávám 3 položky (jméno, příjmení, věk) nebo 4 (jméno, příjmení, e-mail, věk).",
+      });
       return;
     }
-    const [firstName, lastName, email, ageRaw] = parts;
+    const [firstName, lastName, email, ageRaw] =
+      parts.length === 4 ? parts : [parts[0], parts[1], "", parts[2]];
     const age = parseInt(ageRaw, 10);
     if (!firstName || !lastName) {
       errors.push({ line: idx + 1, message: "Chybí jméno nebo příjmení." });
       return;
     }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
       errors.push({ line: idx + 1, message: `Neplatný e-mail: ${email}` });
       return;
     }

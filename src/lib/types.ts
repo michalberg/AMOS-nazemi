@@ -71,7 +71,7 @@ export interface RegistrationDoc {
   eventId: string;
   firstName: string;
   lastName: string;
-  email: string;
+  email: string; // "" = bez e-mailu (typicky prezenční listina z offline akce)
   aboutYou?: string;
   ageCategory: AgeCategory;
   newsletterConsent: boolean;
@@ -86,7 +86,7 @@ export interface RegistrationDoc {
 export interface BulkRow {
   firstName: string;
   lastName: string;
-  email: string;
+  email: string; // "" = bez e-mailu
   ageCategory: AgeCategory;
 }
 
