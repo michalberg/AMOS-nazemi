@@ -25,6 +25,9 @@ export default async function DashboardLayout({
             <Link href="/admin/indikatory" className="text-accent hover:underline">
               Indikátory
             </Link>
+            <Link href="/admin/vystupy" className="text-accent hover:underline">
+              Výstupy
+            </Link>
             <span className="text-muted">{user.email}</span>
             <LogoutButton />
           </div>

@@ -21,11 +21,20 @@ import {
 import { parseZoomReport } from "@/lib/zoomReport";
 import { sendEmail } from "@/lib/email";
 import { applyEmailTokens, FEEDBACK_LINK_TOKEN } from "@/lib/constants";
-import { eventSchema, parseBulkRows } from "@/lib/validation";
-import type {
-  AgeCategory,
-  EventType,
-  RegistrationStatus,
+import {
+  createOutputItem,
+  deleteOutputItem,
+  getOutputItemByUrl,
+  updateOutputItem,
+} from "@/lib/outputs";
+import { fetchOutputMetadata } from "@/lib/outputMetadata";
+import { eventSchema, outputItemSchema, parseBulkRows } from "@/lib/validation";
+import {
+  OUTPUT_SERIES_LABELS,
+  type AgeCategory,
+  type EventType,
+  type OutputSeriesType,
+  type RegistrationStatus,
 } from "@/lib/types";
 import { nameKey, slugify } from "@/lib/utils";
 
@@ -129,6 +138,94 @@ export async function deleteEventAction(id: string): Promise<void> {
   await deleteEvent(id);
   revalidatePath("/admin");
   redirect("/admin");
+}
+
+export interface OutputItemFormState {
+  ok: boolean;
+  error?: string;
+  fieldErrors?: Record<string, string>;
+  duplicate?: { id: string; title: string; seriesType: OutputSeriesType };
+}
+
+function parseOutputItemForm(formData: FormData) {
+  return outputItemSchema.safeParse({
+    seriesType: formData.get("seriesType"),
+    title: formData.get("title"),
+    description: formData.get("description"),
+    url: formData.get("url"),
+    author: formData.get("author"),
+    date: formData.get("date"),
+  });
+}
+
+export async function createOutputItemAction(
+  _prev: OutputItemFormState,
+  formData: FormData
+): Promise<OutputItemFormState> {
+  await requireAdmin();
+  const parsed = parseOutputItemForm(formData);
+  if (!parsed.success) return zodToState(parsed.error);
+
+  const existing = await getOutputItemByUrl(parsed.data.url);
+  if (existing) {
+    return {
+      ok: false,
+      error: `Tato URL už je evidovaná jako „${existing.title}" (${OUTPUT_SERIES_LABELS[existing.seriesType]}). Uložením přepíšete tento existující záznam novými daty.`,
+      duplicate: { id: existing.id, title: existing.title, seriesType: existing.seriesType },
+    };
+  }
+
+  await createOutputItem(parsed.data);
+  revalidatePath("/admin/vystupy");
+  revalidatePath("/admin/indikatory");
+  redirect("/admin/vystupy");
+}
+
+export async function updateOutputItemAction(
+  id: string,
+  _prev: OutputItemFormState,
+  formData: FormData
+): Promise<OutputItemFormState> {
+  await requireAdmin();
+  const parsed = parseOutputItemForm(formData);
+  if (!parsed.success) return zodToState(parsed.error);
+
+  await updateOutputItem(id, parsed.data);
+  revalidatePath("/admin/vystupy");
+  revalidatePath("/admin/indikatory");
+  redirect("/admin/vystupy");
+}
+
+export async function deleteOutputItemAction(id: string): Promise<void> {
+  await requireAdmin();
+  await deleteOutputItem(id);
+  revalidatePath("/admin/vystupy");
+  revalidatePath("/admin/indikatory");
+}
+
+export interface OutputMetadataState {
+  ok: boolean;
+  error?: string;
+  title?: string;
+  description?: string;
+  author?: string;
+  date?: string;
+}
+
+export async function fetchOutputMetadataAction(
+  url: string,
+  seriesType: OutputSeriesType
+): Promise<OutputMetadataState> {
+  await requireAdmin();
+  try {
+    const data = await fetchOutputMetadata(url, seriesType);
+    return { ok: true, ...data };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Data se nepodařilo načíst.",
+    };
+  }
 }
 
 export async function changeStatusAction(

@@ -1,0 +1,82 @@
+"use client";
+
+import Link from "next/link";
+import { useTransition } from "react";
+import { deleteOutputItemAction } from "../actions";
+import type { OutputItemDoc } from "@/lib/types";
+
+export default function OutputItemsTable({ items }: { items: OutputItemDoc[] }) {
+  if (items.length === 0) {
+    return <p className="px-4 py-4 text-sm text-muted">Zatím žádné díly.</p>;
+  }
+  return (
+    <table className="w-full text-left text-sm">
+      <thead className="border-b border-black/10 text-muted">
+        <tr>
+          <th className="px-4 py-2 font-medium">Datum</th>
+          <th className="px-4 py-2 font-medium">Název</th>
+          <th className="px-4 py-2 font-medium">Autor</th>
+          <th className="px-4 py-2 font-medium">Odkaz</th>
+          <th className="px-4 py-2 font-medium">Akce</th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map((item) => (
+          <Row key={item.id} item={item} />
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Row({ item }: { item: OutputItemDoc }) {
+  const [pending, startTransition] = useTransition();
+
+  function remove() {
+    if (!window.confirm(`Opravdu smazat díl „${item.title}"?`)) return;
+    startTransition(async () => {
+      await deleteOutputItemAction(item.id);
+    });
+  }
+
+  return (
+    <tr className="border-b border-black/5 last:border-0">
+      <td className="px-4 py-2 align-top">{item.date}</td>
+      <td className="px-4 py-2 align-top">
+        {item.title}
+        {item.description ? (
+          <p className="mt-0.5 text-xs text-muted">{truncate(item.description, 300)}</p>
+        ) : null}
+      </td>
+      <td className="px-4 py-2 align-top">{item.author}</td>
+      <td className="px-4 py-2 align-top">
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-accent hover:underline"
+        >
+          odkaz →
+        </a>
+      </td>
+      <td className="px-4 py-2 align-top">
+        <div className="flex flex-wrap gap-2 text-xs">
+          <Link href={`/admin/vystupy/${item.id}/edit`} className="text-accent hover:underline">
+            Upravit
+          </Link>
+          <button
+            onClick={remove}
+            disabled={pending}
+            className="text-red-600 hover:underline disabled:opacity-60"
+          >
+            {pending ? "Mažu…" : "Smazat"}
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+function truncate(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max)}…` : text;
+}

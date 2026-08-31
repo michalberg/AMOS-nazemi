@@ -1,5 +1,12 @@
 import { getIndicators } from "@/lib/indicators";
-import type { EventType } from "@/lib/types";
+import { listOutputItems } from "@/lib/outputs";
+import {
+  OUTPUT_SERIES_LABELS,
+  OUTPUT_SERIES_TARGETS,
+  type EventType,
+  type OutputSeriesType,
+} from "@/lib/types";
+import { progressColor } from "@/lib/utils";
 import IndicatorsFilter from "./IndicatorsFilter";
 
 export const dynamic = "force-dynamic";
@@ -37,20 +44,21 @@ export default async function IndicatorsPage({
   const activeEventIds = searchParams.events?.split(",").filter(Boolean) ?? [];
   const duplicatesOnly = searchParams.duplicates === "1";
 
-  const { people, totalRecords, uniqueCount, duplicatesCount, events, typeStats } =
-    await getIndicators({
-      eventTypes: activeTypes.length ? activeTypes : undefined,
-      eventIds: activeEventIds.length ? activeEventIds : undefined,
-      duplicatesOnly,
-    });
+  const [{ people, totalRecords, uniqueCount, duplicatesCount, events, typeStats }, outputItems] =
+    await Promise.all([
+      getIndicators({
+        eventTypes: activeTypes.length ? activeTypes : undefined,
+        eventIds: activeEventIds.length ? activeEventIds : undefined,
+        duplicatesOnly,
+      }),
+      listOutputItems(),
+    ]);
 
   const statByType = new Map(typeStats.map((s) => [s.eventType, s]));
 
-  function progressColor(pct: number) {
-    if (pct >= 100) return "bg-green-500";
-    if (pct >= 80) return "bg-accent";
-    if (pct >= 50) return "bg-amber-400";
-    return "bg-red-400";
+  const outputCountByType = new Map<OutputSeriesType, number>();
+  for (const item of outputItems) {
+    outputCountByType.set(item.seriesType, (outputCountByType.get(item.seriesType) ?? 0) + 1);
   }
 
   const TOTAL_PARTICIPANTS_TARGET = 897; // součet všech typů + 200 Discord (mimo systém)
@@ -151,6 +159,40 @@ export default async function IndicatorsPage({
                 <div className="mt-1.5 h-2 w-full rounded-full bg-black/10">
                   <div
                     className={`h-2 rounded-full transition-all ${barColor}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <p className="mt-0.5 text-right text-xs text-muted">{pct} %</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Výstupy (obsahové série bez účastníků) */}
+      <section>
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-accent">
+          Výstupy
+        </h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {(Object.keys(OUTPUT_SERIES_LABELS) as OutputSeriesType[]).map((type) => {
+            const target = OUTPUT_SERIES_TARGETS[type];
+            const count = outputCountByType.get(type) ?? 0;
+            const pct = target > 0 ? Math.min(100, Math.round((count / target) * 100)) : 0;
+            return (
+              <div key={type} className="rounded-xl bg-white p-4 shadow-sm">
+                <p className="text-sm font-semibold text-dark">{OUTPUT_SERIES_LABELS[type]}</p>
+                <p className="mt-0.5 text-xs text-muted">cíl: {target} dílů</p>
+                <div className="mt-2 text-xs">
+                  Dílů:{" "}
+                  <strong className={count >= target ? "text-green-600" : "text-dark"}>
+                    {count}
+                  </strong>
+                  /{target}
+                </div>
+                <div className="mt-1.5 h-2 w-full rounded-full bg-black/10">
+                  <div
+                    className={`h-2 rounded-full transition-all ${progressColor(pct)}`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>

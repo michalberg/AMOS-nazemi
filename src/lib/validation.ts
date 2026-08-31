@@ -76,6 +76,15 @@ export const eventSchema = z.object({
 
 export type EventFormValues = z.infer<typeof eventSchema>;
 
+export const outputItemSchema = z.object({
+  seriesType: z.enum(["graficky-explainer", "video-explainer", "podcast"]),
+  title: z.string().trim().min(1, "Vyplňte název."),
+  description: z.string().trim().min(1, "Vyplňte popis."),
+  url: z.string().trim().url("Zadejte platnou URL."),
+  author: z.string().trim().min(1, "Vyplňte autora/autory."),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Neplatné datum."),
+});
+
 const scale = z.coerce.number().int().min(1).max(5);
 
 export const feedbackSchema = z.object({

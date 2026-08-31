@@ -18,6 +18,8 @@ export const OUTPUT_TYPES = [
   "World Café Sessions (4.1.3.4)",
   "Hackathon (4.1.2.6)",
   "Série podcastů naživo (4.1.0.2)",
+  "Kurz ochrany klimatu (4.1.0.3)",
+  "Akademie ochrany klimatu (4.1.0.4)",
   "Série webinářů k explainerům (4.1.2.3)",
   "Série webinářů k dekarbonizaci a spravedlivé transformaci (4.1.3.2)",
 ] as const;

@@ -124,3 +124,37 @@ export const STATUS_LABELS: Record<RegistrationStatus, string> = {
   "no-show": "neúčastník/neúčastnice",
   cancelled: "zrušeno",
 };
+
+// Obsahové série (výstupy bez účastníků/registrací) – pevný výčet daný
+// projektem OP JAK, s cílovým počtem dílů dle Základních parametrů projektu.
+export type OutputSeriesType = "graficky-explainer" | "video-explainer" | "podcast";
+
+export const OUTPUT_SERIES_LABELS: Record<OutputSeriesType, string> = {
+  "graficky-explainer": "Grafické explainery",
+  "video-explainer": "Video explainery",
+  podcast: "Podcastová série",
+};
+
+export const OUTPUT_SERIES_TARGETS: Record<OutputSeriesType, number> = {
+  "graficky-explainer": 10,
+  "video-explainer": 10,
+  podcast: 25,
+};
+
+// Číslo výstupu dle Základních parametrů projektu OP JAK.
+export const OUTPUT_SERIES_CODES: Record<OutputSeriesType, string> = {
+  "graficky-explainer": "4.1.2.1",
+  "video-explainer": "4.1.2.2",
+  podcast: "4.1.0.1",
+};
+
+export interface OutputItemDoc {
+  id: string;
+  seriesType: OutputSeriesType;
+  title: string;
+  description: string;
+  url: string;
+  author: string; // prostý text, i více jmen
+  date: string; // ISO datum YYYY-MM-DD
+  createdAt: number; // epoch ms
+}

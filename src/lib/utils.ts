@@ -28,6 +28,14 @@ export function nameKey(s: string): string {
     .join(" ");
 }
 
+// Barva progress baru podle procenta plnění cíle (indikátory, výstupy).
+export function progressColor(pct: number): string {
+  if (pct >= 100) return "bg-green-500";
+  if (pct >= 80) return "bg-accent";
+  if (pct >= 50) return "bg-amber-400";
+  return "bg-red-400";
+}
+
 export function randomToken(): string {
   // dostupné v Node 18+ i v prohlížeči
   return (
