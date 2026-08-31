@@ -107,9 +107,17 @@ Pomocný lokální skript `deploy.sh` (mimo git) obaluje secrets / rules / push.
 
 - `events/{id}` – metadata akce vč. `eventType`, `capacity`, `participantCount`
   (udržováno transakcí), texty automatických e-mailů, `outputTypeAndNumber`
-  pro prezenční listinu.
+  pro prezenční listinu, `recordingUrl` (interní URL záznamu u živého nahrávání
+  podcastu a webinářů, nezobrazuje se veřejně).
 - `registrations/{id}` – centrální evidence přihlášek napříč akcemi
   (`eventId`, jméno, e-mail, `ageCategory` 1/2/3, `status`, `utm`, `cancelToken`).
+  `email` může být `""` (prázdný) u účastníků z offline prezenčních listin bez
+  e-mailu – hromadný import i indikátory (dedup podle jména místo e-mailu) to
+  zohledňují, hromadné e-maily takové účastníky tiše přeskočí.
+- `outputItems/{id}` – evidence obsahových výstupů OP JAK bez účastníků
+  (grafické a video explainery, podcastová série): `seriesType`, `title`,
+  `description`, `url`, `author`, `date`. Cílové počty dílů (10/10/25) a čísla
+  výstupů dle grantu (4.1.2.1/4.1.2.2/4.1.0.1) jsou v `src/lib/types.ts`.
 - `rateLimits/{bucket:ip}` – čítač rate limitu (fixed window).
 
 Status **účastník / náhradník** se určuje atomicky ve Firestore transakci
@@ -132,12 +140,17 @@ src/
       actions.ts                   # server actions adminu
       akce/nova/ , akce/[id]/      # založení, detail, editace
         akce/[id]/prezencni-listina/   # HTML prezenční listina k tisku (page.tsx + PrintButton)
-      indikatory/                  # přehled + CSV export
+      indikatory/                  # přehled indikátorů (účastníci i výstupy) + CSV export
+      vystupy/                     # evidence obsahových výstupů (explainery, podcast),
+                                   # novy/ a [id]/edit/ sdílí OutputItemForm s výběrem
+                                   # typu a načtením metadat z URL (viz outputMetadata.ts)
     api/auth/session/              # vytvoření/zrušení session cookie
-  components/                      # Header, OpjakPublicity, admin/EventForm, …
+  components/                      # Header, OpjakPublicity, admin/EventForm,
+                                   # admin/OutputItemForm, …
   lib/                             # firebaseAdmin, firebaseClient, auth, events,
                                    # registrations, email, ecomail, slack, rateLimit,
-                                   # indicators, feedback, utils, validation, constants
+                                   # indicators, outputs, outputMetadata, feedback,
+                                   # utils, validation, constants
 public/fonts/                      # DejaVu Sans – používá OG route (next/og)
 ```
 
@@ -148,10 +161,18 @@ Generuje se jako **HTML stránka k tisku** na `/admin/akce/<id>/prezencni-listin
 (schová admin navigaci), češtinu i fonty zajišťuje prohlížeč. Layout je laděný tak,
 aby se hlavička, patička a ~15 řádků účastníků vešly na jednu A4.
 
-> Historická poznámka: dřívější varianta přes `@react-pdf/renderer` byla opuštěna –
-> ve standalone buildu App Hostingu se balíček (dual-package CJS/ESM) načítal dvakrát,
-> takže render neviděl registrovaný font („Could not resolve font“). HTML k tisku je
-> robustní řešení bez závislosti na PDF enginu.
+## Výstupy (obsahové série)
+
+Vedle akcí s účastníky eviduje projekt i tři čistě obsahové výstupy bez registrací –
+sérii grafických a video explainerů a podcastovou sérii. Spravuje se na
+`/admin/vystupy` jedním formulářem (`OutputItemForm`, stejný koncept jako u akcí:
+seznam + `novy/` + `[id]/edit/`), kde se nejdřív zadá URL publikovaného dílu
+a tlačítkem **Načíst data** se zkusí ze stránky automaticky vytáhnout název, popis,
+autor/autoři a datum (`src/lib/outputMetadata.ts`, per-doménové parsery pro
+faktaoklimatu.cz/explainery, 2050podcast.cz/epizody a YouTube – jinak obecný
+Open Graph fallback). Vstup se dá vždy ručně opravit. Při přidání se kontroluje
+duplicitní URL; pokud už existuje, nabídne se přepsání existujícího záznamu místo
+založení duplicity.
 
 ## Poznámky
 
