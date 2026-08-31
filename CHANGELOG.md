@@ -12,8 +12,6 @@ Přehled uživatelsky viditelných změn v systému. Řazeno od nejnovějších.
   Kontrola duplicitní URL s možností přepsat existující záznam. Přehled ukazuje
   tři bloky s postupem plnění cíle (10/10/25 dílů).
 - Na **Indikátory** přibyla sekce Výstupy se stejnými cíli a progress bary.
-- Oprava: progress bary na Indikátorech přestaly být barevně vidět (chybějící
-  třídy v Tailwind konfiguraci po přesunu sdílené funkce do `src/lib`).
 - **Akce → Druh a číslo výstupu** (pro prezenční listinu): doplněny chybějící
   možnosti „Kurz ochrany klimatu (4.1.0.3)" a „Akademie ochrany klimatu (4.1.0.4)".
 - **Akce**: nové interní pole „URL záznamu" u živého nahrávání podcastu a obou
