@@ -3,7 +3,12 @@
 import { useRef, useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import type { EventFormState } from "@/app/admin/(dashboard)/actions";
-import { EVENT_TYPE_LABELS, type EventDoc, type EventType } from "@/lib/types";
+import {
+  EVENT_TYPE_LABELS,
+  RECORDING_URL_EVENT_TYPES,
+  type EventDoc,
+  type EventType,
+} from "@/lib/types";
 import {
   defaultConfirmationEmail,
   defaultSubstituteEmail,
@@ -31,6 +36,9 @@ export default function EventForm({
   const [slugTouched, setSlugTouched] = useState(isEdit);
   const [regClosed, setRegClosed] = useState(event?.registrationClosed ?? false);
   const [subsOnly, setSubsOnly] = useState(event?.substitutesOnly ?? false);
+  const [eventType, setEventType] = useState<EventType>(
+    event?.eventType ?? "webinar-explaineru"
+  );
 
   const confirmRef = useRef<HTMLTextAreaElement>(null);
   const substituteRef = useRef<HTMLTextAreaElement>(null);
@@ -59,7 +67,12 @@ export default function EventForm({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Typ akce *" error={state.fieldErrors?.eventType}>
-            <select name="eventType" defaultValue={event?.eventType ?? "webinar"} className={inputClass}>
+            <select
+              name="eventType"
+              value={eventType}
+              onChange={(e) => setEventType(e.target.value as EventType)}
+              className={inputClass}
+            >
               {(Object.keys(EVENT_TYPE_LABELS) as EventType[]).map((t) => (
                 <option key={t} value={t}>
                   {EVENT_TYPE_LABELS[t]}
@@ -133,6 +146,11 @@ export default function EventForm({
         <Field label="Odkaz na více informací (volitelné)" error={state.fieldErrors?.moreInfoUrl}>
           <input name="moreInfoUrl" type="url" defaultValue={event?.moreInfoUrl ?? ""} className={inputClass} placeholder="https://…" />
         </Field>
+        {RECORDING_URL_EVENT_TYPES.includes(eventType) ? (
+          <Field label="URL záznamu (volitelné)" error={state.fieldErrors?.recordingUrl}>
+            <input name="recordingUrl" type="url" defaultValue={event?.recordingUrl ?? ""} className={inputClass} placeholder="https://…" />
+          </Field>
+        ) : null}
         <Field
           label="Druh a číslo výstupu (na prezenční listinu)"
           hint="Vyberte typ výstupu dle projektu OP JAK."

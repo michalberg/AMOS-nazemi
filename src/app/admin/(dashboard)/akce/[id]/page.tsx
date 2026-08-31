@@ -69,6 +69,19 @@ export default async function EventDetailPage({
               /akce/{event.slug}
             </Link>
           </p>
+          {event.recordingUrl ? (
+            <p className="mt-1 text-sm">
+              Záznam:{" "}
+              <a
+                href={event.recordingUrl}
+                className="text-accent hover:underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {event.recordingUrl}
+              </a>
+            </p>
+          ) : null}
           {event.eventNumber ? (
             <p className="mt-1 text-sm">
               Zpětná vazba (projekce):{" "}

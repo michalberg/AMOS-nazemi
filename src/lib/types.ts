@@ -25,6 +25,13 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   "dlouhodoby-kurz": "Dlouhodobý kurz",
 };
 
+// Typy akcí, u kterých má smysl evidovat URL záznamu (podcast/webinář).
+export const RECORDING_URL_EVENT_TYPES: EventType[] = [
+  "zive-nahravani-podcastu",
+  "webinar-explaineru",
+  "webinar-dekarbonizace",
+];
+
 export type RegistrationStatus =
   | "participant"
   | "substitute"
@@ -54,6 +61,7 @@ export interface EventDoc {
   descriptionHtml: string;
   lecturers?: string;
   moreInfoUrl?: string;
+  recordingUrl?: string; // URL záznamu (živé nahrávání podcastu, webináře)
   outputTypeAndNumber?: string; // "Druh a číslo výstupu" pro prezenční listinu
   capacity: number;
   registrationClosed?: boolean; // ruční tvrdé uzavření: nelze se vůbec přihlásit (přebíjí substitutesOnly)

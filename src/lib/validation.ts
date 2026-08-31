@@ -63,6 +63,7 @@ export const eventSchema = z.object({
   descriptionHtml: z.string(),
   lecturers: z.string().optional(),
   moreInfoUrl: z.string().url("Neplatná URL.").optional().or(z.literal("")),
+  recordingUrl: z.string().url("Neplatná URL.").optional().or(z.literal("")),
   outputTypeAndNumber: z.string().optional(),
   capacity: z.coerce.number().int().min(1, "Kapacita musí být alespoň 1."),
   registrationClosed: z.boolean(),
