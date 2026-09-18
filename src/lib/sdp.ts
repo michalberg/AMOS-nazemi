@@ -225,10 +225,16 @@ export function buildSdpReport(events: EventDoc[], outputs: OutputItemDoc[]): Sd
 // Filtr pro kumulativní vykazování „k datu" – SDP se dle Pravidel pro žadatele
 // a příjemce vykazují kumulativně za celou dobu realizace projektu, ne jen za
 // aktuální období. Report „k datu X" = spočítat ze všech akcí/výstupů s datem
-// konání/publikace do X včetně; přírůstek oproti minulému období se pak
-// spočítá jako rozdíl dvou takových reportů (k aktuálnímu a k předchozímu datu).
+// konání/publikace do X včetně.
 export function filterByAsOfDate<T extends { date: string }>(items: T[], asOfDate: string): T[] {
   return items.filter((item) => item.date <= asOfDate);
+}
+
+// Přírůstek za sledované období = report ke konci období minus report ke stavu
+// těsně před jeho začátkem (tj. akce/výstupy s datem ostře před začátkem
+// období se do "stavu před" počítají, ty od začátku dál už ne).
+export function filterBeforeDate<T extends { date: string }>(items: T[], date: string): T[] {
+  return items.filter((item) => item.date < date);
 }
 
 // Podkladový (auditovatelný) řádek pro jednu akci/výstup – doklad k tomu, jak

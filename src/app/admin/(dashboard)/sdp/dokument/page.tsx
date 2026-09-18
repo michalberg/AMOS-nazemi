@@ -4,6 +4,7 @@ import { PROJECT_NAME, PROJECT_REG_NUMBER } from "@/lib/constants";
 import {
   buildSdpItemRows,
   buildSdpReport,
+  filterBeforeDate,
   filterByAsOfDate,
   formatIskpNumber,
   type SdpAgeRow,
@@ -64,10 +65,10 @@ function withReachDelta(
 export default async function SdpDocumentPage({
   searchParams,
 }: {
-  searchParams: { asOf?: string; previousAsOf?: string };
+  searchParams: { asOf?: string; periodStart?: string };
 }) {
   const asOf = searchParams.asOf || todayIso();
-  const previousAsOf = searchParams.previousAsOf || undefined;
+  const periodStart = searchParams.periodStart || undefined;
 
   const [allEvents, allOutputs] = await Promise.all([listEvents(), listOutputItems()]);
 
@@ -76,8 +77,8 @@ export default async function SdpDocumentPage({
   const report = buildSdpReport(events, outputs);
   const itemRows = buildSdpItemRows(events, outputs);
 
-  const previousReport = previousAsOf
-    ? buildSdpReport(filterByAsOfDate(allEvents, previousAsOf), filterByAsOfDate(allOutputs, previousAsOf))
+  const previousReport = periodStart
+    ? buildSdpReport(filterBeforeDate(allEvents, periodStart), filterBeforeDate(allOutputs, periodStart))
     : null;
 
   const topics = withDelta(report.topics, previousReport?.topics ?? null);
@@ -115,10 +116,12 @@ export default async function SdpDocumentPage({
           </p>
           <p className="mt-2">
             Kumulativní stav ke dni <strong>{formatCzechDate(asOf)}</strong>
-            {previousAsOf ? (
+            {periodStart ? (
               <>
                 {" "}
-                (přírůstek oproti stavu ke dni <strong>{formatCzechDate(previousAsOf)}</strong>)
+                (sledované období od <strong>{formatCzechDate(periodStart)}</strong> do{" "}
+                <strong>{formatCzechDate(asOf)}</strong>, přírůstek oproti stavu před jeho
+                začátkem)
               </>
             ) : null}
           </p>
@@ -147,7 +150,7 @@ export default async function SdpDocumentPage({
               <tr>
                 <th>Číselník</th>
                 <th>Číslo (%) k zápisu</th>
-                {previousAsOf ? <th>Přírůstek (p. b.)</th> : null}
+                {periodStart ? <th>Přírůstek (p. b.)</th> : null}
                 <th>Počet akcí/výstupů</th>
               </tr>
             </thead>
@@ -158,7 +161,7 @@ export default async function SdpDocumentPage({
                   <td>
                     <strong>{formatIskpNumber(row.percent)}</strong>
                   </td>
-                  {previousAsOf ? (
+                  {periodStart ? (
                     <td>{row.delta !== null ? formatSignedIskpNumber(row.delta) : "-"}</td>
                   ) : null}
                   <td>{row.count}</td>
@@ -177,7 +180,7 @@ export default async function SdpDocumentPage({
               <tr>
                 <th>Číselník</th>
                 <th>Číslo (interakce) k zápisu</th>
-                {previousAsOf ? <th>Přírůstek</th> : null}
+                {periodStart ? <th>Přírůstek</th> : null}
                 <th>Počet akcí/výstupů</th>
               </tr>
             </thead>
@@ -188,7 +191,7 @@ export default async function SdpDocumentPage({
                   <td>
                     <strong>{formatIskpNumber(row.reach)}</strong>
                   </td>
-                  {previousAsOf ? (
+                  {periodStart ? (
                     <td>{row.delta !== null ? formatSignedIskpNumber(row.delta) : "-"}</td>
                   ) : null}
                   <td>{row.count}</td>

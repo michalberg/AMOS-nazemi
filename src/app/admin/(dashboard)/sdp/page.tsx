@@ -120,7 +120,7 @@ function DocumentForm() {
     >
       <div>
         <label className="mb-1 block text-sm font-medium text-ink" htmlFor="asOf">
-          Sledované období do
+          Sledované období – konec (za které podáváte ZoR)
         </label>
         <input
           id="asOf"
@@ -129,17 +129,19 @@ function DocumentForm() {
           required
           className="rounded-lg border border-black/15 px-3 py-2 text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
         />
+        <span className="mt-1 block text-xs text-muted">dd.mm.rrrr</span>
       </div>
       <div>
-        <label className="mb-1 block text-sm font-medium text-ink" htmlFor="previousAsOf">
-          Přírůstek oproti období do (volitelné)
+        <label className="mb-1 block text-sm font-medium text-ink" htmlFor="periodStart">
+          Přírůstek – začátek sledovaného období (volitelné)
         </label>
         <input
-          id="previousAsOf"
-          name="previousAsOf"
+          id="periodStart"
+          name="periodStart"
           type="date"
           className="rounded-lg border border-black/15 px-3 py-2 text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
         />
+        <span className="mt-1 block text-xs text-muted">dd.mm.rrrr – vyplňte, chcete-li i přírůstek oproti minulé ZoR</span>
       </div>
       <button
         type="submit"
