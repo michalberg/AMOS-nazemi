@@ -1,6 +1,7 @@
 import { listEvents } from "@/lib/events";
 import { listOutputItems } from "@/lib/outputs";
 import { buildSdpReport, formatIskpNumber, type SdpRow } from "@/lib/sdp";
+import DocumentForm from "./DocumentForm";
 
 export const dynamic = "force-dynamic";
 
@@ -108,60 +109,6 @@ export default async function SdpPage() {
         </div>
       </section>
     </div>
-  );
-}
-
-function DocumentForm() {
-  return (
-    <form
-      action="/admin/sdp/dokument"
-      method="get"
-      className="rounded-xl bg-white p-4 shadow-sm"
-    >
-      <fieldset>
-        <legend className="mb-2 text-sm font-bold text-dark">
-          Sledované období, za které podáváte ZoR
-        </legend>
-        <div className="flex flex-wrap items-end gap-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-ink" htmlFor="periodStart">
-              Od (volitelné)
-            </label>
-            <input
-              id="periodStart"
-              name="periodStart"
-              type="date"
-              className="rounded-lg border border-black/15 px-3 py-2 text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
-            />
-            <span className="mt-1 block text-xs text-muted">dd.mm.rrrr</span>
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium text-ink" htmlFor="asOf">
-              Do *
-            </label>
-            <input
-              id="asOf"
-              name="asOf"
-              type="date"
-              required
-              className="rounded-lg border border-black/15 px-3 py-2 text-ink focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
-            />
-            <span className="mt-1 block text-xs text-muted">dd.mm.rrrr</span>
-          </div>
-          <button
-            type="submit"
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white hover:bg-accent/90"
-          >
-            Vygenerovat dokument k ZoR
-          </button>
-        </div>
-        <p className="mt-2 text-xs text-muted">
-          „Do" je povinné – kumulativní čísla se počítají za celou dobu realizace projektu do
-          tohoto data. Vyplňte i „od", pokud chcete v dokumentu navíc vidět přírůstek jen za toto
-          období (jinak se zobrazí jen celkový kumulativní stav).
-        </p>
-      </fieldset>
-    </form>
   );
 }
 
