@@ -1,5 +1,28 @@
 // Texty a konstanty projektu OPJAK – Fakta o klimatu
 
+import type { AgeTargetGroup, EventType } from "./types";
+
+// Doporučená (nikoliv vynucená) výchozí hodnota SDP RgŠ29 při zakládání akce –
+// dle "Způsobu motivace a aktivizace cílové skupiny" v Podrobném popisu
+// realizace aktivit: cílovou skupinou projektu jsou mládež (15–29) i produktivní
+// věk (30–64) dohromady, senioři vůbec ne. U většiny aktivit se navíc obsah a
+// metody vzdělávání mezi těmito dvěma skupinami záměrně nerozlišují – proto je
+// výchozí hodnota "Všechny kategorie věku" (nejbližší číselníková hodnota pro
+// "obě zapojené skupiny"), ne "Produktivní věk" – jinak by report RgŠ29 vyšel
+// nesmyslně jako ~100 % produktivní věk. Jedinou zdokumentovanou výjimkou jsou
+// Workshopy mapování stakeholderů, cílené téměř výhradně na produktivní věk.
+export const DEFAULT_AGE_TARGET_GROUP: Record<EventType, AgeTargetGroup> = {
+  "webinar-explaineru": "vsechny-kategorie",
+  "webinar-dekarbonizace": "vsechny-kategorie",
+  "workshop-scenarioveho-planovani": "vsechny-kategorie",
+  "workshop-mapovani-akteru": "produktivni-vek",
+  hackathon: "vsechny-kategorie",
+  "world-cafe-workshop": "vsechny-kategorie",
+  "zive-nahravani-podcastu": "vsechny-kategorie",
+  "kratkodoby-kurz": "vsechny-kategorie",
+  "dlouhodoby-kurz": "vsechny-kategorie",
+};
+
 export const PROJECT_NAME =
   "Dekarbonizujeme Česko: od kvalitních informací ke kvalitní diskusi";
 export const PROJECT_REG_NUMBER = "CZ.02.02.05/00/24_038/0016419";

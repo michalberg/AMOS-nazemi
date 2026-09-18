@@ -60,6 +60,7 @@ function parseEventForm(formData: FormData) {
     moreInfoUrl: formData.get("moreInfoUrl") || "",
     recordingUrl: formData.get("recordingUrl") || "",
     outputTypeAndNumber: formData.get("outputTypeAndNumber") || undefined,
+    ageTargetGroup: formData.get("ageTargetGroup"),
     capacity: formData.get("capacity"),
     registrationClosed: formData.get("registrationClosed") === "on",
     substitutesOnly: formData.get("substitutesOnly") === "on",
@@ -86,6 +87,7 @@ function toEventData(v: ReturnType<typeof eventSchema.parse>) {
     moreInfoUrl: v.moreInfoUrl || undefined,
     recordingUrl: v.recordingUrl || undefined,
     outputTypeAndNumber: v.outputTypeAndNumber || undefined,
+    ageTargetGroup: v.ageTargetGroup,
     capacity: v.capacity,
     registrationClosed: v.registrationClosed,
     substitutesOnly: v.substitutesOnly,
@@ -155,6 +157,9 @@ function parseOutputItemForm(formData: FormData) {
     url: formData.get("url"),
     author: formData.get("author"),
     date: formData.get("date"),
+    topic: formData.get("topic"),
+    ageTargetGroup: formData.get("ageTargetGroup"),
+    reach: formData.get("reach") || undefined,
   });
 }
 

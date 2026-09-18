@@ -8,11 +8,17 @@ import {
   type OutputItemFormState,
 } from "@/app/admin/(dashboard)/actions";
 import {
+  AGE_TARGET_GROUP_LABELS,
   OUTPUT_SERIES_CODES,
   OUTPUT_SERIES_LABELS,
+  SDP_TOPIC_LABELS,
+  type AgeTargetGroup,
   type OutputItemDoc,
   type OutputSeriesType,
+  type ReachEntry,
+  type SdpTopic,
 } from "@/lib/types";
+import { outputTopic } from "@/lib/sdp";
 
 type Action = (prev: OutputItemFormState, fd: FormData) => Promise<OutputItemFormState>;
 
@@ -23,6 +29,23 @@ const URL_HINTS: Record<OutputSeriesType, string> = {
   "video-explainer": "YouTube: https://www.youtube.com/watch?v=…",
   podcast: "Podcast: https://2050podcast.cz/epizody/…",
 };
+
+// Nápověda k platformám pro dosah/interakce (SDP OPJAK_RgŠ30) dle typu výstupu.
+const REACH_PLATFORM_HINTS: Record<OutputSeriesType, string> = {
+  "graficky-explainer": "např. Google Analytics (zobrazení stránky)",
+  "video-explainer": "např. YouTube (zhlédnutí)",
+  podcast: "např. Spotify for Creators, Apple Podcasts, YouTube (poslechy)",
+};
+
+// Standardní názvy zdrojů dat pro dosah – aby souhrnný dokument k ZoR uváděl
+// jednotné, rozpoznatelné názvy zdrojů. Pole zůstává volný text (datalist jen
+// napovídá), ať jde zapsat i zdroj mimo tento seznam.
+const REACH_SOURCE_OPTIONS = [
+  "Google Analytics",
+  "YouTube",
+  "Spotify for Creators",
+  "Apple Podcasts Connect",
+];
 
 export default function OutputItemForm({
   action,
@@ -44,8 +67,22 @@ export default function OutputItemForm({
   const [description, setDescription] = useState(item?.description ?? "");
   const [author, setAuthor] = useState(item?.author ?? "");
   const [date, setDate] = useState(item?.date ?? "");
+  const [topic, setTopic] = useState<SdpTopic>(
+    item ? outputTopic(item) : outputTopic({ seriesType })
+  );
+  const [reach, setReach] = useState<ReachEntry[]>(item?.reach ?? []);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [fetching, startFetching] = useTransition();
+
+  function addReachRow() {
+    setReach((r) => [...r, { platform: "", count: 0 }]);
+  }
+  function updateReachRow(i: number, patch: Partial<ReachEntry>) {
+    setReach((r) => r.map((row, idx) => (idx === i ? { ...row, ...patch } : row)));
+  }
+  function removeReachRow(i: number) {
+    setReach((r) => r.filter((_, idx) => idx !== i));
+  }
 
   function loadMetadata() {
     if (!url.trim()) {
@@ -103,7 +140,11 @@ export default function OutputItemForm({
         <select
           name="seriesType"
           value={seriesType}
-          onChange={(e) => setSeriesType(e.target.value as OutputSeriesType)}
+          onChange={(e) => {
+            const next = e.target.value as OutputSeriesType;
+            setSeriesType(next);
+            setTopic(outputTopic({ seriesType: next }));
+          }}
           className={inputClass}
         >
           {(Object.keys(OUTPUT_SERIES_LABELS) as OutputSeriesType[]).map((t) => (
@@ -156,6 +197,100 @@ export default function OutputItemForm({
           />
         </Field>
       </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label="Téma (SDP OPJAK_RgŠ27) *"
+          error={state.fieldErrors?.topic}
+          hint={
+            seriesType === "podcast"
+              ? "U podcastové série se téma liší díl od dílu podle obsahu rozhovoru."
+              : undefined
+          }
+        >
+          <select
+            name="topic"
+            value={topic}
+            onChange={(e) => setTopic(e.target.value as SdpTopic)}
+            required
+            className={inputClass}
+          >
+            {(Object.keys(SDP_TOPIC_LABELS) as SdpTopic[]).map((t) => (
+              <option key={t} value={t}>
+                {SDP_TOPIC_LABELS[t]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field
+          label="Cílová věková skupina (SDP OPJAK_RgŠ29) *"
+          error={state.fieldErrors?.ageTargetGroup}
+        >
+          <select
+            name="ageTargetGroup"
+            defaultValue={item?.ageTargetGroup ?? ""}
+            required
+            className={inputClass}
+          >
+            <option value="" disabled>
+              — vyberte —
+            </option>
+            {(Object.keys(AGE_TARGET_GROUP_LABELS) as AgeTargetGroup[]).map((g) => (
+              <option key={g} value={g}>
+                {AGE_TARGET_GROUP_LABELS[g]}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+
+      <Field
+        label="Dosah / interakce po platformách (SDP OPJAK_RgŠ30)"
+        error={state.fieldErrors?.reach}
+        hint={REACH_PLATFORM_HINTS[seriesType]}
+      >
+        <div className="space-y-2">
+          {reach.map((r, i) => (
+            <div key={i} className="flex gap-2">
+              <input
+                value={r.platform}
+                onChange={(e) => updateReachRow(i, { platform: e.target.value })}
+                placeholder="Zdroj (platforma)"
+                list="reach-source-options"
+                className={inputClass}
+              />
+              <input
+                type="number"
+                min={0}
+                value={r.count}
+                onChange={(e) => updateReachRow(i, { count: Number(e.target.value) })}
+                placeholder="Počet"
+                className={`${inputClass} w-32`}
+              />
+              <button
+                type="button"
+                onClick={() => removeReachRow(i)}
+                className="shrink-0 rounded-lg border border-black/15 px-3 py-2 text-sm text-muted hover:bg-surface"
+              >
+                Odebrat
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={addReachRow}
+            className="text-sm text-accent hover:underline"
+          >
+            + Přidat platformu
+          </button>
+        </div>
+        <datalist id="reach-source-options">
+          {REACH_SOURCE_OPTIONS.map((s) => (
+            <option key={s} value={s} />
+          ))}
+        </datalist>
+        <input type="hidden" name="reach" value={JSON.stringify(reach)} readOnly />
+      </Field>
 
       <div className="flex flex-wrap items-center gap-3">
         <SubmitButton isEdit={isEdit} />

@@ -1,6 +1,39 @@
 import { z } from "zod";
 import type { AgeCategory, BulkRow } from "./types";
 
+export const ageTargetGroupSchema = z.enum([
+  "mladez",
+  "produktivni-vek",
+  "seniori",
+  "vsechny-kategorie",
+]);
+
+// Dosah/interakce po platformách (SDP RgŠ30) – přichází z formuláře jako JSON string.
+const reachEntrySchema = z.object({
+  platform: z.string().trim().min(1).max(100),
+  count: z.coerce.number().int().min(0),
+});
+
+const reachFieldSchema = z
+  .string()
+  .optional()
+  .transform((raw, ctx) => {
+    if (!raw) return [];
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Neplatný formát dosahu." });
+      return z.NEVER;
+    }
+    const result = z.array(reachEntrySchema).safeParse(parsed);
+    if (!result.success) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Neplatný formát dosahu." });
+      return z.NEVER;
+    }
+    return result.data;
+  });
+
 export const ageCategorySchema = z.union([
   z.literal(1),
   z.literal(2),
@@ -65,6 +98,7 @@ export const eventSchema = z.object({
   moreInfoUrl: z.string().url("Neplatná URL.").optional().or(z.literal("")),
   recordingUrl: z.string().url("Neplatná URL.").optional().or(z.literal("")),
   outputTypeAndNumber: z.string().optional(),
+  ageTargetGroup: ageTargetGroupSchema,
   capacity: z.coerce.number().int().min(1, "Kapacita musí být alespoň 1."),
   registrationClosed: z.boolean(),
   substitutesOnly: z.boolean(),
@@ -83,6 +117,9 @@ export const outputItemSchema = z.object({
   url: z.string().trim().url("Zadejte platnou URL."),
   author: z.string().trim().min(1, "Vyplňte autora/autory."),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Neplatné datum."),
+  topic: z.string().trim().min(1, "Vyberte téma."),
+  ageTargetGroup: ageTargetGroupSchema,
+  reach: reachFieldSchema,
 });
 
 const scale = z.coerce.number().int().min(1).max(5);

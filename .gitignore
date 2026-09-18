@@ -31,3 +31,6 @@ serviceAccountKey.json
 
 # typescript
 *.tsbuildinfo
+
+# citlivé podklady k žádosti/grantu (smlouvy, rozhodnutí, screenshoty ISKP) – needs zůstat lokálně
+/soubory_grantu/

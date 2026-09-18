@@ -121,7 +121,7 @@ export default async function EventPage({
               : event.location}
           </MetaItem>
           {event.lecturers ? (
-            <MetaItem icon={<UserIcon />} label="Lektor/lektoři" wide>
+            <MetaItem icon={<UserIcon />} label="Lektoruje" wide>
               {event.lecturers}
             </MetaItem>
           ) : null}

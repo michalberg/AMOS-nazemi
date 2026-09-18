@@ -4,12 +4,15 @@ import { useRef, useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import type { EventFormState } from "@/app/admin/(dashboard)/actions";
 import {
+  AGE_TARGET_GROUP_LABELS,
   EVENT_TYPE_LABELS,
   RECORDING_URL_EVENT_TYPES,
+  type AgeTargetGroup,
   type EventDoc,
   type EventType,
 } from "@/lib/types";
 import {
+  DEFAULT_AGE_TARGET_GROUP,
   defaultConfirmationEmail,
   defaultSubstituteEmail,
   EVENT_NAME_TOKEN,
@@ -140,7 +143,7 @@ export default function EventForm({
             className={inputClass}
           />
         </Field>
-        <Field label="Lektor/lektoři (volitelné)">
+        <Field label="Lektoruje (volitelné)">
           <input name="lecturers" defaultValue={event?.lecturers ?? ""} className={inputClass} />
         </Field>
         <Field label="Odkaz na více informací (volitelné)" error={state.fieldErrors?.moreInfoUrl}>
@@ -164,6 +167,27 @@ export default function EventForm({
             {OUTPUT_TYPES.map((t) => (
               <option key={t} value={t}>
                 {t}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field
+          label="Cílová věková skupina (SDP OPJAK_RgŠ29) *"
+          error={state.fieldErrors?.ageTargetGroup}
+          hint="Na jakou věkovou skupinu je akce zaměřená – nezávisle na věku jednotlivých účastníků."
+        >
+          <select
+            name="ageTargetGroup"
+            defaultValue={event?.ageTargetGroup ?? DEFAULT_AGE_TARGET_GROUP[eventType] ?? ""}
+            required
+            className={inputClass}
+          >
+            <option value="" disabled>
+              — vyberte —
+            </option>
+            {(Object.keys(AGE_TARGET_GROUP_LABELS) as AgeTargetGroup[]).map((g) => (
+              <option key={g} value={g}>
+                {AGE_TARGET_GROUP_LABELS[g]}
               </option>
             ))}
           </select>
