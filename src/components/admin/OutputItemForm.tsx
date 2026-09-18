@@ -47,6 +47,18 @@ const REACH_SOURCE_OPTIONS = [
   "Apple Podcasts Connect",
 ];
 
+// Platformy předvyplněné automaticky dle typu výstupu, ať je u nového výstupu
+// není potřeba ručně přidávat – jen doplnit počet.
+const REACH_DEFAULT_PLATFORMS: Record<OutputSeriesType, string[]> = {
+  "graficky-explainer": ["Google Analytics"],
+  "video-explainer": ["YouTube"],
+  podcast: ["Spotify for Creators", "Apple Podcasts Connect"],
+};
+
+function defaultReachRows(seriesType: OutputSeriesType): ReachEntry[] {
+  return REACH_DEFAULT_PLATFORMS[seriesType].map((platform) => ({ platform, count: 0 }));
+}
+
 export default function OutputItemForm({
   action,
   item,
@@ -70,7 +82,7 @@ export default function OutputItemForm({
   const [topic, setTopic] = useState<SdpTopic>(
     item ? outputTopic(item) : outputTopic({ seriesType })
   );
-  const [reach, setReach] = useState<ReachEntry[]>(item?.reach ?? []);
+  const [reach, setReach] = useState<ReachEntry[]>(item?.reach ?? defaultReachRows(seriesType));
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [fetching, startFetching] = useTransition();
 
@@ -144,6 +156,7 @@ export default function OutputItemForm({
             const next = e.target.value as OutputSeriesType;
             setSeriesType(next);
             setTopic(outputTopic({ seriesType: next }));
+            setReach(defaultReachRows(next));
           }}
           className={inputClass}
         >
@@ -264,6 +277,7 @@ export default function OutputItemForm({
                 min={0}
                 value={r.count}
                 onChange={(e) => updateReachRow(i, { count: Number(e.target.value) })}
+                onFocus={(e) => e.target.select()}
                 placeholder="Počet"
                 className={`${inputClass} w-32`}
               />
