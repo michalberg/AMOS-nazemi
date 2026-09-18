@@ -13,7 +13,7 @@ export default function DocumentForm() {
       <div className="flex flex-wrap items-end gap-4">
         <div>
           <label className="mb-1 block text-sm font-medium text-ink" htmlFor="asOf">
-            Sledované období do (konec, za které podáváte ZoR) *
+            Konec sledovaného období, za které podáváte ZoR *
           </label>
           <input id="asOf" name="asOf" type="date" required className={inputClass} />
           <span className="mt-1 block text-xs text-muted">dd.mm.rrrr</span>
@@ -33,18 +33,16 @@ export default function DocumentForm() {
           onChange={(e) => setWithDelta(e.target.checked)}
           className="h-4 w-4"
         />
-        Chci doplnit i přírůstky (kolik akcí/výstupů/interakcí přibylo jen za toto období)
+        Chci zobrazit i přírůstky (kolik akcí/výstupů/interakcí přibylo jen za toto období)
       </label>
 
       {withDelta ? (
         <div className="mt-3">
           <label className="mb-1 block text-sm font-medium text-ink" htmlFor="periodStart">
-            Přírůstky počítat od
+            Přírůstky počítat od – zpravidla první den aktuálního sledovaného období ZoR
           </label>
           <input id="periodStart" name="periodStart" type="date" className={inputClass} />
-          <span className="mt-1 block text-xs text-muted">
-            dd.mm.rrrr – zpravidla první den aktuálního sledovaného období ZoR.
-          </span>
+          <span className="mt-1 block text-xs text-muted">dd.mm.rrrr</span>
         </div>
       ) : null}
     </form>
