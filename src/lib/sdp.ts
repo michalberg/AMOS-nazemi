@@ -233,13 +233,13 @@ export function filterByAsOfDate<T extends { date: string }>(items: T[], asOfDat
 
 // Podkladový (auditovatelný) řádek pro jednu akci/výstup – doklad k tomu, jak
 // vznikly součty v buildSdpReport. "source" ukazuje, odkud pochází číslo
-// interakcí: u akcí prezenční listina/registrace v systému, u výstupů rozpis
-// jednotlivých platforem (Google Analytics, Spotify for Creators, YouTube,
-// Apple Podcasts…) zadaných v poli "Dosah / interakce po platformách".
+// interakcí: u prezenčních (živých) akcí prezenční listina, u webinářů
+// registrace v systému, u výstupů rozpis jednotlivých platforem (Google
+// Analytics, Spotify for Creators, YouTube, Apple Podcasts…) zadaných v poli
+// "Dosah / interakce po platformách".
 export interface SdpItemRow {
   date: string;
   name: string;
-  kind: "akce" | "výstup";
   topic: string;
   eventKind: string;
   ageGroup: string;
@@ -255,13 +255,12 @@ export function buildSdpItemRows(events: EventDoc[], outputs: OutputItemDoc[]): 
     rows.push({
       date: e.date,
       name: e.name,
-      kind: "akce",
       topic: SDP_TOPIC_LABELS[EVENT_TYPE_TOPIC[e.eventType]],
       eventKind: SDP_EVENT_KIND_LABELS[EVENT_TYPE_KIND[e.eventType]],
       ageGroup: e.ageTargetGroup ? AGE_TARGET_GROUP_LABELS[e.ageTargetGroup] : "— chybí —",
       channel: SDP_CHANNEL_LABELS[eventChannel(e)],
       interactions: e.participantCount ?? 0,
-      source: "Prezenční listina / registrace v systému",
+      source: e.isOnline ? "Registrace v systému" : "Prezenční listina",
     });
   }
 
@@ -270,7 +269,6 @@ export function buildSdpItemRows(events: EventDoc[], outputs: OutputItemDoc[]): 
     rows.push({
       date: o.date,
       name: o.title,
-      kind: "výstup",
       topic: SDP_TOPIC_LABELS[outputTopic(o)],
       eventKind: SDP_EVENT_KIND_LABELS[OUTPUT_SERIES_KIND[o.seriesType]],
       ageGroup: o.ageTargetGroup ? AGE_TARGET_GROUP_LABELS[o.ageTargetGroup] : "— chybí —",

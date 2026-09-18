@@ -201,11 +201,11 @@ export default async function SdpDocumentPage({
         <ItemRowsSection rows={itemRows} />
 
         <p className="text-xs text-muted">
-          Zdroje dat: u akcí prezenční listina a registrace vedené v tomto systému; u výstupů
-          Google Analytics (web), YouTube, Spotify for Creators a Apple Podcasts Connect – dle
-          ručně zadaných hodnot u jednotlivých výstupů (viz sloupec „Zdroj dat" výše). Data z
-          Google Analytics, YouTube, Spotify for Creators a Apple Podcasts Connect se do systému
-          zatím zadávají ručně, nejsou stahována automaticky.
+          Zdroje dat: u prezenčních (živých) akcí – workshopů, hackathonů, kurzů, živého nahrávání
+          podcastu apod. – prezenční listina; u webinářů registrace v systému. U výstupů (podcast,
+          video, grafický explainer) Google Analytics (web), YouTube, Spotify for Creators a Apple
+          Podcasts Connect dle ručně zadaných hodnot u jednotlivého výstupu (viz sloupec „Zdroj
+          dat" výše) – tato data se do systému zatím zadávají ručně, nejsou stahována automaticky.
         </p>
       </div>
     </>
@@ -270,7 +270,6 @@ function ItemRowsSection({ rows }: { rows: SdpItemRow[] }) {
           <tr>
             <th>Datum</th>
             <th>Název</th>
-            <th>Druh</th>
             <th>RgŠ27</th>
             <th>RgŠ28</th>
             <th>RgŠ29</th>
@@ -284,7 +283,6 @@ function ItemRowsSection({ rows }: { rows: SdpItemRow[] }) {
             <tr key={i}>
               <td>{formatCzechDate(r.date)}</td>
               <td>{r.name}</td>
-              <td>{r.kind}</td>
               <td>{r.topic}</td>
               <td>{r.eventKind}</td>
               <td>{r.ageGroup}</td>
