@@ -1,15 +1,53 @@
-# Přihlašovací systém na akce – Fakta o klimatu (OP JAK)
+# Amos – přihlašovací systém na akce (Fakta o klimatu, OP JAK)
 
-Webová aplikace pro přihlašování veřejnosti na akce pořádané v rámci projektu
-**Dekarbonizujeme Česko: od kvalitních informací ke kvalitní diskusi**
-(reg. č. CZ.02.02.05/00/24_038/0016419, OP JAK).
-
-Každá akce má vlastní veřejnou URL (`/akce/<slug>`) s dynamickými OG tagy,
-registračním formulářem, logikou náhradníků podle kapacity, automatickými
-e-maily, napojením na Ecomail a Slack a administrací včetně prezenční listiny
-dle vzoru OP JAK (HTML stránka k tisku).
+Amos je webová aplikace pro organizaci vzdělávacích akcí a osvětového obsahu
+v rámci projektu **Dekarbonizujeme Česko: od kvalitních informací ke kvalitní
+diskusi** (reg. č. CZ.02.02.05/00/24_038/0016419, OP JAK).
 
 **Provoz:** nasazeno na Firebase App Hosting, veřejně na **https://akce.faktaoklimatu.cz**.
+
+Pro více informací napište na michal.berg@faktaoklimatu.cz.
+
+## Co systém umí
+
+**Pro účastníky akcí:**
+
+- Přihlášení na akci přes jednoduchý formulář; pokud je kapacita naplněná,
+  systém automaticky zařadí do pořadí náhradníků a uvolní místo, jakmile se
+  někdo odhlásí.
+- Odhlášení jedním kliknutím a krátký dotazník zpětné vazby po akci.
+- Přihlášení k odběru newsletteru přímo z registrace.
+
+**Pro organizátory a administraci projektu:**
+
+- Založení a úprava akce – termín, kapacita, popis, texty automatických
+  e-mailů, případně vypnutí povinné publicity OP JAK u akcí mimo projekt.
+- Přehled přihlášených s možností změnit jejich stav a hromadně jim napsat.
+- Prezenční listina k tisku i pro online akce, včetně načtení docházky
+  z videokonferenčního reportu na platformě Zoom.
+- Evidence dalších výstupů projektu, které nemají účastníky – podcastové
+  epizody, videa, grafické materiály.
+- Přehled plnění indikátorů – kolik akcí a účastníků už proběhlo oproti
+  plánu, s možností stažení do Excelu.
+- Podklady pro povinné vykazování v ISKP21+ (Specifické datové položky) –
+  systém sám vyhodnotí, pod jaké téma a typ akce daná aktivita spadá, a
+  připraví přehled i tiskový dokument ke Zprávě o realizaci.
+- Upozornění na dění v systému (nové registrace) do týmového Slacku.
+
+## Co je potřeba a orientační náklady
+
+- **Google Cloud / Firebase projekt na plánu Blaze** (pay-as-you-go) – App Hosting běží
+  na Cloud Run, což bezplatný plán Spark neumožňuje. Vyžaduje připojenou platební kartu,
+  ale při tomto rozsahu provozu (řádově desítky až stovky přihlášek měsíčně) se náklady
+  typicky drží v rámci bezplatných limitů Cloud Run a Firestore, tedy blízko 0 Kč. Reálný
+  aktuální stav je vidět v konzoli Firebase → **Usage and billing**.
+- **Vlastní doména** (zde `akce.faktaoklimatu.cz`) – potřeba přístup ke správě DNS.
+- **Google Workspace schránka** pro odesílání e-mailů přes SMTP – využívá se existující
+  organizační e-mail, žádný nový náklad navíc.
+- **Ecomail účet** pro newsletter – nepovinné, placené samostatně podle tarifu organizace
+  a počtu kontaktů, nesouvisí s Firebase.
+- **Slack workspace** pro notifikace o nových registracích – nepovinné, využívá existující
+  workspace organizace.
 
 ## Tech stack
 
@@ -46,10 +84,6 @@ Viz `.env.local.example`. Lokálně je nutné vyplnit:
 - `ECOMAIL_API_KEY`, `ECOMAIL_LIST_ID` – z Ecomailu (seznam pro newsletter).
 - `SLACK_WEBHOOK_URL` – Incoming Webhook do kanálu pro notifikace.
 - `ADMIN_ALLOWED_DOMAIN` – povolená doména pro admin (výchozí `faktaoklimatu.cz`).
-
-> **Pozn.:** Odesílatel e-mailů (`SMTP_USER`/`SMTP_FROM`) i kontakt `CONTACT_EMAIL`
-> jsou dočasně nastaveny na `michal.berg@faktaoklimatu.cz`, dokud nevznikne schránka
-> `akce@faktaoklimatu.cz`. Pak je přepnout zpět (`apphosting.yaml` + `src/lib/constants.ts`).
 
 ## Produkce – Firebase App Hosting
 
@@ -176,7 +210,5 @@ založení duplicity.
 
 ## Poznámky
 
-- **Logo v hlavičce** je dočasně textové; po dodání assetu jej lze vložit do
-  `src/components/Header.tsx`.
 - E-maily přes Workspace SMTP mají denní limit (~2000 příjemců/den). Při větších
   objemech zvaž SMTP relay nebo transakční e-maily přes Ecomail.

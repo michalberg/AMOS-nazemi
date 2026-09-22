@@ -48,6 +48,22 @@ export default async function HomePage() {
         )}
 
         <OpjakPublicity />
+
+        <p className="mt-6 text-center text-xs text-muted">
+          Více informací o tomto systému:{" "}
+          <a href="mailto:michal.berg@faktaoklimatu.cz" className="text-accent underline">
+            michal.berg@faktaoklimatu.cz
+          </a>
+          {" · "}
+          <a
+            href="https://github.com/faktaoklimatu/prihlasovaci-system"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent underline"
+          >
+            GitHub
+          </a>
+        </p>
       </main>
     </>
   );
