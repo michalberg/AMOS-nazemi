@@ -63,6 +63,16 @@ export default async function HomePage() {
           >
             GitHub
           </a>
+          {" · "}
+          licence{" "}
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/deed.cs"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent underline"
+          >
+            CC BY 4.0
+          </a>
         </p>
       </main>
     </>

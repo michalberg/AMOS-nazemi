@@ -1,10 +1,13 @@
-# Amos – přihlašovací systém na akce (Fakta o klimatu, OP JAK)
+# Amos – administrační a přihlašovací systém OP JAK
 
 Amos je webová aplikace pro organizaci vzdělávacích akcí a osvětového obsahu
 v rámci projektu **Dekarbonizujeme Česko: od kvalitních informací ke kvalitní
 diskusi** (reg. č. CZ.02.02.05/00/24_038/0016419, OP JAK).
 
 **Provoz:** nasazeno na Firebase App Hosting, veřejně na **https://akce.faktaoklimatu.cz**.
+
+**Licence:** [Creative Commons CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.cs) –
+kód je volně k použití i úpravě, stačí uvést autora (Fakta o klimatu).
 
 Pro více informací napište na michal.berg@faktaoklimatu.cz.
 
