@@ -17,6 +17,7 @@ export default function OutputItemsTable({ items }: { items: OutputItemDoc[] }) 
           <th className="px-4 py-2 font-medium">Název</th>
           <th className="px-4 py-2 font-medium">Autor</th>
           <th className="px-4 py-2 font-medium">Odkaz</th>
+          <th className="px-4 py-2 font-medium">Dosah / interakce (RgŠ30)</th>
           <th className="px-4 py-2 font-medium">Akce</th>
         </tr>
       </thead>
@@ -58,6 +59,19 @@ function Row({ item }: { item: OutputItemDoc }) {
         >
           odkaz →
         </a>
+      </td>
+      <td className="px-4 py-2 align-top">
+        {item.reach && item.reach.length > 0 ? (
+          <ul className="space-y-0.5">
+            {item.reach.map((r, i) => (
+              <li key={i}>
+                {r.platform}: <strong>{r.count}</strong>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <span className="text-red-600">chybí data</span>
+        )}
       </td>
       <td className="px-4 py-2 align-top">
         <div className="flex flex-wrap gap-2 text-xs">

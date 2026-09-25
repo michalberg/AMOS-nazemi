@@ -273,10 +273,14 @@ export default function OutputItemForm({
                 className={inputClass}
               />
               <input
-                type="number"
-                min={0}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 value={r.count}
-                onChange={(e) => updateReachRow(i, { count: Number(e.target.value) })}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "");
+                  updateReachRow(i, { count: digits === "" ? 0 : Number(digits) });
+                }}
                 onFocus={(e) => e.target.select()}
                 placeholder="Počet"
                 className={`${inputClass} w-32`}
