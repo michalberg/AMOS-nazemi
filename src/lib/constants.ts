@@ -1,27 +1,7 @@
 // Texty a konstanty projektu OPJAK – Fakta o klimatu
 
-import type { AgeTargetGroup, EventType } from "./types";
-
-// Doporučená (nikoliv vynucená) výchozí hodnota SDP RgŠ29 při zakládání akce –
-// dle "Způsobu motivace a aktivizace cílové skupiny" v Podrobném popisu
-// realizace aktivit: cílovou skupinou projektu jsou mládež (15–29) i produktivní
-// věk (30–64) dohromady, senioři vůbec ne. U většiny aktivit se navíc obsah a
-// metody vzdělávání mezi těmito dvěma skupinami záměrně nerozlišují – proto je
-// výchozí hodnota "Všechny kategorie věku" (nejbližší číselníková hodnota pro
-// "obě zapojené skupiny"), ne "Produktivní věk" – jinak by report RgŠ29 vyšel
-// nesmyslně jako ~100 % produktivní věk. Jedinou zdokumentovanou výjimkou jsou
-// Workshopy mapování stakeholderů, cílené téměř výhradně na produktivní věk.
-export const DEFAULT_AGE_TARGET_GROUP: Record<EventType, AgeTargetGroup> = {
-  "webinar-explaineru": "vsechny-kategorie",
-  "webinar-dekarbonizace": "vsechny-kategorie",
-  "workshop-scenarioveho-planovani": "vsechny-kategorie",
-  "workshop-mapovani-akteru": "produktivni-vek",
-  hackathon: "vsechny-kategorie",
-  "world-cafe-workshop": "vsechny-kategorie",
-  "zive-nahravani-podcastu": "vsechny-kategorie",
-  "kratkodoby-kurz": "vsechny-kategorie",
-  "dlouhodoby-kurz": "vsechny-kategorie",
-};
+// Výstupy projektu (typy akcí, čísla výstupů, výchozí cílová věková skupina)
+// jsou v src/config/projekt.ts.
 
 export const PROJECT_NAME =
   "Dekarbonizujeme Česko: od kvalitních informací ke kvalitní diskusi";
@@ -33,19 +13,6 @@ export const PUBLICITY_IMAGE_URL =
 export const PUBLICITY_TEXT = "Tento projekt je spolufinancován Evropskou unií.";
 // Dočasně michal.berg@ – schránka akce@ zatím neexistuje, později přepnout zpět.
 export const CONTACT_EMAIL = "michal.berg@faktaoklimatu.cz";
-
-// Druh a číslo výstupu (pro prezenční listinu) – uzavřený seznam dle projektu OP JAK
-export const OUTPUT_TYPES = [
-  "Workshopy mapování stakeholderů (4.1.2.5)",
-  "Workshopy scénářového plánování (4.1.3.3)",
-  "World Café Sessions (4.1.3.4)",
-  "Hackathon (4.1.2.6)",
-  "Série podcastů naživo (4.1.0.2)",
-  "Kurz ochrany klimatu (4.1.0.3)",
-  "Akademie ochrany klimatu (4.1.0.4)",
-  "Série webinářů k explainerům (4.1.2.3)",
-  "Série webinářů k dekarbonizaci a spravedlivé transformaci (4.1.3.2)",
-] as const;
 
 // Zástupný text, který se v textu e-mailu při odeslání nahradí názvem akce
 export const EVENT_NAME_TOKEN = "{nazev_akce}";
@@ -116,6 +83,11 @@ export const NEWSLETTER_GDPR_TEXT =
 // GDPR text na prezenční listině (s úvodní hvězdičkou)
 export const ATTENDANCE_GDPR_TEXT =
   "Beru na vědomí, že mé osobní údaje uvedené v této prezenční listině jsou zpracovávány MŠMT a příjemcem dotace výhradně pro účely doložení realizace, monitorování a kontroly projektu spolufinancovaného Evropskou unií. Osobní údaje jsou zpracovávány v souladu s Nařízením (EU) 2016/679 (GDPR)";
+
+// Doplněk k GDPR textu na prázdné prezenční listině (sloupec e-mail) – kontakt
+// slouží k evaluaci aktivit projektu řídicím orgánem (RoPD, bod 20.2).
+export const ATTENDANCE_EMAIL_TEXT =
+  "E-mail uvádím pro účely případné evaluace aktivit projektu, ke které je příjemce povinen na vyžádání poskytnout MŠMT kontaktní údaje účastníků.";
 
 // Výchozí texty automatických e-mailů. Používají zástupný text {nazev_akce},
 // který se při odeslání nahradí skutečným názvem akce (viz applyEmailTokens).

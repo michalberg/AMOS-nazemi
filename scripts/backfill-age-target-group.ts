@@ -66,7 +66,10 @@ async function getAdminDb() {
 
 async function main() {
   const adminDb = await getAdminDb();
-  const { DEFAULT_AGE_TARGET_GROUP } = await import("../src/lib/constants");
+  const { ZPP_OUTPUTS } = await import("../src/config/projekt");
+  const DEFAULT_AGE_TARGET_GROUP: Record<string, "mladez" | "produktivni-vek" | "seniori" | "vsechny-kategorie"> = Object.fromEntries(
+    ZPP_OUTPUTS.map((o) => [o.id, o.defaultAgeTargetGroup])
+  );
   const applyChanges = process.argv.includes("--apply");
 
   const AGE_MAJORITY_THRESHOLD = 0.7;

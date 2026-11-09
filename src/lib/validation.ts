@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { AgeCategory, BulkRow } from "./types";
+import { EVENT_TYPES, OUTPUT_SERIES_TYPES, type AgeCategory, type BulkRow, type EventType, type OutputSeriesType } from "./types";
 
 export const ageTargetGroupSchema = z.enum([
   "mladez",
@@ -68,17 +68,9 @@ export const registrationSchema = z.object({
 
 export const eventSchema = z.object({
   name: z.string().trim().min(1, "Vyplňte název akce."),
-  eventType: z.enum([
-    "webinar-explaineru",
-    "webinar-dekarbonizace",
-    "workshop-scenarioveho-planovani",
-    "workshop-mapovani-akteru",
-    "hackathon",
-    "world-cafe-workshop",
-    "zive-nahravani-podcastu",
-    "kratkodoby-kurz",
-    "dlouhodoby-kurz",
-  ]),
+  eventType: z.enum(EVENT_TYPES as [EventType, ...EventType[]], {
+    errorMap: () => ({ message: "Vyberte typ akce." }),
+  }),
   slug: z
     .string()
     .trim()
@@ -97,7 +89,12 @@ export const eventSchema = z.object({
   lecturers: z.string().optional(),
   moreInfoUrl: z.string().url("Neplatná URL.").optional().or(z.literal("")),
   recordingUrl: z.string().url("Neplatná URL.").optional().or(z.literal("")),
-  outputTypeAndNumber: z.string().optional(),
+  seriesRun: z.coerce.number().int().min(1).optional(),
+  signedCount: z.coerce
+    .number({ invalid_type_error: "Zadejte počet podpisů číslem." })
+    .int()
+    .min(0, "Počet nesmí být záporný.")
+    .optional(),
   ageTargetGroup: ageTargetGroupSchema,
   capacity: z.coerce.number().int().min(1, "Kapacita musí být alespoň 1."),
   registrationClosed: z.boolean(),
@@ -111,15 +108,19 @@ export const eventSchema = z.object({
 export type EventFormValues = z.infer<typeof eventSchema>;
 
 export const outputItemSchema = z.object({
-  seriesType: z.enum(["graficky-explainer", "video-explainer", "podcast"]),
+  seriesType: z.enum(OUTPUT_SERIES_TYPES as [OutputSeriesType, ...OutputSeriesType[]]),
   title: z.string().trim().min(1, "Vyplňte název."),
   description: z.string().trim().min(1, "Vyplňte popis."),
   url: z.string().trim().url("Zadejte platnou URL."),
   author: z.string().trim().min(1, "Vyplňte autora/autory."),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Neplatné datum."),
-  topic: z.string().trim().min(1, "Vyberte téma."),
   ageTargetGroup: ageTargetGroupSchema,
   reach: reachFieldSchema,
+  durationMinutes: z.coerce
+    .number({ invalid_type_error: "Zadejte délku v minutách." })
+    .int()
+    .min(1, "Délka musí být alespoň 1 minuta.")
+    .optional(),
 });
 
 const scale = z.coerce.number().int().min(1).max(5);

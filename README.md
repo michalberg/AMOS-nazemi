@@ -26,15 +26,20 @@ Pro více informací napište na michal.berg@faktaoklimatu.cz.
 - Založení a úprava akce – termín, kapacita, popis, texty automatických
   e-mailů, případně vypnutí povinné publicity OP JAK u akcí mimo projekt.
 - Přehled přihlášených s možností změnit jejich stav a hromadně jim napsat.
-- Prezenční listina k tisku i pro online akce, včetně načtení docházky
-  z videokonferenčního reportu na platformě Zoom.
+- Prezenční listina k tisku ve dvou variantách – předvyplněná jmény přihlášených,
+  nebo prázdná se sloupcem pro e-mail (akce bez online registrace) – a načtení
+  docházky z videokonferenčního reportu na platformě Zoom.
 - Evidence dalších výstupů projektu, které nemají účastníky – podcastové
   epizody, videa, grafické materiály.
-- Přehled plnění indikátorů – kolik akcí a účastníků už proběhlo oproti
-  plánu, s možností stažení do Excelu.
-- Podklady pro povinné vykazování v ISKP21+ (Specifické datové položky) –
-  systém sám vyhodnotí, pod jaké téma a typ akce daná aktivita spadá, a
-  připraví přehled i tiskový dokument ke Zprávě o realizaci.
+- Plnění výstupů projektu – kolik akcí a dílů jednotlivých výstupů už proběhlo
+  oproti Základním parametrům projektu, uzavírání sérií a počet členů Discordu.
+- Indikátory 510 172 a 525 105 za zvolené období (přírůstek i kumulativně),
+  s možností stažení do Excelu.
+- Podklady pro povinné vykazování v ISKP21+ (Specifické datové položky) za
+  zvolené období – přehled i tiskový dokument ke Zprávě o realizaci.
+- Kontrola před Zprávou o realizaci – upozorní na nesoulady, které řídicí orgán
+  vytýká (délka a forma akce vs. ZPP, počty na prezenční listině, chybějící
+  kontakty, rozsah dílů podcastu, neuzavřené série).
 - Upozornění na dění v systému (nové registrace) do týmového Slacku.
 
 ## Co je potřeba a orientační náklady
@@ -152,9 +157,16 @@ Pomocný lokální skript `deploy.sh` (mimo git) obaluje secrets / rules / push.
   e-mailu – hromadný import i indikátory (dedup podle jména místo e-mailu) to
   zohledňují, hromadné e-maily takové účastníky tiše přeskočí.
 - `outputItems/{id}` – evidence obsahových výstupů OP JAK bez účastníků
-  (grafické a video explainery, podcastová série): `seriesType`, `title`,
-  `description`, `url`, `author`, `date`. Cílové počty dílů (10/10/25) a čísla
-  výstupů dle grantu (4.1.2.1/4.1.2.2/4.1.0.1) jsou v `src/lib/types.ts`.
+  (grafické a video explainery, podcastová série, záložky webové platformy):
+  `seriesType`, `title`, `description`, `url`, `author`, `date`,
+  `durationMinutes`, `reach`.
+- `seriesRuns/{outputId__run}` – ručně uzavřené série (běhy) výstupů; teprve
+  uzavřená série se počítá jako 1 akce do indikátoru 510 172 a do SDP RgŠ27–29.
+- `communitySnapshots/{id}` – ručně zadávaný počet členů komunity (Discord) k datu.
+
+Výstupy projektu (čísla dle ZPP, četnosti, počty dílů v sérii, rozsah, forma,
+mapování na SDP) jsou v jediném konfiguračním souboru `src/config/projekt.ts` –
+při nasazení pro jiný projekt se mění jen ten.
 - `rateLimits/{bucket:ip}` – čítač rate limitu (fixed window).
 
 Status **účastník / náhradník** se určuje atomicky ve Firestore transakci
@@ -177,17 +189,23 @@ src/
       actions.ts                   # server actions adminu
       akce/nova/ , akce/[id]/      # založení, detail, editace
         akce/[id]/prezencni-listina/   # HTML prezenční listina k tisku (page.tsx + PrintButton)
-      indikatory/                  # přehled indikátorů (účastníci i výstupy) + CSV export
+      indikatory/                  # indikátory 510 172 a 525 105 za období + CSV export
+      plneni/                      # plnění výstupů ZPP, uzavírání sérií, Discord
+      sdp/                         # podklady SDP za období (přehled, dokument, CSV)
+      kontrola/                    # kontrola nesouladů před ZoR
       vystupy/                     # evidence obsahových výstupů (explainery, podcast),
                                    # novy/ a [id]/edit/ sdílí OutputItemForm s výběrem
                                    # typu a načtením metadat z URL (viz outputMetadata.ts)
     api/auth/session/              # vytvoření/zrušení session cookie
   components/                      # Header, OpjakPublicity, admin/EventForm,
                                    # admin/OutputItemForm, …
+  config/projekt.ts                # výstupy projektu dle ZPP a cílové hodnoty indikátorů
   lib/                             # firebaseAdmin, firebaseClient, auth, events,
                                    # registrations, email, ecomail, slack, rateLimit,
-                                   # indicators, outputs, outputMetadata, feedback,
-                                   # utils, validation, constants
+                                   # outputs, outputMetadata, feedback, utils,
+                                   # validation, constants, zpp (pomocné funkce nad
+                                   # konfigurací), reporting (510 172, 525 105, plnění),
+                                   # sdp, checks (kontrola před ZoR), plneni
 public/fonts/                      # DejaVu Sans – používá OG route (next/og)
 ```
 
@@ -196,16 +214,20 @@ public/fonts/                      # DejaVu Sans – používá OG route (next/o
 Generuje se jako **HTML stránka k tisku** na `/admin/akce/<id>/prezencni-listina`
 (otevře se v novém tabu, tlačítko **Tisk** → uložit jako PDF). Tisk řeší `@media print`
 (schová admin navigaci), češtinu i fonty zajišťuje prohlížeč. Layout je laděný tak,
-aby se hlavička, patička a ~15 řádků účastníků vešly na jednu A4.
+aby se hlavička, patička a ~15 řádků účastníků vešly na jednu A4. Varianta
+`?varianta=prazdna` je prázdná listina se sloupcem pro e-mail pro akce bez
+online registrace (kontakty účastníků musí příjemce na vyžádání poskytnout pro
+evaluaci). Druh a číslo výstupu se doplní z typu akce.
 
 ## Výstupy (obsahové série)
 
-Vedle akcí s účastníky eviduje projekt i tři čistě obsahové výstupy bez registrací –
-sérii grafických a video explainerů a podcastovou sérii. Spravuje se na
+Vedle akcí s účastníky eviduje projekt i čistě obsahové výstupy bez registrací –
+sérii grafických a video explainerů, podcastovou sérii a záložky webové platformy. Spravuje se na
 `/admin/vystupy` jedním formulářem (`OutputItemForm`, stejný koncept jako u akcí:
 seznam + `novy/` + `[id]/edit/`), kde se nejdřív zadá URL publikovaného dílu
 a tlačítkem **Načíst data** se zkusí ze stránky automaticky vytáhnout název, popis,
-autor/autoři a datum (`src/lib/outputMetadata.ts`, per-doménové parsery pro
+autor/autoři, datum a u podcastu a videa i délka dílu (z RSS podcastu, resp.
+ze stránky YouTube včetně počtu zhlédnutí) (`src/lib/outputMetadata.ts`, per-doménové parsery pro
 faktaoklimatu.cz/explainery, 2050podcast.cz/epizody a YouTube – jinak obecný
 Open Graph fallback). Vstup se dá vždy ručně opravit. Při přidání se kontroluje
 duplicitní URL; pokud už existuje, nabídne se přepsání existujícího záznamu místo

@@ -1,11 +1,14 @@
 import "server-only";
 import type { OutputSeriesType } from "./types";
+import { PODCAST_RSS_URL } from "@/config/projekt";
 
 export interface ScrapedOutputMetadata {
   title?: string;
   description?: string;
   author?: string;
   date?: string; // YYYY-MM-DD
+  durationMinutes?: number; // délka dílu (YouTube, RSS podcastu)
+  youtubeViews?: number; // počet zhlédnutí na YouTube (veřejný údaj ze stránky videa)
 }
 
 const USER_AGENT =
@@ -36,7 +39,9 @@ export async function fetchOutputMetadata(url: string, seriesType: OutputSeriesT
     return parseExplainer(html);
   }
   if (host === "2050podcast.cz" && seriesType === "podcast") {
-    return parsePodcast(html);
+    const meta = parsePodcast(html);
+    const durationMinutes = await fetchPodcastDuration(parsed.pathname).catch(() => undefined);
+    return { ...meta, durationMinutes };
   }
   return parseGeneric(html);
 }
@@ -49,12 +54,58 @@ function parseYoutube(html: string): ScrapedOutputMetadata {
   const rawDate =
     matchOne(html, /<meta itemprop="datePublished" content="([^"]*)"/) ??
     matchOne(html, /<meta itemprop="uploadDate" content="([^"]*)"/);
+  const duration = matchOne(html, /<meta itemprop="duration" content="([^"]*)"/);
+  const lengthSeconds = matchOne(html, /"lengthSeconds":"(\d+)"/);
+  const views =
+    matchOne(html, /<meta itemprop="interactionCount" content="(\d+)"/) ??
+    matchOne(html, /"viewCount":"(\d+)"/);
   return {
     title: decodeEntities(title),
     description: decodeEntities(description),
     author: decodeEntities(author),
     date: rawDate ? rawDate.slice(0, 10) : undefined,
+    // Celé minuty dolů – 4:31 nesmí projít jako 5 minut (kontrola minima dle ZPP).
+    durationMinutes: lengthSeconds
+      ? Math.floor(Number(lengthSeconds) / 60)
+      : duration
+        ? parseIsoDurationMinutes(duration)
+        : undefined,
+    youtubeViews: views ? Number(views) : undefined,
   };
+}
+
+// "PT21M25S" → 21
+function parseIsoDurationMinutes(iso: string): number | undefined {
+  const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+  if (!m) return undefined;
+  const [, h, min, sec] = m;
+  return Math.floor(Number(h ?? 0) * 60 + Number(min ?? 0) + Number(sec ?? 0) / 60);
+}
+
+// Délka dílu podcastu z RSS feedu (itunes:duration). Díl se páruje podle čísla
+// na začátku URL (/epizody/112-cbam) a názvu položky v RSS ("112: …").
+async function fetchPodcastDuration(pathname: string): Promise<number | undefined> {
+  const num = pathname.match(/\/epizody\/(\d+)/)?.[1];
+  if (!num) return undefined;
+  const res = await fetch(PODCAST_RSS_URL, { headers: { "User-Agent": USER_AGENT }, cache: "no-store" });
+  if (!res.ok) return undefined;
+  const xml = await res.text();
+  for (const item of xml.split("<item>").slice(1)) {
+    const title = matchOne(item, /<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/) ?? "";
+    if (!new RegExp(`^\\s*${num}\\s*:`).test(title)) continue;
+    const raw = matchOne(item, /<itunes:duration>([^<]*)<\/itunes:duration>/);
+    return raw ? parseClockMinutes(raw.trim()) : undefined;
+  }
+  return undefined;
+}
+
+// "00:21:25" / "21:25" / "1285" (sekundy) → minuty
+function parseClockMinutes(raw: string): number | undefined {
+  if (/^\d+$/.test(raw)) return Math.floor(Number(raw) / 60);
+  const parts = raw.split(":").map(Number);
+  if (parts.some((n) => Number.isNaN(n))) return undefined;
+  const [h, m, sec] = parts.length === 3 ? parts : [0, parts[0], parts[1]];
+  return Math.floor(h * 60 + m + (sec ?? 0) / 60);
 }
 
 // --- faktaoklimatu.cz/explainery/... (grafický explainer) ---

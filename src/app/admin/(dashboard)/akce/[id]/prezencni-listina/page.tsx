@@ -3,12 +3,14 @@ import { getEventById } from "@/lib/events";
 import { listRegistrationsByEvent } from "@/lib/registrations";
 import { formatDateTimePlace } from "@/lib/utils";
 import {
+  ATTENDANCE_EMAIL_TEXT,
   ATTENDANCE_GDPR_TEXT,
   PROJECT_NAME,
   PROJECT_REG_NUMBER,
   PUBLICITY_IMAGE_URL,
 } from "@/lib/constants";
 import type { AgeCategory } from "@/lib/types";
+import { getOutput, outputDisplayName } from "@/lib/zpp";
 import PrintButton from "./PrintButton";
 
 export const dynamic = "force-dynamic";
@@ -33,22 +35,37 @@ function AgeCell({ category }: { category?: AgeCategory }) {
   );
 }
 
+// "Druh a číslo výstupu" se odvozuje z typu akce (config/projekt.ts); starý
+// ručně vybraný text zůstává jen jako záloha u neznámého typu.
+function outputLabel(eventType: string, legacy?: string): string {
+  const o = getOutput(eventType);
+  return o ? outputDisplayName(o) : legacy ?? "";
+}
+
+// Dvě varianty listiny:
+//  - výchozí: předvyplněná jmény přihlášených (akce s online registrací),
+//  - ?varianta=prazdna: prázdná se sloupcem pro e-mail (akce bez registrace,
+//    např. živé nahrávání). ŘO v připomínkách k 1. ZoR upozornil, že příjemce
+//    musí mít kontakty účastníků pro evaluaci (RoPD bod 20.2).
 export default async function AttendanceSheetPage({
   params,
+  searchParams,
 }: {
   params: { id: string };
+  searchParams: { varianta?: string };
 }) {
   const event = await getEventById(params.id);
   if (!event) notFound();
 
-  const regs = await listRegistrationsByEvent(params.id);
+  const blank = searchParams.varianta === "prazdna";
+  const regs = blank ? [] : await listRegistrationsByEvent(params.id);
   const participants = regs.filter((r) => r.status === "participant");
   const blankRows = Math.max(0, MIN_ROWS - participants.length);
 
   const metaRows: [string, string][] = [
     ["Název projektu:", PROJECT_NAME],
     ["Registrační číslo:", PROJECT_REG_NUMBER],
-    ["Druh a číslo výstupu:", event.outputTypeAndNumber ?? ""],
+    ["Druh a číslo výstupu:", outputLabel(event.eventType, event.outputTypeAndNumber)],
     ["Datum, čas a místo konání:", formatDateTimePlace(event)],
     ["Jméno lektora:", event.lecturers ?? ""],
   ];
@@ -74,11 +91,26 @@ export default async function AttendanceSheetPage({
         .sheet .age { font-size: 8.5px; line-height: 1.2; }
       `}</style>
 
-      <div className="no-print mb-4 flex items-center justify-between">
+      <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
         <a href={`/admin/akce/${event.id}`} className="text-sm text-accent hover:underline">
           ← Zpět na akci
         </a>
-        <PrintButton />
+        <div className="flex items-center gap-3 text-sm">
+          <span className="text-muted">Varianta:</span>
+          <a
+            href={`/admin/akce/${event.id}/prezencni-listina`}
+            className={blank ? "text-accent hover:underline" : "font-bold text-dark"}
+          >
+            předvyplněná jmény přihlášených
+          </a>
+          <a
+            href={`/admin/akce/${event.id}/prezencni-listina?varianta=prazdna`}
+            className={blank ? "font-bold text-dark" : "text-accent hover:underline"}
+          >
+            prázdná s e-mailem
+          </a>
+          <PrintButton />
+        </div>
       </div>
 
       <div className="sheet mx-auto max-w-[800px] bg-white p-3">
@@ -100,12 +132,18 @@ export default async function AttendanceSheetPage({
         <table>
           <thead>
             <tr>
-              <th style={{ width: "36%" }}>
+              <th style={{ width: blank ? "28%" : "36%" }}>
                 Jméno a příjmení *<br />
                 (HŮLKOVÝM PÍSMEM)
               </th>
-              <th style={{ width: "22%" }}>Věk (ZAŠKRTNĚTE)</th>
-              <th style={{ width: "42%" }}>Podpis</th>
+              {blank ? (
+                <th style={{ width: "30%" }}>
+                  E-mail *<br />
+                  (ČITELNĚ)
+                </th>
+              ) : null}
+              <th style={{ width: blank ? "18%" : "22%" }}>Věk (ZAŠKRTNĚTE)</th>
+              <th style={{ width: blank ? "24%" : "42%" }}>Podpis</th>
             </tr>
           </thead>
           <tbody className="rows">
@@ -121,6 +159,7 @@ export default async function AttendanceSheetPage({
             {Array.from({ length: blankRows }).map((_, i) => (
               <tr key={`blank-${i}`}>
                 <td>&nbsp;</td>
+                {blank ? <td>&nbsp;</td> : null}
                 <td>
                   <AgeCell />
                 </td>
@@ -130,7 +169,10 @@ export default async function AttendanceSheetPage({
           </tbody>
         </table>
 
-        <p className="mt-2 text-[8px] italic leading-relaxed">* {ATTENDANCE_GDPR_TEXT}</p>
+        <p className="mt-2 text-[8px] italic leading-relaxed">
+          * {ATTENDANCE_GDPR_TEXT}
+          {blank ? ` ${ATTENDANCE_EMAIL_TEXT}` : ""}
+        </p>
 
         <div className="mt-3 flex justify-between">
           <span>Číslo listu: ……………………</span>

@@ -1,36 +1,33 @@
 // Datové typy pro Firestore kolekce
 
+import { ZPP_OUTPUTS } from "@/config/projekt";
+
 export type AgeCategory = 1 | 2 | 3; // 1 = 15–29 let, 2 = 30–64 let, 3 = 65 a více let
 
-export type EventType =
-  | "webinar-explaineru"
-  | "webinar-dekarbonizace"
-  | "workshop-scenarioveho-planovani"
-  | "workshop-mapovani-akteru"
-  | "hackathon"
-  | "world-cafe-workshop"
-  | "zive-nahravani-podcastu"
-  | "kratkodoby-kurz"
-  | "dlouhodoby-kurz";
+// Typy akcí a obsahových výstupů jsou dané výstupy projektu v src/config/projekt.ts
+// (jeden číselník pro typ akce i "Druh a číslo výstupu" na prezenční listině).
+type ZppOutput = (typeof ZPP_OUTPUTS)[number];
+export type EventType = Extract<ZppOutput, { kind: "akce" }>["id"];
+export type OutputSeriesType = Extract<ZppOutput, { kind: "obsah" }>["id"];
+export type CommunityType = Extract<ZppOutput, { kind: "komunita" }>["id"];
 
-export const EVENT_TYPE_LABELS: Record<EventType, string> = {
-  "webinar-explaineru": "Webinář k explainerům",
-  "webinar-dekarbonizace": "Webinář k dekarbonizaci",
-  "workshop-scenarioveho-planovani": "Workshop scénářového plánování",
-  "workshop-mapovani-akteru": "Workshop mapování aktérů",
-  hackathon: "Hackathon",
-  "world-cafe-workshop": "World café workshop",
-  "zive-nahravani-podcastu": "Živé nahrávání podcastu",
-  "kratkodoby-kurz": "Krátkodobý kurz",
-  "dlouhodoby-kurz": "Dlouhodobý kurz",
-};
+const akceOutputs = ZPP_OUTPUTS.filter(
+  (o): o is Extract<ZppOutput, { kind: "akce" }> => o.kind === "akce"
+);
+const obsahOutputs = ZPP_OUTPUTS.filter(
+  (o): o is Extract<ZppOutput, { kind: "obsah" }> => o.kind === "obsah"
+);
+
+export const EVENT_TYPES = akceOutputs.map((o) => o.id) as EventType[];
+
+export const EVENT_TYPE_LABELS = Object.fromEntries(
+  akceOutputs.map((o) => [o.id, o.shortLabel])
+) as Record<EventType, string>;
 
 // Typy akcí, u kterých má smysl evidovat URL záznamu (podcast/webinář).
-export const RECORDING_URL_EVENT_TYPES: EventType[] = [
-  "zive-nahravani-podcastu",
-  "webinar-explaineru",
-  "webinar-dekarbonizace",
-];
+export const RECORDING_URL_EVENT_TYPES = akceOutputs
+  .filter((o) => "recordingUrl" in o && o.recordingUrl)
+  .map((o) => o.id) as EventType[];
 
 export type RegistrationStatus =
   | "participant"
@@ -80,7 +77,9 @@ export interface EventDoc {
   lecturers?: string;
   moreInfoUrl?: string;
   recordingUrl?: string; // URL záznamu (živé nahrávání podcastu, webináře)
-  outputTypeAndNumber?: string; // "Druh a číslo výstupu" pro prezenční listinu
+  outputTypeAndNumber?: string; // zastaralé – "Druh a číslo výstupu" se nově odvozuje z eventType (config/projekt.ts)
+  seriesRun?: number; // u výstupů s četností > 1 tvořených sérií (např. 2 běhy webinářů): číslo běhu 1..runs
+  signedCount?: number; // počet podpisů na prezenční listině – kontrola souladu s počtem účastníků v AMOS
   ageTargetGroup?: AgeTargetGroup; // SDP OPJAK_RgŠ29 – cílová věková skupina akce
   capacity: number;
   registrationClosed?: boolean; // ruční tvrdé uzavření: nelze se vůbec přihlásit (přebíjí substitutesOnly)
@@ -190,7 +189,7 @@ export type SdpEventKind =
   | "vzdelavaci-audiovizualni-projekce"
   | "weby-webove-zalozky"
   | "jine-hackathony"
-  | "jine-video-explainery";
+  | "profily-socialni-site";
 
 export const SDP_EVENT_KIND_LABELS: Record<SdpEventKind, string> = {
   webinare: "Webináře",
@@ -200,12 +199,11 @@ export const SDP_EVENT_KIND_LABELS: Record<SdpEventKind, string> = {
   "vzdelavaci-audiovizualni-projekce": "Vzdělávací audiovizuální projekce",
   "weby-webove-zalozky": "Weby, webové záložky",
   "jine-hackathony": "Jiné - upřesněte",
-  "jine-video-explainery": "Jiné - upřesněte",
+  "profily-socialni-site": "Profily na sociálních sítích",
 };
 
 export const SDP_EVENT_KIND_OTHER_TEXT: Partial<Record<SdpEventKind, string>> = {
   "jine-hackathony": "Hackathony",
-  "jine-video-explainery": "Video explainery",
 };
 
 // OPJAK_RgŠ30 – Způsob komunikace s cílovou skupinou. Omezeno na kanály,
@@ -216,7 +214,8 @@ export type SdpChannel =
   | "webinare-kanal"
   | "youtube"
   | "podcasty-platformy"
-  | "web-informace";
+  | "web-informace"
+  | "jine-discord";
 
 export const SDP_CHANNEL_LABELS: Record<SdpChannel, string> = {
   "osobni-komunikace": "Osobní komunikace",
@@ -225,30 +224,31 @@ export const SDP_CHANNEL_LABELS: Record<SdpChannel, string> = {
   youtube: "Videa na Youtube",
   "podcasty-platformy": "Podcasty na různých platformách",
   "web-informace": "Informace na webu",
+  "jine-discord": "Jiné - upřesněte",
 };
 
-// Obsahové série (výstupy bez účastníků/registrací) – pevný výčet daný
-// projektem OP JAK, s cílovým počtem dílů dle Základních parametrů projektu.
-export type OutputSeriesType = "graficky-explainer" | "video-explainer" | "podcast";
-
-export const OUTPUT_SERIES_LABELS: Record<OutputSeriesType, string> = {
-  "graficky-explainer": "Grafické explainery",
-  "video-explainer": "Video explainery",
-  podcast: "Podcastová série",
+// Text do pole "Text" u RgŠ30 "Jiné - upřesněte" (lze vybrat opakovaně s jiným textem).
+export const SDP_CHANNEL_OTHER_TEXT: Partial<Record<SdpChannel, string>> = {
+  "jine-discord": "Discord komunita",
 };
 
-export const OUTPUT_SERIES_TARGETS: Record<OutputSeriesType, number> = {
-  "graficky-explainer": 10,
-  "video-explainer": 10,
-  podcast: 25,
-};
+// Obsahové série (výstupy bez účastníků/registrací) – dané výstupy projektu
+// s kind "obsah" v src/config/projekt.ts.
+export const OUTPUT_SERIES_TYPES = obsahOutputs.map((o) => o.id) as OutputSeriesType[];
 
-// Číslo výstupu dle Základních parametrů projektu OP JAK.
-export const OUTPUT_SERIES_CODES: Record<OutputSeriesType, string> = {
-  "graficky-explainer": "4.1.2.1",
-  "video-explainer": "4.1.2.2",
-  podcast: "4.1.0.1",
-};
+export const OUTPUT_SERIES_LABELS = Object.fromEntries(
+  obsahOutputs.map((o) => [o.id, o.label])
+) as Record<OutputSeriesType, string>;
+
+// Plánovaný počet dílů za celý projekt (díly v sérii × četnost).
+export const OUTPUT_SERIES_TARGETS = Object.fromEntries(
+  obsahOutputs.map((o) => [o.id, o.unitsPerRun * o.runs])
+) as Record<OutputSeriesType, number>;
+
+// Číslo výstupu dle Základních parametrů projektu.
+export const OUTPUT_SERIES_CODES = Object.fromEntries(
+  obsahOutputs.map((o) => [o.id, o.code])
+) as Record<OutputSeriesType, string>;
 
 export interface OutputItemDoc {
   id: string;
@@ -260,6 +260,28 @@ export interface OutputItemDoc {
   date: string; // ISO datum YYYY-MM-DD
   ageTargetGroup?: AgeTargetGroup; // SDP OPJAK_RgŠ29 – cílová věková skupina výstupu
   reach?: ReachEntry[]; // SDP OPJAK_RgŠ30 – dosah/interakce po platformách
-  topic?: string; // SDP OPJAK_RgŠ27 (hodnota z SdpTopic, viz lib/sdp.ts) – u podcastu se liší dílo od dílu, proto editovatelné
+  topic?: string; // zastaralé – téma (RgŠ27) se nově bere ze série v config/projekt.ts
+  durationMinutes?: number; // délka dílu (podcast, video) – kontrola rozsahu dle ZPP
   createdAt: number; // epoch ms
+}
+
+// Ruční uzavření série (běhu) výstupu – teprve pak se série počítá jako
+// 1 akce do indikátoru 510 172 a do SDP RgŠ27–29. Doc id = `${outputId}__${run}`.
+export interface SeriesRunDoc {
+  id: string;
+  outputId: string; // id výstupu z config/projekt.ts
+  run: number; // 1..runs
+  completedDate: string; // YYYY-MM-DD – datum dokončení (rozhoduje o zařazení do období)
+  note?: string;
+  createdAt: number;
+}
+
+// Stav počtu členů online komunity (Discord) k datu – zadává se ručně.
+export interface CommunitySnapshotDoc {
+  id: string;
+  outputId: string; // id výstupu (kind "komunita") z config/projekt.ts
+  date: string; // YYYY-MM-DD
+  count: number; // celkový počet členů k tomuto datu
+  note?: string;
+  createdAt: number;
 }

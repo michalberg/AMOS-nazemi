@@ -22,7 +22,7 @@ export default async function OutputsPage() {
         <div>
           <h1 className="text-2xl font-bold text-dark">Výstupy</h1>
           <p className="mt-1 text-sm text-muted">
-            Evidence obsahových sérií projektu OP JAK (grafické a video explainery, podcast).
+            Evidence obsahových sérií projektu OP JAK (grafické a video explainery, podcast, záložky webové platformy). Délku dílu a zhlédnutí z YouTube načte tlačítko „Načíst data“.
           </p>
         </div>
         <Link

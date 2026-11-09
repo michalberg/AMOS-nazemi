@@ -1,90 +1,30 @@
-import { listOpjakEvents } from "@/lib/events";
-import { listOutputItems } from "@/lib/outputs";
 import { PROJECT_NAME, PROJECT_REG_NUMBER } from "@/lib/constants";
-import {
-  buildSdpItemRows,
-  buildSdpReport,
-  filterBeforeDate,
-  filterByAsOfDate,
-  formatIskpNumber,
-  type SdpAgeRow,
-  type SdpChannelRow,
-  type SdpItemRow,
-  type SdpRow,
-} from "@/lib/sdp";
+import { loadReportingData, parsePeriod, todayIso } from "@/lib/reportingData";
+import { dayBefore } from "@/lib/reporting";
+import { buildSdpReport, deltaByName, formatIskpNumber } from "@/lib/sdp";
+import { AGE_TARGET_GROUP_LABELS, SDP_TOPIC_LABELS } from "@/lib/types";
+import { formatCzechDate } from "@/components/admin/PeriodForm";
 import PrintButton from "./PrintButton";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Podklady k SDP – dokument" };
 
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function formatCzechDate(iso: string): string {
-  const [y, m, d] = iso.split("-");
-  if (!y || !m || !d) return iso;
-  return `${Number(d)}. ${Number(m)}. ${y}`;
-}
-
-// Spáruje aktuální a předchozí sadu řádků podle "name" a spočítá přírůstek.
-function withDelta<T extends { name: string; count: number }>(
-  current: T[],
-  previous: T[] | null
-): (T & { delta: number | null })[] {
-  const prevByName = new Map(previous?.map((r) => [r.name, r.count]) ?? []);
-  return current.map((r) => ({
-    ...r,
-    delta: previous ? r.count - (prevByName.get(r.name) ?? 0) : null,
-  }));
-}
-
-function withPercentDelta(
-  current: SdpAgeRow[],
-  previous: SdpAgeRow[] | null
-): (SdpAgeRow & { delta: number | null })[] {
-  const prevByName = new Map(previous?.map((r) => [r.name, r.percent]) ?? []);
-  return current.map((r) => ({
-    ...r,
-    delta: previous ? Math.round((r.percent - (prevByName.get(r.name) ?? 0)) * 100) / 100 : null,
-  }));
-}
-
-function withReachDelta(
-  current: SdpChannelRow[],
-  previous: SdpChannelRow[] | null
-): (SdpChannelRow & { delta: number | null })[] {
-  const prevByName = new Map(previous?.map((r) => [r.name, r.reach]) ?? []);
-  return current.map((r) => ({
-    ...r,
-    delta: previous ? r.reach - (prevByName.get(r.name) ?? 0) : null,
-  }));
-}
-
 export default async function SdpDocumentPage({
   searchParams,
 }: {
-  searchParams: { asOf?: string; periodStart?: string };
+  searchParams: { od?: string; do?: string };
 }) {
-  const asOf = searchParams.asOf || todayIso();
-  const periodStart = searchParams.periodStart || undefined;
+  const { from, to } = parsePeriod(searchParams);
+  const data = await loadReportingData();
+  const report = buildSdpReport(data, to);
+  const prev = from ? buildSdpReport(data, dayBefore(from)) : null;
+  const showDelta = !!from;
 
-  const [allEvents, allOutputs] = await Promise.all([listOpjakEvents(), listOutputItems()]);
-
-  const events = filterByAsOfDate(allEvents, asOf);
-  const outputs = filterByAsOfDate(allOutputs, asOf);
-  const report = buildSdpReport(events, outputs);
-  const itemRows = buildSdpItemRows(events, outputs);
-
-  const previousReport = periodStart
-    ? buildSdpReport(filterBeforeDate(allEvents, periodStart), filterBeforeDate(allOutputs, periodStart))
-    : null;
-
-  const topics = withDelta(report.topics, previousReport?.topics ?? null);
-  const kinds = withDelta(report.kinds, previousReport?.kinds ?? null);
-  const ageGroups = withPercentDelta(report.ageGroups, previousReport?.ageGroups ?? null);
-  const channels = withReachDelta(report.channels, previousReport?.channels ?? null);
+  const topics = deltaByName(report.topics, prev?.topics ?? null, (r) => r.count);
+  const kinds = deltaByName(report.kinds, prev?.kinds ?? null, (r) => r.count);
+  const ages = deltaByName(report.ageGroups, prev?.ageGroups ?? null, (r) => r.percent);
+  const channels = deltaByName(report.channels, prev?.channels ?? null, (r) => r.reach);
 
   return (
     <>
@@ -115,13 +55,12 @@ export default async function SdpDocumentPage({
             Registrační číslo projektu: {PROJECT_REG_NUMBER}
           </p>
           <p className="mt-2">
-            Kumulativní stav ke dni <strong>{formatCzechDate(asOf)}</strong>
-            {periodStart ? (
+            Kumulativní stav ke dni <strong>{formatCzechDate(to)}</strong>
+            {from ? (
               <>
                 {" "}
-                (sledované období od <strong>{formatCzechDate(periodStart)}</strong> do{" "}
-                <strong>{formatCzechDate(asOf)}</strong>, přírůstek oproti stavu před jeho
-                začátkem)
+                (sledované období {formatCzechDate(from)} – {formatCzechDate(to)}, přírůstek oproti
+                stavu před jeho začátkem)
               </>
             ) : null}
           </p>
@@ -129,42 +68,33 @@ export default async function SdpDocumentPage({
         </div>
 
         <p className="rounded-lg bg-surface p-3 text-xs text-muted">
-          Specifické datové položky se dle Pravidel pro žadatele a příjemce vykazují kumulativně za
-          celou dobu realizace projektu – čísla níže tedy odpovídají součtu všech akcí a výstupů
-          zrealizovaných/publikovaných do uvedeného data včetně, ne jen za poslední sledované
-          období. Zařazení jednotlivých akcí a výstupů do témat (RgŠ27) a typů (RgŠ28) je odvozeno
-          automaticky podle typu akce/výstupu (viz podkladová tabulka na konci dokumentu a metodika
-          v src/lib/sdp.ts), cílová věková skupina (RgŠ29) a dosah (RgŠ30) jsou zadávány ručně u
-          jednotlivých akcí/výstupů.
+          SDP se vykazují kumulativně. RgŠ27, RgŠ28 a RgŠ29 jsou vázané na indikátor 510 172 Počet
+          osvětových akcí, proto zahrnují jen akce v něm vykázané: samostatné akce k datu konání a
+          série jako jednu akci po jejich dokončení. Cena u RgŠ27 je odhadovaný počet osob, na
+          které měly akce dopad (unikátní účastníci, u online obsahu dosah). RgŠ30 je vázaná na
+          aktivitu a vykazuje se průběžně ze všech akcí a dílů, metrika je uvedena u každého řádku.
         </p>
 
-        <RowSection title="OPJAK_RgŠ27 – Téma akcí občanského vzdělávání" rows={topics} />
-        <RowSection title="OPJAK_RgŠ28 – Typ osvětové akce občanského vzdělávání" rows={kinds} />
-
         <section>
-          <h2 className="mb-2 text-base font-bold text-dark">
-            OPJAK_RgŠ29 – Zaměření dle věku cílové skupiny
-          </h2>
+          <h2 className="mb-2 text-base font-bold text-dark">OPJAK_RgŠ27 – Téma akcí občanského vzdělávání</h2>
           <table>
             <thead>
               <tr>
                 <th>Číselník</th>
-                <th>Číslo (%) k zápisu</th>
-                {periodStart ? <th>Přírůstek (p. b.)</th> : null}
-                <th>Počet akcí/výstupů</th>
+                <th>Číslo</th>
+                <th>Cena/Sazba</th>
+                {showDelta ? <th>Přírůstek</th> : null}
+                <th>Text</th>
               </tr>
             </thead>
             <tbody>
-              {ageGroups.map((row) => (
-                <tr key={row.name}>
-                  <td>{row.name}</td>
-                  <td>
-                    <strong>{formatIskpNumber(row.percent)}</strong>
-                  </td>
-                  {periodStart ? (
-                    <td>{row.delta !== null ? formatSignedIskpNumber(row.delta) : "-"}</td>
-                  ) : null}
-                  <td>{row.count}</td>
+              {topics.map((r) => (
+                <tr key={r.name}>
+                  <td>{r.name}</td>
+                  <td><strong>{formatIskpNumber(r.count)}</strong></td>
+                  <td><strong>{formatIskpNumber(r.price)}</strong></td>
+                  {showDelta ? <td>{signed(r.delta)}</td> : null}
+                  <td>{r.text ?? "-"}</td>
                 </tr>
               ))}
             </tbody>
@@ -172,130 +102,148 @@ export default async function SdpDocumentPage({
         </section>
 
         <section>
-          <h2 className="mb-2 text-base font-bold text-dark">
-            OPJAK_RgŠ30 – Způsob komunikace s cílovou skupinou
-          </h2>
+          <h2 className="mb-2 text-base font-bold text-dark">OPJAK_RgŠ28 – Typ osvětové akce občanského vzdělávání</h2>
           <table>
             <thead>
               <tr>
                 <th>Číselník</th>
-                <th>Číslo (interakce) k zápisu</th>
-                {periodStart ? <th>Přírůstek</th> : null}
-                <th>Počet akcí/výstupů</th>
+                <th>Číslo</th>
+                {showDelta ? <th>Přírůstek</th> : null}
+                <th>Text</th>
               </tr>
             </thead>
             <tbody>
-              {channels.map((row) => (
-                <tr key={row.name}>
-                  <td>{row.name}</td>
-                  <td>
-                    <strong>{formatIskpNumber(row.reach)}</strong>
-                  </td>
-                  {periodStart ? (
-                    <td>{row.delta !== null ? formatSignedIskpNumber(row.delta) : "-"}</td>
-                  ) : null}
-                  <td>{row.count}</td>
+              {kinds.map((r) => (
+                <tr key={r.name + (r.text ?? "")}>
+                  <td>{r.name}</td>
+                  <td><strong>{formatIskpNumber(r.count)}</strong></td>
+                  {showDelta ? <td>{signed(r.delta)}</td> : null}
+                  <td>{r.text ?? "-"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </section>
 
-        <ItemRowsSection rows={itemRows} />
+        <section>
+          <h2 className="mb-2 text-base font-bold text-dark">OPJAK_RgŠ29 – Zaměření dle věku cílové skupiny</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Číselník</th>
+                <th>Číslo (%)</th>
+                {showDelta ? <th>Přírůstek (p. b.)</th> : null}
+                <th>Počet akcí</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ages.map((r) => (
+                <tr key={r.name}>
+                  <td>{r.name}</td>
+                  <td><strong>{formatIskpNumber(r.percent)}</strong></td>
+                  {showDelta ? <td>{signed(r.delta)}</td> : null}
+                  <td>{r.count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
 
-        <p className="text-xs text-muted">
-          Zdroje dat: u prezenčních (živých) akcí – workshopů, hackathonů, kurzů, živého nahrávání
-          podcastu apod. – prezenční listina; u webinářů registrace v systému. U výstupů (podcast,
-          video, grafický explainer) Google Analytics (web), YouTube, Spotify for Creators a Apple
-          Podcasts Connect dle ručně zadaných hodnot u jednotlivého výstupu (viz sloupec „Zdroj
-          dat" výše) – tato data se do systému zatím zadávají ručně, nejsou stahována automaticky.
-        </p>
+        <section>
+          <h2 className="mb-2 text-base font-bold text-dark">OPJAK_RgŠ30 – Způsob komunikace s cílovou skupinou</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Číselník</th>
+                <th>Číslo (interakce)</th>
+                {showDelta ? <th>Přírůstek</th> : null}
+                <th>Zvolená metrika</th>
+              </tr>
+            </thead>
+            <tbody>
+              {channels.map((r) => (
+                <tr key={r.name}>
+                  <td>{r.text ? `${r.name}: ${r.text}` : r.name}</td>
+                  <td><strong>{formatIskpNumber(r.reach)}</strong></td>
+                  {showDelta ? <td>{signed(r.delta)}</td> : null}
+                  <td>{r.metric}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2 className="mb-2 text-base font-bold text-dark">Podklad pro RgŠ27–29 – osvětové akce (indikátor 510 172)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Číslo výstupu</th>
+                <th>Akce</th>
+                <th>Konání / dokončení</th>
+                <th>Dílčích akcí</th>
+                <th>RgŠ27</th>
+                <th>RgŠ29</th>
+                <th>Cena</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.akce.map((a) => (
+                <tr key={a.key}>
+                  <td>{a.output.code}</td>
+                  <td>{a.title}</td>
+                  <td>
+                    {a.firstDate && a.firstDate !== a.date
+                      ? `${formatCzechDate(a.firstDate)} – ${formatCzechDate(a.date)}`
+                      : formatCzechDate(a.date)}
+                  </td>
+                  <td>{a.units}</td>
+                  <td>{a.output.topics.map((t) => SDP_TOPIC_LABELS[t]).join("; ")}</td>
+                  <td>{AGE_TARGET_GROUP_LABELS[a.ageGroup]}</td>
+                  <td>{a.output.kind === "obsah" ? a.reach : a.persons}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2 className="mb-2 text-base font-bold text-dark">Podklad pro RgŠ30 – jednotlivé akce a díly</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Název</th>
+                <th>Výstup</th>
+                <th>RgŠ30</th>
+                <th>Interakce</th>
+                <th>Zdroj dat</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.units.map((u, i) => (
+                <tr key={i}>
+                  <td>{formatCzechDate(u.date)}</td>
+                  <td>{u.name}</td>
+                  <td>{u.outputCode}</td>
+                  <td>{u.channel}</td>
+                  <td>{u.interactions}</td>
+                  <td>{u.source}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-2 text-xs text-muted">
+            U akcí je v podkladu počet účastníků jednotlivé akce; součet v tabulce RgŠ30 počítá
+            unikátní osoby, proto může být nižší než součet řádků.
+          </p>
+        </section>
       </div>
     </>
   );
 }
 
-function formatSignedIskpNumber(n: number): string {
+function signed(n: number | null): string {
+  if (n === null) return "-";
   return `${n > 0 ? "+" : ""}${formatIskpNumber(n)}`;
-}
-
-function RowSection({
-  title,
-  rows,
-}: {
-  title: string;
-  rows: (SdpRow & { delta: number | null })[];
-}) {
-  const showDelta = rows.some((r) => r.delta !== null);
-  return (
-    <section>
-      <h2 className="mb-2 text-base font-bold text-dark">{title}</h2>
-      {rows.length === 0 ? (
-        <p className="text-xs text-muted">Zatím žádná data.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Číselník</th>
-              <th>Číslo k zápisu</th>
-              {showDelta ? <th>Přírůstek</th> : null}
-              <th>Text</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.name}>
-                <td>{row.name}</td>
-                <td>
-                  <strong>{formatIskpNumber(row.count)}</strong>
-                </td>
-                {showDelta ? (
-                  <td>{row.delta !== null ? formatSignedIskpNumber(row.delta) : "-"}</td>
-                ) : null}
-                <td>{row.text ?? "-"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </section>
-  );
-}
-
-function ItemRowsSection({ rows }: { rows: SdpItemRow[] }) {
-  return (
-    <section>
-      <h2 className="mb-2 text-base font-bold text-dark">
-        Podklad – jednotlivé akce a výstupy (doložitelnost součtů výše)
-      </h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Datum</th>
-            <th>Název</th>
-            <th>RgŠ27</th>
-            <th>RgŠ28</th>
-            <th>RgŠ29</th>
-            <th>RgŠ30</th>
-            <th>Interakce</th>
-            <th>Zdroj dat</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={i}>
-              <td>{formatCzechDate(r.date)}</td>
-              <td>{r.name}</td>
-              <td>{r.topic}</td>
-              <td>{r.eventKind}</td>
-              <td>{r.ageGroup}</td>
-              <td>{r.channel}</td>
-              <td>{r.interactions}</td>
-              <td>{r.source}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  );
 }

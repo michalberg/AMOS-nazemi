@@ -37,6 +37,14 @@ import {
   type RegistrationStatus,
 } from "@/lib/types";
 import { nameKey, slugify } from "@/lib/utils";
+import { getOutput, hasMultipleSeriesRuns, needsManualCompletion } from "@/lib/zpp";
+import { todayIso } from "@/lib/reportingData";
+import {
+  addCommunitySnapshot,
+  completeSeriesRun,
+  deleteCommunitySnapshot,
+  reopenSeriesRun,
+} from "@/lib/plneni";
 
 export interface EventFormState {
   ok: boolean;
@@ -59,7 +67,8 @@ function parseEventForm(formData: FormData) {
     lecturers: formData.get("lecturers") || undefined,
     moreInfoUrl: formData.get("moreInfoUrl") || "",
     recordingUrl: formData.get("recordingUrl") || "",
-    outputTypeAndNumber: formData.get("outputTypeAndNumber") || undefined,
+    seriesRun: String(formData.get("seriesRun") ?? "").trim() || undefined,
+    signedCount: String(formData.get("signedCount") ?? "").trim() || undefined,
     ageTargetGroup: formData.get("ageTargetGroup"),
     capacity: formData.get("capacity"),
     registrationClosed: formData.get("registrationClosed") === "on",
@@ -72,6 +81,7 @@ function parseEventForm(formData: FormData) {
 }
 
 function toEventData(v: ReturnType<typeof eventSchema.parse>) {
+  const output = getOutput(v.eventType);
   return {
     name: v.name,
     eventType: v.eventType as EventType,
@@ -86,7 +96,11 @@ function toEventData(v: ReturnType<typeof eventSchema.parse>) {
     lecturers: v.lecturers || undefined,
     moreInfoUrl: v.moreInfoUrl || undefined,
     recordingUrl: v.recordingUrl || undefined,
-    outputTypeAndNumber: v.outputTypeAndNumber || undefined,
+    // "Druh a číslo výstupu" se odvozuje z typu akce (config/projekt.ts).
+    outputTypeAndNumber: undefined,
+    seriesRun:
+      output && hasMultipleSeriesRuns(output) ? Math.min(v.seriesRun ?? 1, output.runs) : undefined,
+    signedCount: v.signedCount,
     ageTargetGroup: v.ageTargetGroup,
     capacity: v.capacity,
     registrationClosed: v.registrationClosed,
@@ -157,9 +171,9 @@ function parseOutputItemForm(formData: FormData) {
     url: formData.get("url"),
     author: formData.get("author"),
     date: formData.get("date"),
-    topic: formData.get("topic"),
     ageTargetGroup: formData.get("ageTargetGroup"),
     reach: formData.get("reach") || undefined,
+    durationMinutes: String(formData.get("durationMinutes") ?? "").trim() || undefined,
   });
 }
 
@@ -195,7 +209,7 @@ export async function updateOutputItemAction(
   const parsed = parseOutputItemForm(formData);
   if (!parsed.success) return zodToState(parsed.error);
 
-  await updateOutputItem(id, parsed.data);
+  await updateOutputItem(id, { ...parsed.data, topic: undefined });
   revalidatePath("/admin/vystupy");
   revalidatePath("/admin/indikatory");
   redirect("/admin/vystupy");
@@ -215,6 +229,8 @@ export interface OutputMetadataState {
   description?: string;
   author?: string;
   date?: string;
+  durationMinutes?: number;
+  youtubeViews?: number;
 }
 
 export async function fetchOutputMetadataAction(
@@ -637,6 +653,60 @@ export async function applyAttendanceAction(
   revalidatePath(`/admin/akce/${eventId}`);
   revalidatePath("/admin/indikatory");
   return { ...preview, applied: true, updated, addedFromReport };
+}
+
+// --- plnění výstupů: uzavření sérií, stav komunity ---
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function revalidateReporting() {
+  revalidatePath("/admin/plneni");
+  revalidatePath("/admin/indikatory");
+  revalidatePath("/admin/sdp");
+  revalidatePath("/admin/kontrola");
+}
+
+export async function completeSeriesRunAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const output = getOutput(String(formData.get("outputId") ?? ""));
+  const run = Number(formData.get("run"));
+  const completedDate = String(formData.get("completedDate") ?? "");
+  const note = String(formData.get("note") ?? "").trim();
+  if (!output || !needsManualCompletion(output)) return;
+  if (!Number.isInteger(run) || run < 1 || run > output.runs) return;
+  // Datum dokončení nesmí být v budoucnu – série se uzavírá, až skutečně skončí.
+  if (!ISO_DATE.test(completedDate) || completedDate > todayIso()) return;
+  await completeSeriesRun({ outputId: output.id, run, completedDate, note: note || undefined });
+  revalidateReporting();
+}
+
+export async function reopenSeriesRunAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const output = getOutput(String(formData.get("outputId") ?? ""));
+  const run = Number(formData.get("run"));
+  if (!output || !Number.isInteger(run)) return;
+  await reopenSeriesRun(output.id, run);
+  revalidateReporting();
+}
+
+export async function addCommunitySnapshotAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const output = getOutput(String(formData.get("outputId") ?? ""));
+  const date = String(formData.get("date") ?? "");
+  const count = Number(formData.get("count"));
+  const note = String(formData.get("note") ?? "").trim();
+  if (!output || output.kind !== "komunita") return;
+  if (!ISO_DATE.test(date) || !Number.isInteger(count) || count < 0) return;
+  await addCommunitySnapshot({ outputId: output.id, date, count, note: note || undefined });
+  revalidateReporting();
+}
+
+export async function deleteCommunitySnapshotAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  await deleteCommunitySnapshot(id);
+  revalidateReporting();
 }
 
 // --- helpers ---

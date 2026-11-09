@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { EVENT_TYPE_LABELS } from "@/lib/types";
 import type { EventDoc } from "@/lib/types";
 
@@ -17,6 +17,7 @@ export default function IndicatorsFilter({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   function buildUrl(patch: {
     types?: string[];
@@ -26,7 +27,11 @@ export default function IndicatorsFilter({
     const types = patch.types ?? activeTypes;
     const eventIds = patch.events ?? activeEventIds;
     const dups = patch.duplicates !== undefined ? patch.duplicates : duplicatesOnly;
-    const sp = new URLSearchParams();
+    // Zachovat ostatní parametry (období od–do).
+    const sp = new URLSearchParams(searchParams.toString());
+    sp.delete("types");
+    sp.delete("events");
+    sp.delete("duplicates");
     if (types.length) sp.set("types", types.join(","));
     if (eventIds.length) sp.set("events", eventIds.join(","));
     if (dups) sp.set("duplicates", "1");
@@ -126,7 +131,7 @@ export default function IndicatorsFilter({
 
       {hasFilters ? (
         <a
-          href="/admin/indikatory"
+          href={buildUrl({ types: [], events: [], duplicates: false })}
           className="rounded-lg border border-black/15 px-3 py-2 text-sm text-muted hover:text-dark"
         >
           Zrušit filtry

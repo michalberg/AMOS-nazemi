@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getEventById } from "@/lib/events";
 import { listRegistrationsByEvent } from "@/lib/registrations";
 import { EVENT_TYPE_LABELS } from "@/lib/types";
+import { getOutput } from "@/lib/zpp";
 import { EVENT_TIME_ZONE, formatEventDate, registrationCloseAt } from "@/lib/utils";
 import ParticipantsTable from "./ParticipantsTable";
 import AttendanceUpload from "./AttendanceUpload";
@@ -48,6 +49,12 @@ export default async function EventDetailPage({
         <div className="mt-2">
           <p className="text-sm uppercase tracking-wide text-accent">
             {EVENT_TYPE_LABELS[event.eventType]}
+            {getOutput(event.eventType) ? (
+              <span className="ml-2 normal-case tracking-normal text-muted">
+                výstup {getOutput(event.eventType)!.code}
+                {event.seriesRun ? `, ${event.seriesRun}. běh` : ""}
+              </span>
+            ) : null}
           </p>
           <h1 className="text-2xl font-bold text-dark">{event.name}</h1>
           {event.substitutesOnly ? (
@@ -152,6 +159,15 @@ export default async function EventDetailPage({
               className="rounded-lg bg-accent px-3 py-2 text-sm font-bold text-white hover:bg-accent/90"
             >
               Prezenční listina
+            </a>
+            <a
+              href={`/admin/akce/${event.id}/prezencni-listina?varianta=prazdna`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Pro akce bez online registrace – účastníci vyplní jméno, e-mail, věk a podpis."
+              className="rounded-lg border border-accent px-3 py-2 text-sm font-medium text-accent hover:bg-accent/5"
+            >
+              Prázdná listina s e-mailem
             </a>
           </div>
         </div>

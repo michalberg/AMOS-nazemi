@@ -11,28 +11,29 @@ import {
   AGE_TARGET_GROUP_LABELS,
   OUTPUT_SERIES_CODES,
   OUTPUT_SERIES_LABELS,
+  OUTPUT_SERIES_TYPES,
   SDP_TOPIC_LABELS,
   type AgeTargetGroup,
   type OutputItemDoc,
   type OutputSeriesType,
   type ReachEntry,
-  type SdpTopic,
 } from "@/lib/types";
-import { outputTopic } from "@/lib/sdp";
+import { checkDuration, formatDurationRange, getOutput } from "@/lib/zpp";
 
 type Action = (prev: OutputItemFormState, fd: FormData) => Promise<OutputItemFormState>;
 
 const initial: OutputItemFormState = { ok: false };
 
-const URL_HINTS: Record<OutputSeriesType, string> = {
+const URL_HINTS: Partial<Record<OutputSeriesType, string>> = {
   "graficky-explainer": "Web: https://faktaoklimatu.cz/explainery/…",
   "video-explainer": "YouTube: https://www.youtube.com/watch?v=…",
   podcast: "Podcast: https://2050podcast.cz/epizody/…",
 };
 
 // Nápověda k platformám pro dosah/interakce (SDP OPJAK_RgŠ30) dle typu výstupu.
-const REACH_PLATFORM_HINTS: Record<OutputSeriesType, string> = {
+const REACH_PLATFORM_HINTS: Partial<Record<OutputSeriesType, string>> = {
   "graficky-explainer": "např. Google Analytics (zobrazení stránky)",
+  "webova-platforma": "např. Google Analytics (zobrazení stránky)",
   "video-explainer": "např. YouTube (zhlédnutí)",
   podcast: "např. Spotify for Creators, Apple Podcasts, YouTube (poslechy)",
 };
@@ -49,14 +50,15 @@ const REACH_SOURCE_OPTIONS = [
 
 // Platformy předvyplněné automaticky dle typu výstupu, ať je u nového výstupu
 // není potřeba ručně přidávat – jen doplnit počet.
-const REACH_DEFAULT_PLATFORMS: Record<OutputSeriesType, string[]> = {
+const REACH_DEFAULT_PLATFORMS: Partial<Record<OutputSeriesType, string[]>> = {
   "graficky-explainer": ["Google Analytics"],
+  "webova-platforma": ["Google Analytics"],
   "video-explainer": ["YouTube"],
   podcast: ["Spotify for Creators", "Apple Podcasts Connect"],
 };
 
 function defaultReachRows(seriesType: OutputSeriesType): ReachEntry[] {
-  return REACH_DEFAULT_PLATFORMS[seriesType].map((platform) => ({ platform, count: 0 }));
+  return (REACH_DEFAULT_PLATFORMS[seriesType] ?? []).map((platform) => ({ platform, count: 0 }));
 }
 
 export default function OutputItemForm({
@@ -79,8 +81,8 @@ export default function OutputItemForm({
   const [description, setDescription] = useState(item?.description ?? "");
   const [author, setAuthor] = useState(item?.author ?? "");
   const [date, setDate] = useState(item?.date ?? "");
-  const [topic, setTopic] = useState<SdpTopic>(
-    item ? outputTopic(item) : outputTopic({ seriesType })
+  const [duration, setDuration] = useState<string>(
+    item?.durationMinutes ? String(item.durationMinutes) : ""
   );
   const [reach, setReach] = useState<ReachEntry[]>(item?.reach ?? defaultReachRows(seriesType));
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -112,6 +114,16 @@ export default function OutputItemForm({
       if (result.description) setDescription(result.description);
       if (result.author) setAuthor(result.author);
       if (result.date) setDate(result.date);
+      if (result.durationMinutes) setDuration(String(result.durationMinutes));
+      if (result.youtubeViews !== undefined) {
+        const views = result.youtubeViews;
+        const isYt = (p: string) => p.trim().toLowerCase() === "youtube";
+        setReach((rows) =>
+          rows.some((r) => isYt(r.platform))
+            ? rows.map((r) => (isYt(r.platform) ? { ...r, count: views } : r))
+            : [...rows, { platform: "YouTube", count: views }]
+        );
+      }
     });
   }
 
@@ -124,7 +136,7 @@ export default function OutputItemForm({
       <Field
         label="URL *"
         error={state.fieldErrors?.url}
-        hint={`${URL_HINTS[seriesType]} Podle URL se zkusí načíst název, popis, autor a datum.`}
+        hint={`${URL_HINTS[seriesType] ?? ""} Podle URL se zkusí načíst název, popis, autor, datum a u videa/podcastu i délka (u YouTube i počet zhlédnutí).`}
       >
         <div className="flex gap-2">
           <input
@@ -155,12 +167,11 @@ export default function OutputItemForm({
           onChange={(e) => {
             const next = e.target.value as OutputSeriesType;
             setSeriesType(next);
-            setTopic(outputTopic({ seriesType: next }));
             setReach(defaultReachRows(next));
           }}
           className={inputClass}
         >
-          {(Object.keys(OUTPUT_SERIES_LABELS) as OutputSeriesType[]).map((t) => (
+          {OUTPUT_SERIES_TYPES.map((t) => (
             <option key={t} value={t}>
               {OUTPUT_SERIES_LABELS[t]} ({OUTPUT_SERIES_CODES[t]})
             </option>
@@ -212,29 +223,12 @@ export default function OutputItemForm({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field
-          label="Téma (SDP OPJAK_RgŠ27) *"
-          error={state.fieldErrors?.topic}
-          hint={
-            seriesType === "podcast"
-              ? "U podcastové série se téma liší díl od dílu podle obsahu rozhovoru."
-              : undefined
-          }
-        >
-          <select
-            name="topic"
-            value={topic}
-            onChange={(e) => setTopic(e.target.value as SdpTopic)}
-            required
-            className={inputClass}
-          >
-            {(Object.keys(SDP_TOPIC_LABELS) as SdpTopic[]).map((t) => (
-              <option key={t} value={t}>
-                {SDP_TOPIC_LABELS[t]}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <DurationField
+          seriesType={seriesType}
+          value={duration}
+          onChange={setDuration}
+          error={state.fieldErrors?.durationMinutes}
+        />
         <Field
           label="Cílová věková skupina (SDP OPJAK_RgŠ29) *"
           error={state.fieldErrors?.ageTargetGroup}
@@ -317,6 +311,54 @@ export default function OutputItemForm({
         ) : null}
       </div>
     </form>
+  );
+}
+
+// Délka dílu – jen u výstupů, kde ZPP stanoví rozsah (podcast, video). Téma
+// (RgŠ27) se už nezadává u dílu, bere se ze série v config/projekt.ts.
+function DurationField({
+  seriesType,
+  value,
+  onChange,
+  error,
+}: {
+  seriesType: OutputSeriesType;
+  value: string;
+  onChange: (v: string) => void;
+  error?: string;
+}) {
+  const output = getOutput(seriesType);
+  const topics = (output?.topics ?? []).map((t) => SDP_TOPIC_LABELS[t]).join(", ");
+  if (!output?.durationMinutes) {
+    return (
+      <div className="text-xs text-muted sm:pt-7">
+        Téma (SDP RgŠ27) se bere ze série: {topics}.
+      </div>
+    );
+  }
+  const minutes = Number(value);
+  const check = value ? checkDuration(output, minutes) : null;
+  return (
+    <Field
+      label="Délka dílu v minutách"
+      error={error}
+      hint={`Rozsah dle ZPP: ${formatDurationRange(output)}. Téma (SDP RgŠ27) se bere ze série: ${topics}.`}
+    >
+      <input
+        name="durationMinutes"
+        type="text"
+        inputMode="numeric"
+        value={value}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))}
+        className={inputClass}
+      />
+      {check && check !== "ok" ? (
+        <span className="mt-1 block text-sm text-amber-700">
+          Délka je {check === "kratsi" ? "kratší" : "delší"} než rozsah dle ZPP – ŘO může díl
+          neuznat, zvažte žádost o změnu parametru výstupu.
+        </span>
+      ) : null}
+    </Field>
   );
 }
 

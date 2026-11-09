@@ -1,0 +1,279 @@
+import { loadReportingData, todayIso } from "@/lib/reportingData";
+import { buildPlneni, type OutputPlneni, type RunStatus } from "@/lib/reporting";
+import { needsManualCompletion, totalRunsTarget } from "@/lib/zpp";
+import { progressColor } from "@/lib/utils";
+import { INDICATOR_TARGETS } from "@/config/projekt";
+import { formatCzechDate } from "@/components/admin/PeriodForm";
+import {
+  addCommunitySnapshotAction,
+  completeSeriesRunAction,
+  deleteCommunitySnapshotAction,
+  reopenSeriesRunAction,
+} from "../actions";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Plnění výstupů – Administrace" };
+
+const FORM_LABELS = { online: "online", prezencni: "prezenční", hybridni: "hybridní" } as const;
+
+export default async function PlneniPage() {
+  const today = todayIso();
+  const data = await loadReportingData();
+  const { outputs, akce } = buildPlneni(data, today);
+  const runsTarget = totalRunsTarget();
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-bold text-dark">Plnění výstupů projektu</h1>
+        <p className="mt-1 max-w-3xl text-sm text-muted">
+          Kolik akcí a dílů jednotlivých výstupů ze Základních parametrů projektu už proběhlo, bez
+          ohledu na to, zda jsou už započítané v indikátorech. Série (podcast, explainery, webináře
+          k explainerům, živé nahrávání…) se do indikátoru 510 172 a do SDP RgŠ27–29 dostane až po
+          uzavření tlačítkem níže. Výstupy a jejich počty jsou nastavené v souboru
+          src/config/projekt.ts.
+        </p>
+      </div>
+
+      <div className="rounded-xl bg-white p-5 shadow-sm">
+        <p className="text-sm text-ink">
+          Započítaných osvětových akcí (510 172) k dnešku:{" "}
+          <strong className="text-dark">{akce.length}</strong> z {INDICATOR_TARGETS.akce510172}
+          {runsTarget !== INDICATOR_TARGETS.akce510172 ? (
+            <span className="ml-2 text-amber-700">
+              Pozor: součet četností v konfiguraci ({runsTarget}) nesedí s cílovou hodnotou.
+            </span>
+          ) : null}
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        {outputs.map((p) => (
+          <OutputCard key={p.output.id} p={p} today={today} snapshots={data.snapshots} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function OutputCard({
+  p,
+  today,
+  snapshots,
+}: {
+  p: OutputPlneni;
+  today: string;
+  snapshots: { id: string; outputId: string; date: string; count: number; note?: string }[];
+}) {
+  const o = p.output;
+  const manual = needsManualCompletion(o);
+  const unitPct = p.unitsPlanned ? Math.min(100, Math.round((p.units / p.unitsPlanned) * 100)) : 0;
+
+  return (
+    <section className="rounded-xl bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-base font-semibold text-dark">
+          <span className="mr-2 text-muted">{o.code}</span>
+          {o.label}
+        </h2>
+        <span className="text-sm text-ink">
+          V indikátoru 510 172: <strong>{p.akce}</strong> / {o.runs}
+        </span>
+      </div>
+      <p className="mt-1 text-xs text-muted">
+        {FORM_LABELS[o.form]} · {o.scope}
+        {o.runs > 1 && o.unitsPerRun > 1 ? ` · ${o.runs} běhy` : ""}
+      </p>
+
+      {o.kind !== "komunita" ? (
+        <div className="mt-3">
+          <div className="flex justify-between text-xs">
+            <span>
+              Realizováno ({o.unitLabel}): <strong className="text-dark">{p.units}</strong> /{" "}
+              {p.unitsPlanned}
+            </span>
+            <span className="text-muted">{unitPct} %</span>
+          </div>
+          <div className="mt-1 h-2 w-full rounded-full bg-black/10">
+            <div className={`h-2 rounded-full ${progressColor(unitPct)}`} style={{ width: `${unitPct}%` }} />
+          </div>
+        </div>
+      ) : (
+        <CommunityBlock p={p} today={today} snapshots={snapshots.filter((s) => s.outputId === o.id)} />
+      )}
+
+      {manual ? (
+        <div className="mt-4 space-y-2">
+          {p.runs.map((r) => (
+            <RunRow key={r.run} p={p} r={r} today={today} />
+          ))}
+        </div>
+      ) : (
+        <p className="mt-3 text-xs text-muted">
+          Samostatné akce – každá se do 510 172 započítá automaticky k datu konání.
+        </p>
+      )}
+    </section>
+  );
+}
+
+function RunRow({ p, r, today }: { p: OutputPlneni; r: RunStatus; today: string }) {
+  const o = p.output;
+  const label = o.kind === "komunita" ? "Komunita" : o.runs > 1 ? `${r.run}. běh` : "Série";
+  // U dlouhodobého kurzu (1 akce = celý běh) nejde z počtu poznat, že skončil.
+  const isFull = o.kind !== "komunita" && o.unitsPerRun > 1 && r.units >= o.unitsPerRun;
+
+  if (r.completedDate) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-green-50 px-3 py-2 text-sm">
+        <span>
+          <strong>{label}</strong> {o.kind === "komunita" ? "započítána" : "uzavřena"} k{" "}
+          {formatCzechDate(r.completedDate)}
+          {o.kind !== "komunita" ? ` · ${r.units}/${o.unitsPerRun} (${o.unitLabel})` : ""}
+          {r.note ? <span className="text-muted"> · {r.note}</span> : null}
+          {o.kind !== "komunita" && r.units < o.unitsPerRun ? (
+            <span className="ml-1 text-amber-700">– méně, než stanoví ZPP</span>
+          ) : null}
+        </span>
+        <form action={reopenSeriesRunAction}>
+          <input type="hidden" name="outputId" value={o.id} />
+          <input type="hidden" name="run" value={r.run} />
+          <button type="submit" className="text-xs text-muted hover:text-red-600 hover:underline">
+            Zrušit uzavření
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      action={completeSeriesRunAction}
+      className={`flex flex-wrap items-end gap-2 rounded-lg px-3 py-2 text-sm ${isFull ? "bg-amber-50" : "bg-surface"}`}
+    >
+      <input type="hidden" name="outputId" value={o.id} />
+      <input type="hidden" name="run" value={r.run} />
+      <span className="mr-2 self-center">
+        <strong>{label}</strong>
+        {o.kind !== "komunita" ? (
+          <>
+            {" "}
+            · {r.units}/{o.unitsPerRun} ({o.unitLabel})
+            {r.firstDate ? ` · ${formatCzechDate(r.firstDate)} – ${formatCzechDate(r.lastDate)}` : ""}
+          </>
+        ) : null}
+        {isFull ? <span className="ml-1 text-amber-800">– hotovo, uzavřete sérii</span> : null}
+      </span>
+      <label className="text-xs text-muted">
+        Datum dokončení
+        <input
+          type="date"
+          name="completedDate"
+          defaultValue={r.lastDate && r.lastDate <= today ? r.lastDate : today}
+          max={today}
+          required
+          className="ml-1 rounded border border-black/15 px-2 py-1 text-sm text-ink"
+        />
+      </label>
+      <input
+        name="note"
+        placeholder="Poznámka (volitelné)"
+        className="rounded border border-black/15 px-2 py-1 text-sm"
+      />
+      <button
+        type="submit"
+        className="rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-white hover:bg-accent/90"
+      >
+        {o.kind === "komunita" ? "Započítat jako realizovanou" : "Uzavřít sérii"}
+      </button>
+    </form>
+  );
+}
+
+function CommunityBlock({
+  p,
+  today,
+  snapshots,
+}: {
+  p: OutputPlneni;
+  today: string;
+  snapshots: { id: string; date: string; count: number; note?: string }[];
+}) {
+  const target = p.output.memberTarget ?? 0;
+  const count = p.community?.count ?? 0;
+  const pct = target ? Math.min(100, Math.round((count / target) * 100)) : 0;
+  return (
+    <div className="mt-3 space-y-3">
+      <div>
+        <div className="flex justify-between text-xs">
+          <span>
+            Členů: <strong className="text-dark">{p.community ? count : "nezadáno"}</strong> / {target}
+            {p.community ? ` (k ${formatCzechDate(p.community.date)})` : ""}
+          </span>
+          <span className="text-muted">{pct} %</span>
+        </div>
+        <div className="mt-1 h-2 w-full rounded-full bg-black/10">
+          <div className={`h-2 rounded-full ${progressColor(pct)}`} style={{ width: `${pct}%` }} />
+        </div>
+      </div>
+
+      <form action={addCommunitySnapshotAction} className="flex flex-wrap items-end gap-2 text-sm">
+        <input type="hidden" name="outputId" value={p.output.id} />
+        <label className="text-xs text-muted">
+          K datu
+          <input
+            type="date"
+            name="date"
+            defaultValue={today}
+            required
+            className="ml-1 rounded border border-black/15 px-2 py-1 text-sm text-ink"
+          />
+        </label>
+        <label className="text-xs text-muted">
+          Počet členů celkem
+          <input
+            type="number"
+            name="count"
+            min={0}
+            required
+            className="ml-1 w-24 rounded border border-black/15 px-2 py-1 text-sm text-ink"
+          />
+        </label>
+        <input
+          name="note"
+          placeholder="Zdroj / poznámka"
+          className="rounded border border-black/15 px-2 py-1 text-sm"
+        />
+        <button
+          type="submit"
+          className="rounded-lg border border-accent px-3 py-1.5 text-xs font-bold text-accent hover:bg-accent/5"
+        >
+          Uložit stav
+        </button>
+      </form>
+
+      {snapshots.length > 0 ? (
+        <ul className="space-y-1 text-xs text-muted">
+          {snapshots
+            .slice()
+            .reverse()
+            .map((s) => (
+              <li key={s.id} className="flex items-center gap-2">
+                <span>
+                  {formatCzechDate(s.date)}: <strong className="text-dark">{s.count}</strong>
+                  {s.note ? ` · ${s.note}` : ""}
+                </span>
+                <form action={deleteCommunitySnapshotAction}>
+                  <input type="hidden" name="id" value={s.id} />
+                  <button type="submit" className="hover:text-red-600 hover:underline">
+                    smazat
+                  </button>
+                </form>
+              </li>
+            ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}

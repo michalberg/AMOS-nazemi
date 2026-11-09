@@ -5,19 +5,25 @@ import { useFormState, useFormStatus } from "react-dom";
 import type { EventFormState } from "@/app/admin/(dashboard)/actions";
 import {
   AGE_TARGET_GROUP_LABELS,
-  EVENT_TYPE_LABELS,
+  EVENT_TYPES,
   RECORDING_URL_EVENT_TYPES,
   type AgeTargetGroup,
   type EventDoc,
   type EventType,
 } from "@/lib/types";
 import {
-  DEFAULT_AGE_TARGET_GROUP,
   defaultConfirmationEmail,
   defaultSubstituteEmail,
   EVENT_NAME_TOKEN,
-  OUTPUT_TYPES,
 } from "@/lib/constants";
+import {
+  checkDuration,
+  eventDurationMinutes,
+  formatDurationRange,
+  getOutput,
+  hasMultipleSeriesRuns,
+  outputDisplayName,
+} from "@/lib/zpp";
 import { slugify } from "@/lib/utils";
 
 type Action = (prev: EventFormState, fd: FormData) => Promise<EventFormState>;
@@ -39,9 +45,15 @@ export default function EventForm({
   const [slugTouched, setSlugTouched] = useState(isEdit);
   const [regClosed, setRegClosed] = useState(event?.registrationClosed ?? false);
   const [subsOnly, setSubsOnly] = useState(event?.substitutesOnly ?? false);
-  const [eventType, setEventType] = useState<EventType>(
-    event?.eventType ?? "webinar-explaineru"
-  );
+  const [eventType, setEventType] = useState<EventType>(event?.eventType ?? EVENT_TYPES[0]);
+  const [isOnline, setIsOnline] = useState(event?.isOnline ?? false);
+  const [startTime, setStartTime] = useState(event?.startTime ?? "");
+  const [endTime, setEndTime] = useState(event?.endTime ?? "");
+  const output = getOutput(eventType);
+  const duration = eventDurationMinutes({ startTime, endTime });
+  const durationCheck = output && duration !== null ? checkDuration(output, duration) : null;
+  const formMismatch =
+    output && output.form !== "hybridni" && (output.form === "online") !== isOnline;
 
   const confirmRef = useRef<HTMLTextAreaElement>(null);
   const substituteRef = useRef<HTMLTextAreaElement>(null);
@@ -69,18 +81,25 @@ export default function EventForm({
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Typ akce *" error={state.fieldErrors?.eventType}>
+          <Field
+            label="Typ akce – výstup dle ZPP *"
+            error={state.fieldErrors?.eventType}
+            hint="Podle výstupu se doplní „Druh a číslo výstupu“ na prezenční listinu a zařazení do indikátorů a SDP."
+          >
             <select
               name="eventType"
               value={eventType}
               onChange={(e) => setEventType(e.target.value as EventType)}
               className={inputClass}
             >
-              {(Object.keys(EVENT_TYPE_LABELS) as EventType[]).map((t) => (
-                <option key={t} value={t}>
-                  {EVENT_TYPE_LABELS[t]}
-                </option>
-              ))}
+              {EVENT_TYPES.map((t) => {
+                const o = getOutput(t);
+                return (
+                  <option key={t} value={t}>
+                    {o ? outputDisplayName(o) : t}
+                  </option>
+                );
+              })}
             </select>
           </Field>
           <Field label="URL slug *" error={state.fieldErrors?.slug} hint="Použije se v adrese /akce/…">
@@ -102,20 +121,72 @@ export default function EventForm({
             <input type="date" name="date" defaultValue={event?.date} required className={inputClass} />
           </Field>
           <Field label="Začátek *" error={state.fieldErrors?.startTime}>
-            <input type="time" name="startTime" defaultValue={event?.startTime} required className={inputClass} />
+            <input
+              type="time"
+              name="startTime"
+              value={startTime}
+              onChange={(e) => setStartTime(e.target.value)}
+              required
+              className={inputClass}
+            />
           </Field>
-          <Field label="Konec (volitelné)" error={state.fieldErrors?.endTime}>
-            <input type="time" name="endTime" defaultValue={event?.endTime ?? ""} className={inputClass} />
+          <Field label="Konec" error={state.fieldErrors?.endTime}>
+            <input
+              type="time"
+              name="endTime"
+              value={endTime}
+              onChange={(e) => setEndTime(e.target.value)}
+              className={inputClass}
+            />
           </Field>
         </div>
+        {output?.durationMinutes ? (
+          <p
+            className={`-mt-2 text-xs ${durationCheck && durationCheck !== "ok" ? "text-amber-700" : "text-muted"}`}
+          >
+            Rozsah dle ZPP: {formatDurationRange(output)}
+            {duration !== null ? ` · tato akce: ${duration} min` : " · vyplňte konec akce"}
+            {durationCheck === "kratsi"
+              ? " – akce je kratší, než stanoví ZPP. ŘO ji nemusí uznat, upravte čas nebo požádejte o změnu."
+              : durationCheck === "delsi"
+                ? " – akce je delší, než stanoví ZPP."
+                : ""}
+          </p>
+        ) : null}
 
         <Field label="Místo konání *" error={state.fieldErrors?.location}>
           <input name="location" defaultValue={event?.location} required className={inputClass} />
         </Field>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="isOnline" defaultChecked={event?.isOnline} className="h-4 w-4" />
+          <input
+            type="checkbox"
+            name="isOnline"
+            checked={isOnline}
+            onChange={(e) => setIsOnline(e.target.checked)}
+            className="h-4 w-4"
+          />
           Akce probíhá online
         </label>
+        {formMismatch ? (
+          <p className="-mt-2 text-xs text-amber-700">
+            Podle ZPP má tento výstup formu {output?.form === "online" ? "online" : "prezenční"}. Při
+            jiné formě je potřeba změnové řízení v ISKP21+.
+          </p>
+        ) : null}
+        {output && hasMultipleSeriesRuns(output) ? (
+          <Field
+            label="Běh série *"
+            hint={`ZPP počítá s ${output.runs} běhy po ${output.unitsPerRun} (${output.unitLabel}). Každý dokončený běh je 1 akce v indikátoru 510 172.`}
+          >
+            <select name="seriesRun" defaultValue={event?.seriesRun ?? 1} className={inputClass}>
+              {Array.from({ length: output.runs }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n}. běh
+                </option>
+              ))}
+            </select>
+          </Field>
+        ) : null}
 
         <label className="flex items-start gap-3 rounded-lg bg-surface p-3">
           <input type="checkbox" name="isOpjak" defaultChecked={event?.isOpjak !== false} className="mt-1 h-4 w-4" />
@@ -155,30 +226,13 @@ export default function EventForm({
           </Field>
         ) : null}
         <Field
-          label="Druh a číslo výstupu (na prezenční listinu)"
-          hint="Vyberte typ výstupu dle projektu OP JAK."
-        >
-          <select
-            name="outputTypeAndNumber"
-            defaultValue={event?.outputTypeAndNumber ?? ""}
-            className={inputClass}
-          >
-            <option value="">— nevybráno —</option>
-            {OUTPUT_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field
           label="Cílová věková skupina (SDP OPJAK_RgŠ29) *"
           error={state.fieldErrors?.ageTargetGroup}
           hint="Na jakou věkovou skupinu je akce zaměřená – nezávisle na věku jednotlivých účastníků."
         >
           <select
             name="ageTargetGroup"
-            defaultValue={event?.ageTargetGroup ?? DEFAULT_AGE_TARGET_GROUP[eventType] ?? ""}
+            defaultValue={event?.ageTargetGroup ?? output?.defaultAgeTargetGroup ?? ""}
             required
             className={inputClass}
           >
@@ -192,6 +246,21 @@ export default function EventForm({
             ))}
           </select>
         </Field>
+        {!isOnline ? (
+          <Field
+            label="Počet podpisů na prezenční listině (vyplňte po akci)"
+            error={state.fieldErrors?.signedCount}
+            hint="Slouží ke kontrole před ZoR – počet musí sedět s počtem účastníků v AMOS."
+          >
+            <input
+              type="text"
+              inputMode="numeric"
+              name="signedCount"
+              defaultValue={event?.signedCount ?? ""}
+              className={inputClass}
+            />
+          </Field>
+        ) : null}
       </Section>
 
       <Section title="Kapacita a registrace">
