@@ -41,6 +41,9 @@ Pro více informací napište na michal.berg@faktaoklimatu.cz.
   vs. ZPP, počty na prezenční listině, chybějící kontakty, rozsah dílů,
   neuzavřené série) a vygeneruje povinné přílohy ZoR vyplněné do oficiálních
   vzorů: Soupisku k plnění indikátoru 510 172 a Přehled účastníků 525 105.
+- Evidence příkladů dobré praxe (produkt, indikátor 521 005) – jeden příklad na
+  výstup ZPP: stav, vlastník, odkazy, ZoR odevzdání a připomínky ŘO, s podklady
+  ze systému (základní údaje a informace o realizaci výstupu) ke zkopírování.
 - Sledovaná období ZoR se počítají z harmonogramu v konfiguraci a nabízejí se
   jako předvolby u indikátorů, SDP i kontroly.
 - Upozornění na dění v systému (nové registrace) do týmového Slacku.
@@ -166,6 +169,7 @@ Pomocný lokální skript `deploy.sh` (mimo git) obaluje secrets / rules / push.
 - `seriesRuns/{outputId__run}` – ručně uzavřené série (běhy) výstupů; teprve
   uzavřená série se počítá jako 1 akce do indikátoru 510 172 a do SDP RgŠ27–29.
 - `communitySnapshots/{id}` – ručně zadávaný počet členů komunity (Discord) k datu.
+- `goodPractices/{outputId}` – evidence příkladů dobré praxe (stav, vlastník, odkazy).
 
 Výstupy projektu (čísla dle ZPP, četnosti, počty dílů v sérii, rozsah, forma,
 metody, vícedenní akce, mapování na SDP), indikátory, údaje pro přílohy ZoR a

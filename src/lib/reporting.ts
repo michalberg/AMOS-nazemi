@@ -18,6 +18,7 @@ import type {
   AgeTargetGroup,
   CommunitySnapshotDoc,
   EventDoc,
+  GoodPracticeDoc,
   OutputItemDoc,
   RegistrationDoc,
   SeriesRunDoc,
@@ -29,6 +30,7 @@ export interface ReportingData {
   outputItems: OutputItemDoc[];
   seriesRuns: SeriesRunDoc[];
   snapshots: CommunitySnapshotDoc[];
+  goodPractices?: GoodPracticeDoc[];
 }
 
 // ---------- osoby ----------

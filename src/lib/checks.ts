@@ -9,9 +9,11 @@ import {
   formatDurationRange,
   getOutput,
   needsManualCompletion,
+  zorNumberForDate,
 } from "./zpp";
 import { buildPersons, buildPlneni, participantsByEvent, outputReachTotal, type ReportingData } from "./reporting";
 import { nameKey } from "./utils";
+import { GOOD_PRACTICE_STATUS_LABELS } from "./types";
 
 export type IssueSeverity = "chyba" | "varovani";
 
@@ -228,6 +230,52 @@ export function buildChecks(
           href: "/admin/plneni",
         });
       }
+    }
+  }
+
+  // ---------- příklady dobré praxe ----------
+  const zorNow = zorNumberForDate(to);
+  for (const p of outputs) {
+    const o = p.output;
+    const gp = data.goodPractices?.find((g) => g.outputId === o.id);
+    const status = gp?.status ?? "nezahajeno";
+    const base = { area: "Příklad dobré praxe", subject: `${o.code} ${o.label}`, href: `/admin/plneni/pdp/${o.id}` };
+    if (status === "nezahajeno" && p.units > 0) {
+      issues.push({
+        ...base,
+        severity: "varovani",
+        title: "Výstup už má realizace, příklad dobré praxe není zahájen",
+        detail: "Ke každému výstupu ZPP je potřeba zpracovat jeden příklad dobré praxe.",
+      });
+    }
+    if (status !== "nezahajeno" && status !== "schvaleno" && !gp?.owner) {
+      issues.push({
+        ...base,
+        severity: "varovani",
+        title: "Rozpracovaný příklad nemá vlastníka",
+        detail: "Doplňte, kdo z týmu za příklad odpovídá.",
+      });
+    }
+    if (
+      zorNow !== null &&
+      gp?.plannedZor !== undefined &&
+      gp.plannedZor <= zorNow &&
+      !["odevzdano", "pripominky-ro", "schvaleno"].includes(status)
+    ) {
+      issues.push({
+        ...base,
+        severity: gp.plannedZor < zorNow ? "chyba" : "varovani",
+        title: `Příklad má být odevzdán v ${gp.plannedZor}. ZoR, stav: ${GOOD_PRACTICE_STATUS_LABELS[status]}`,
+        detail: "Odevzdání bylo naplánováno do tohoto nebo dřívějšího sledovaného období.",
+      });
+    }
+    if (status === "pripominky-ro") {
+      issues.push({
+        ...base,
+        severity: "varovani",
+        title: "Příklad má nevypořádané připomínky ŘO",
+        detail: gp?.roComments ? gp.roComments.slice(0, 200) : "Vypořádejte připomínky a odevzdejte znovu.",
+      });
     }
   }
 

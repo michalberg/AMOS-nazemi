@@ -4,6 +4,8 @@ import { needsManualCompletion, totalRunsTarget } from "@/lib/zpp";
 import { progressColor } from "@/lib/utils";
 import { INDICATOR_TARGETS } from "@/config/projekt";
 import { formatCzechDate } from "@/components/admin/PeriodForm";
+import Link from "next/link";
+import { GOOD_PRACTICE_STATUS_LABELS, type GoodPracticeDoc } from "@/lib/types";
 import {
   addCommunitySnapshotAction,
   completeSeriesRunAction,
@@ -57,7 +59,13 @@ export default async function PlneniPage() {
 
       <div className="space-y-4">
         {outputs.map((p) => (
-          <OutputCard key={p.output.id} p={p} today={today} snapshots={data.snapshots} />
+          <OutputCard
+            key={p.output.id}
+            p={p}
+            today={today}
+            snapshots={data.snapshots}
+            gp={data.goodPractices?.find((g) => g.outputId === p.output.id)}
+          />
         ))}
       </div>
     </div>
@@ -68,17 +76,19 @@ function OutputCard({
   p,
   today,
   snapshots,
+  gp,
 }: {
   p: OutputPlneni;
   today: string;
   snapshots: { id: string; outputId: string; date: string; count: number; note?: string }[];
+  gp?: GoodPracticeDoc;
 }) {
   const o = p.output;
   const manual = needsManualCompletion(o);
   const unitPct = p.unitsPlanned ? Math.min(100, Math.round((p.units / p.unitsPlanned) * 100)) : 0;
 
   return (
-    <section className="rounded-xl bg-white p-5 shadow-sm">
+    <section id={`vystup-${o.id}`} className="scroll-mt-4 rounded-xl bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-base font-semibold text-dark">
           <span className="mr-2 text-muted">{o.code}</span>
@@ -123,7 +133,44 @@ function OutputCard({
             : "Samostatné akce – každá se do 510 172 započítá automaticky k datu konání."}
         </p>
       )}
+
+      <GoodPracticeRow outputId={o.id} gp={gp} />
     </section>
+  );
+}
+
+// Stav příkladu dobré praxe k výstupu (indikátor 521 005).
+function GoodPracticeRow({ outputId, gp }: { outputId: string; gp?: GoodPracticeDoc }) {
+  const status = gp?.status ?? "nezahajeno";
+  const tone =
+    status === "schvaleno"
+      ? "bg-green-100 text-green-800"
+      : status === "pripominky-ro"
+        ? "bg-red-100 text-red-800"
+        : status === "nezahajeno"
+          ? "bg-black/5 text-muted"
+          : "bg-amber-100 text-amber-800";
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-black/5 pt-3 text-sm">
+      <span className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted">Příklad dobré praxe</span>
+        <span className={`rounded-full px-2 py-0.5 text-xs ${tone}`}>{GOOD_PRACTICE_STATUS_LABELS[status]}</span>
+        {gp?.owner ? <span className="text-xs text-ink">{gp.owner}</span> : null}
+        {gp?.submittedZor ? (
+          <span className="text-xs text-muted">odevzdáno v {gp.submittedZor}. ZoR</span>
+        ) : gp?.plannedZor ? (
+          <span className="text-xs text-muted">plán: {gp.plannedZor}. ZoR</span>
+        ) : null}
+        {gp?.workDocUrl ? (
+          <a href={gp.workDocUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-accent hover:underline">
+            dokument
+          </a>
+        ) : null}
+      </span>
+      <Link href={`/admin/plneni/pdp/${outputId}`} className="text-xs font-medium text-accent hover:underline">
+        Upravit / podklady →
+      </Link>
+    </div>
   );
 }
 

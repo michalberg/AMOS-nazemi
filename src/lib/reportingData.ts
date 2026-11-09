@@ -3,19 +3,22 @@ import { listOpjakEvents } from "./events";
 import { listAllRegistrations } from "./registrations";
 import { listOutputItems } from "./outputs";
 import { listCommunitySnapshots, listSeriesRuns } from "./plneni";
+import { listGoodPractices } from "./goodPractice";
 import type { ReportingData } from "./reporting";
 import { zorPeriods } from "./zpp";
 
 // Načte vše potřebné pro indikátory, SDP a kontrolu před ZoR (jen akce OP JAK).
 export async function loadReportingData(): Promise<ReportingData> {
-  const [events, registrations, outputItems, seriesRuns, snapshots] = await Promise.all([
-    listOpjakEvents(),
-    listAllRegistrations(),
-    listOutputItems(),
-    listSeriesRuns(),
-    listCommunitySnapshots(),
-  ]);
-  return { events, registrations, outputItems, seriesRuns, snapshots };
+  const [events, registrations, outputItems, seriesRuns, snapshots, goodPractices] =
+    await Promise.all([
+      listOpjakEvents(),
+      listAllRegistrations(),
+      listOutputItems(),
+      listSeriesRuns(),
+      listCommunitySnapshots(),
+      listGoodPractices(),
+    ]);
+  return { events, registrations, outputItems, seriesRuns, snapshots, goodPractices };
 }
 
 // Dnešní datum v českém čase (UTC by mezi půlnocí a 1–2 h ráno vracelo včerejšek).

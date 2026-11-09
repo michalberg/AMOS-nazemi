@@ -39,6 +39,8 @@ import {
 import { nameKey, slugify } from "@/lib/utils";
 import { getOutput, hasMultipleSeriesRuns, needsManualCompletion } from "@/lib/zpp";
 import { todayIso } from "@/lib/reportingData";
+import { saveGoodPractice } from "@/lib/goodPractice";
+import { GOOD_PRACTICE_STATUSES, type GoodPracticeStatus } from "@/lib/types";
 import {
   addCommunitySnapshot,
   completeSeriesRun,
@@ -709,6 +711,45 @@ export async function deleteCommunitySnapshotAction(formData: FormData): Promise
   if (!id) return;
   await deleteCommunitySnapshot(id);
   revalidateReporting();
+}
+
+// --- příklady dobré praxe ---
+
+const GOOD_PRACTICE_STATUS_SET = new Set<string>(GOOD_PRACTICE_STATUSES);
+
+export async function saveGoodPracticeAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const output = getOutput(String(formData.get("outputId") ?? ""));
+  const status = String(formData.get("status") ?? "");
+  if (!output || !GOOD_PRACTICE_STATUS_SET.has(status)) return;
+
+  const text = (name: string) => String(formData.get(name) ?? "").trim() || undefined;
+  const url = (name: string) => {
+    const v = text(name);
+    return v && /^https?:\/\//.test(v) ? v : undefined;
+  };
+  const zor = (name: string) => {
+    const n = Number(text(name));
+    return Number.isInteger(n) && n > 0 ? n : undefined;
+  };
+  const finalDate = text("finalDate");
+
+  await saveGoodPractice(output.id, {
+    status: status as GoodPracticeStatus,
+    owner: text("owner"),
+    authors: text("authors"),
+    guarantor: text("guarantor"),
+    workDocUrl: url("workDocUrl"),
+    publishedUrl: url("publishedUrl"),
+    plannedZor: zor("plannedZor"),
+    submittedZor: zor("submittedZor"),
+    finalDate: finalDate && ISO_DATE.test(finalDate) ? finalDate : undefined,
+    roComments: text("roComments"),
+    note: text("note"),
+  });
+  revalidateReporting();
+  revalidatePath(`/admin/plneni/pdp/${output.id}`);
+  redirect(`/admin/plneni#vystup-${output.id}`);
 }
 
 // --- helpers ---

@@ -286,3 +286,45 @@ export interface CommunitySnapshotDoc {
   note?: string;
   createdAt: number;
 }
+
+// ---------- Příklady dobré praxe (produkt CŽU, indikátor 521 005) ----------
+// Jeden příklad na jeden výstup ZPP (vzor Souboru příkladů dobré praxe).
+// V AMOS se eviduje jen stav a odpovědnost, text příkladu je v dokumentu.
+export type GoodPracticeStatus =
+  | "nezahajeno"
+  | "rozpracovano"
+  | "revize-garant"
+  | "korektura"
+  | "odevzdano"
+  | "pripominky-ro"
+  | "schvaleno";
+
+export const GOOD_PRACTICE_STATUS_LABELS: Record<GoodPracticeStatus, string> = {
+  nezahajeno: "Nezahájeno",
+  rozpracovano: "Rozpracováno",
+  "revize-garant": "Revize garantem",
+  korektura: "Korektura (jazyková a grafická)",
+  odevzdano: "Odevzdáno ŘO",
+  "pripominky-ro": "Připomínky ŘO",
+  schvaleno: "Schváleno",
+};
+
+export const GOOD_PRACTICE_STATUSES = Object.keys(GOOD_PRACTICE_STATUS_LABELS) as GoodPracticeStatus[];
+
+// Doc id = outputId.
+export interface GoodPracticeDoc {
+  id: string;
+  outputId: string;
+  status: GoodPracticeStatus;
+  owner?: string; // vlastník výstupu – jméno v týmu
+  authors?: string; // tvůrci výstupu
+  guarantor?: string; // odborný garant výstupu
+  workDocUrl?: string; // pracovní dokument (Disk)
+  publishedUrl?: string; // kde je příklad zveřejněn
+  plannedZor?: number; // ZoR, ve které má být odevzdán
+  submittedZor?: number; // ZoR, ve které byl odevzdán
+  finalDate?: string; // datum vzniku finální verze (YYYY-MM-DD)
+  roComments?: string; // připomínky ŘO a jejich vypořádání (text nebo odkaz)
+  note?: string;
+  updatedAt: number;
+}

@@ -48,6 +48,8 @@ export default async function IndicatorsPage({
   if (duplicatesOnly) people = people.filter((p) => p.eventIds.length > 1);
 
   const community = ind.community[0];
+  const gpCount = (status: string) =>
+    (data.goodPractices ?? []).filter((g) => g.status === status).length;
   const q = periodQuery(from, to);
 
   return (
@@ -96,6 +98,17 @@ export default async function IndicatorsPage({
               Cílová hodnota: {i.target} ({i.unit})
             </p>
             <p className="mt-1 text-xs text-muted">{i.note}</p>
+            {i.code === "521 005" ? (
+              <p className="mt-2 text-xs text-ink">
+                Příklady dobré praxe: schváleno{" "}
+                <strong className="text-dark">{gpCount("schvaleno")}</strong> z {OUTPUTS.length},
+                odevzdáno ŘO {gpCount("odevzdano") + gpCount("pripominky-ro")}, v přípravě{" "}
+                {gpCount("rozpracovano") + gpCount("revize-garant") + gpCount("korektura")}.{" "}
+                <Link href="/admin/plneni" className="text-accent hover:underline">
+                  Plnění výstupů →
+                </Link>
+              </p>
+            ) : null}
           </div>
         ))}
       </section>
