@@ -9,7 +9,7 @@ import {
   GOOD_PRACTICE_STATUSES,
   GOOD_PRACTICE_STATUS_LABELS,
 } from "@/lib/types";
-import { getOutput, zorPeriods } from "@/lib/zpp";
+import { eventCountDate, getOutput, zorPeriods } from "@/lib/zpp";
 import { formatCzechDate } from "@/components/admin/PeriodForm";
 import { saveGoodPracticeAction } from "../../../actions";
 
@@ -33,7 +33,12 @@ export default async function GoodPracticePage({ params }: { params: { outputId:
   // Podklady pro „Informace o realizaci výstupu" ze skutečně proběhlých akcí/dílů.
   const byEvent = participantsByEvent(data);
   const events = data.events
-    .filter((e) => e.eventType === output.id && e.date <= today)
+    // Jen proběhlé akce (vícedenní až po skončení), stejně jako v indikátoru 510 172.
+    .filter((e) => {
+      if (e.eventType !== output.id) return false;
+      const d = eventCountDate(e);
+      return d !== null && d <= today;
+    })
     .sort((a, b) => a.date.localeCompare(b.date));
   const items = data.outputItems
     .filter((i) => i.seriesType === output.id && i.date <= today)

@@ -29,7 +29,10 @@ export default async function KontrolaPage({
 
       <PeriodForm from={from} to={to} action="/admin/kontrola" />
 
-      <Attachments to={to} errors={errors.length} />
+      <Attachments
+        to={to}
+        errors={errors.filter((i) => i.area === "Akce" || i.area === "Výstup").length}
+      />
 
       {issues.length === 0 ? (
         <p className="rounded-xl bg-green-50 p-5 text-sm text-green-800">
@@ -57,7 +60,10 @@ function Attachments({ to, errors }: { to: string; errors: number }) {
         pořadovým číslem ZoR u každého řádku. Před odesláním je zkontrolujte a doplňte, co AMOS
         neeviduje.
         {errors > 0 ? (
-          <strong className="text-red-700"> Nejdřív opravte chyby níže, jinak budou v přílohách.</strong>
+          <strong className="text-red-700">
+            {" "}
+            Nejdřív opravte chyby u akcí a výstupů níže, jinak se propíšou do příloh.
+          </strong>
         ) : null}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">

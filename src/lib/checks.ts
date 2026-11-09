@@ -5,6 +5,7 @@
 
 import {
   checkDuration,
+  eventCountDate,
   eventDurationMinutes,
   formatDurationRange,
   getOutput,
@@ -41,7 +42,8 @@ export function buildChecks(
 
   // ---------- akce ----------
   for (const e of data.events) {
-    if (!inPeriod(e.date)) continue;
+    // Vícedenní akce patří do období, kdy se započítá (konec); bez konce podle začátku.
+    if (!inPeriod(eventCountDate(e) ?? e.date)) continue;
     const o = getOutput(e.eventType);
     const href = `/admin/akce/${e.id}/edit`;
     const base = { area: "Akce", subject: e.name, date: e.date, href };
@@ -57,6 +59,7 @@ export function buildChecks(
     }
 
     if (o && !o.multiDay) {
+      // Délku v minutách u vícedenních akcí nekontrolujeme (rozsah je ve dnech).
       const minutes = eventDurationMinutes(e);
       if (minutes === null && o.durationMinutes) {
         issues.push({
@@ -83,7 +86,9 @@ export function buildChecks(
           });
         }
       }
+    }
 
+    if (o) {
       if (o.form !== "hybridni" && (o.form === "online") !== e.isOnline) {
         issues.push({
           ...base,

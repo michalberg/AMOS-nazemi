@@ -216,7 +216,8 @@ export function buildPlneni(data: ReportingData, asOf: string): PlneniResult {
           output,
           title: u.event.name,
           date: u.date,
-          firstDate: u.date,
+          // U vícedenní akce je u.date datum konce – rozsah od prvního dne.
+          firstDate: u.event.date,
           lastDate: u.date,
           units: 1,
           eventIds: [u.event.id],

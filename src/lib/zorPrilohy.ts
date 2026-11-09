@@ -32,7 +32,11 @@ const FIRST_DATA_ROW = 4;
 type CellValue = string | number;
 
 function xmlEscape(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return s
+    // Řídicí znaky (např. z kopírování) nejsou v XML povolené – soubor by byl poškozený.
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 function colIndex(col: string): number {
@@ -51,17 +55,24 @@ function cellXml(ref: string, attrs: string, value: CellValue): string {
 function setCell(xml: string, ref: string, value: CellValue): string {
   const existing = new RegExp(`<c r="${ref}"([^>]*?)(?:/>|>[\\s\\S]*?</c>)`);
   const m = xml.match(existing);
-  if (m) return xml.replace(existing, cellXml(ref, m[1], value));
+  // Náhrada funkcí – v textu (název akce, jméno) může být „$&“ apod., které by
+  // řetězcová náhrada interpretovala jako speciální vzor a rozbila XML.
+  if (m) return xml.replace(existing, () => cellXml(ref, m[1], value));
 
   const [, col, rowStr] = ref.match(/^([A-Z]+)(\d+)$/)!;
   const rowRe = new RegExp(`(<row r="${rowStr}"[^>]*?)(/>|>([\\s\\S]*?)</row>)`);
   const rm = xml.match(rowRe);
-  if (!rm) throw new Error(`Řádek ${rowStr} ve vzoru chybí.`);
+  if (!rm) {
+    // Víc záznamů, než má vzor připravených řádků – řádky se plní postupně,
+    // takže nový řádek patří na konec sheetData.
+    const newRow = `<row r="${rowStr}">${cellXml(ref, "", value)}</row>`;
+    return xml.replace("</sheetData>", () => `${newRow}</sheetData>`);
+  }
   const cells = rm[3] ?? "";
   const newCell = cellXml(ref, "", value);
   // Vložit před první buňku s vyšším sloupcem.
   let inserted = false;
-  const merged = cells.replace(/<c r="([A-Z]+)\d+"/g, (all, c: string) => {
+  const merged = cells.replace(/<c r="([A-Z]+)\d+"/g, (all: string, c: string) => {
     if (!inserted && colIndex(c) > colIndex(col)) {
       inserted = true;
       return newCell + all;
@@ -69,7 +80,7 @@ function setCell(xml: string, ref: string, value: CellValue): string {
     return all;
   });
   const body = inserted ? merged : cells + newCell;
-  return xml.replace(rowRe, `${rm[1]}>${body}</row>`);
+  return xml.replace(rowRe, () => `${rm[1]}>${body}</row>`);
 }
 
 async function fillTemplate(
@@ -100,7 +111,17 @@ async function fillTemplate(
     attrs.includes("fullCalcOnLoad") ? all : `<calcPr${attrs} fullCalcOnLoad="1"/>`
   );
   zip.file("xl/workbook.xml", wb);
-  zip.remove("xl/calcChain.xml");
+
+  // calcChain (pořadí výpočtu) po úpravě buněk neplatí – odstranit soubor
+  // i odkazy na něj, jinak Excel hlásí poškozený obsah a nabízí opravu.
+  if (zip.file("xl/calcChain.xml")) {
+    zip.remove("xl/calcChain.xml");
+    const ct = await zip.file("[Content_Types].xml")!.async("string");
+    zip.file("[Content_Types].xml", ct.replace(/<Override[^>]*PartName="\/xl\/calcChain\.xml"[^>]*\/>/, ""));
+    const relsPath = "xl/_rels/workbook.xml.rels";
+    const rels = await zip.file(relsPath)!.async("string");
+    zip.file(relsPath, rels.replace(/<Relationship[^>]*Target="calcChain\.xml"[^>]*\/>/, ""));
+  }
 
   return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
 }
