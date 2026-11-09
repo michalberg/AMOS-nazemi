@@ -17,6 +17,8 @@ import {
   substituteSubject,
 } from "@/lib/constants";
 import { AGE_CATEGORY_LABELS, EVENT_TYPE_LABELS, STATUS_LABELS } from "@/lib/types";
+import { baseUrl as getBaseUrl } from "@/config/organizace";
+import { ORGANIZATION } from "@/config/organizace";
 
 export interface SubmitState {
   ok: boolean;
@@ -95,7 +97,7 @@ export async function submitRegistration(
     ? substituteSubject(event.name)
     : confirmationSubject(event.name);
   const rawBody = isSubstitute ? event.substituteEmailText : event.confirmationEmailText;
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? "https://akce.faktaoklimatu.cz";
+  const baseUrl = getBaseUrl();
   const cancelLine = `\n\nOdkaz na odhlášení:\n${baseUrl}/zrusit/${result.cancelToken}`;
   const body = applyEmailTokens(rawBody, event.name) + cancelLine;
   try {
@@ -123,7 +125,7 @@ export async function submitRegistration(
   }
 
   // 5) Notifikační e-mail administrátorovi se všemi vyplněnými údaji
-  const notifyTo = process.env.ADMIN_NOTIFY_EMAIL ?? "michal.berg@faktaoklimatu.cz";
+  const notifyTo = process.env.ADMIN_NOTIFY_EMAIL ?? ORGANIZATION.adminNotifyEmail;
   const utm = data.utm ?? {};
   const utmLines =
     Object.entries(utm)

@@ -2,7 +2,11 @@
 // "server-only" – používají je i klientské formuláře.
 
 import { ZOR_SCHEDULE, ZPP_OUTPUTS, type ZppOutputConfig } from "@/config/projekt";
+import { assertValidConfig } from "@/config/validate";
 import type { EventDoc } from "./types";
+
+// Chybná konfigurace zastaví build/start s popisem problému.
+assertValidConfig();
 
 export const OUTPUTS: readonly ZppOutputConfig[] = ZPP_OUTPUTS;
 

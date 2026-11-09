@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { ORGANIZATION } from "@/config/organizace";
 
 const inter = Inter({
   subsets: ["latin", "latin-ext"],
@@ -9,8 +10,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Akce – Fakta o klimatu",
-  description: "Přihlašování na akce Fakta o klimatu v rámci projektu OP JAK.",
+  title: ORGANIZATION.texts.siteTitle,
+  description: ORGANIZATION.texts.siteDescription,
 };
 
 export default function RootLayout({

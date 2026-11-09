@@ -20,11 +20,8 @@
 import {
   AGE_TARGET_GROUP_LABELS,
   SDP_CHANNEL_LABELS,
-  SDP_CHANNEL_OTHER_TEXT,
   SDP_EVENT_KIND_LABELS,
-  SDP_EVENT_KIND_OTHER_TEXT,
   SDP_TOPIC_LABELS,
-  SDP_TOPIC_OTHER_TEXT,
   type AgeTargetGroup,
   type EventDoc,
   type SdpChannel,
@@ -115,42 +112,57 @@ const EVENT_METRIC: Partial<Record<SdpChannel, string>> = {
     "Součet osob, které se skutečně zúčastnily jednotlivých online akcí (dle reportu docházky)",
 };
 
+// Řádky SDP se seskupují podle varianty číselníku a textu – varianta
+// „Jiné - upřesněte“ může mít u různých výstupů různý text.
+type Keyed<V extends string> = { variant: V; text?: string };
+const keyOf = <V extends string>(k: Keyed<V>) => `${k.variant}|${k.text ?? ""}`;
+
+function orderedKeys<V extends string, S>(map: Map<string, S & Keyed<V>>, labels: Record<V, string>): (S & Keyed<V>)[] {
+  const order = Object.keys(labels);
+  return Array.from(map.values()).sort(
+    (a, b) => order.indexOf(a.variant) - order.indexOf(b.variant) || (a.text ?? "").localeCompare(b.text ?? "", "cs")
+  );
+}
+
 export function buildSdpReport(data: ReportingData, asOf: string): SdpReport {
   const { akce } = buildPlneni(data, asOf);
 
   // RgŠ27–29 z osvětových akcí 510 172
-  const topicStats = new Map<SdpTopic, { count: number; price: number }>();
-  const kindCounts = new Map<SdpEventKind, number>();
+  const topicStats = new Map<string, Keyed<SdpTopic> & { count: number; price: number }>();
+  const kindStats = new Map<string, Keyed<SdpEventKind> & { count: number }>();
   const ageCounts = new Map<AgeTargetGroup, number>();
   for (const a of akce) {
     for (const t of a.output.topics) {
-      const s = topicStats.get(t) ?? { count: 0, price: 0 };
+      const key: Keyed<SdpTopic> = { variant: t, text: t === "jine" ? a.output.topicOther : undefined };
+      const s = topicStats.get(keyOf(key)) ?? { ...key, count: 0, price: 0 };
       s.count += 1;
       s.price += akcePrice(a);
-      topicStats.set(t, s);
+      topicStats.set(keyOf(key), s);
     }
-    kindCounts.set(a.output.sdpKind, (kindCounts.get(a.output.sdpKind) ?? 0) + 1);
+    const kk: Keyed<SdpEventKind> = {
+      variant: a.output.sdpKind,
+      text: a.output.sdpKind === "jine" ? a.output.sdpKindOther : undefined,
+    };
+    const ks = kindStats.get(keyOf(kk)) ?? { ...kk, count: 0 };
+    ks.count += 1;
+    kindStats.set(keyOf(kk), ks);
     ageCounts.set(a.ageGroup, (ageCounts.get(a.ageGroup) ?? 0) + 1);
   }
 
-  const topics: SdpTopicRow[] = (Object.keys(SDP_TOPIC_LABELS) as SdpTopic[])
-    .filter((t) => topicStats.get(t))
-    .map((t) => ({
-      code: "OPJAK_RgŠ27",
-      name: SDP_TOPIC_LABELS[t],
-      count: topicStats.get(t)!.count,
-      price: topicStats.get(t)!.price,
-      text: SDP_TOPIC_OTHER_TEXT[t],
-    }));
+  const topics: SdpTopicRow[] = orderedKeys(topicStats, SDP_TOPIC_LABELS).map((t) => ({
+    code: "OPJAK_RgŠ27",
+    name: SDP_TOPIC_LABELS[t.variant],
+    count: t.count,
+    price: t.price,
+    text: t.text,
+  }));
 
-  const kinds: SdpRow[] = (Object.keys(SDP_EVENT_KIND_LABELS) as SdpEventKind[])
-    .filter((k) => kindCounts.get(k))
-    .map((k) => ({
-      code: "OPJAK_RgŠ28",
-      name: SDP_EVENT_KIND_LABELS[k],
-      count: kindCounts.get(k) ?? 0,
-      text: SDP_EVENT_KIND_OTHER_TEXT[k],
-    }));
+  const kinds: SdpRow[] = orderedKeys(kindStats, SDP_EVENT_KIND_LABELS).map((k) => ({
+    code: "OPJAK_RgŠ28",
+    name: SDP_EVENT_KIND_LABELS[k.variant],
+    count: k.count,
+    text: k.text,
+  }));
 
   const ageGroups: SdpAgeRow[] = (Object.keys(AGE_TARGET_GROUP_LABELS) as AgeTargetGroup[]).map(
     (g) => {
@@ -166,18 +178,33 @@ export function buildSdpReport(data: ReportingData, asOf: string): SdpReport {
 
   // RgŠ30 průběžně ze všech akcí a dílů k datu
   const byEvent = participantsByEvent(data);
-  const channelPersons = new Map<SdpChannel, { participations: number; count: number }>();
-  const channelContent = new Map<SdpChannel, { reach: number; count: number; platforms: Set<string> }>();
+  type ChannelStat = Keyed<SdpChannel> & {
+    events: number;
+    participations: number;
+    items: number;
+    reach: number;
+    platforms: Set<string>;
+    community?: { members: number; date: string };
+  };
+  const channelStats = new Map<string, ChannelStat>();
+  const stat = (variant: SdpChannel, text?: string): ChannelStat => {
+    const key = keyOf({ variant, text });
+    let s = channelStats.get(key);
+    if (!s) {
+      s = { variant, text, events: 0, participations: 0, items: 0, reach: 0, platforms: new Set() };
+      channelStats.set(key, s);
+    }
+    return s;
+  };
   const units: SdpUnitRow[] = [];
 
   for (const e of data.events) {
     if (e.date > asOf) continue;
     const ch = eventChannel(e);
-    const s = channelPersons.get(ch) ?? { participations: 0, count: 0 };
-    s.count += 1;
+    const s = stat(ch);
+    s.events += 1;
     const regs = byEvent.get(e.id) ?? [];
     s.participations += regs.length;
-    channelPersons.set(ch, s);
     units.push({
       date: e.date,
       name: e.name,
@@ -194,11 +221,10 @@ export function buildSdpReport(data: ReportingData, asOf: string): SdpReport {
     const ch = output?.channel;
     if (!ch) continue;
     const reach = outputReachTotal(item);
-    const s = channelContent.get(ch) ?? { reach: 0, count: 0, platforms: new Set<string>() };
-    s.count += 1;
+    const s = stat(ch, ch === "jine" ? output.channelOther : undefined);
+    s.items += 1;
     s.reach += reach;
     for (const r of item.reach ?? []) if (r.count > 0) s.platforms.add(r.platform);
-    channelContent.set(ch, s);
     units.push({
       date: item.date,
       name: item.title,
@@ -212,13 +238,15 @@ export function buildSdpReport(data: ReportingData, asOf: string): SdpReport {
     });
   }
 
-  // Komunita (Discord) – počet členů k datu jako počet interakcí.
-  const channelCommunity = new Map<SdpChannel, { members: number; date: string }>();
+  // Komunita – počet členů k datu jako počet interakcí.
   for (const o of OUTPUTS) {
     if (o.kind !== "komunita" || !o.channel) continue;
     const snap = communityCountAt(data.snapshots, o.id, asOf);
     if (!snap) continue;
-    channelCommunity.set(o.channel, { members: snap.count, date: snap.date });
+    stat(o.channel, o.channel === "jine" ? o.channelOther : undefined).community = {
+      members: snap.count,
+      date: snap.date,
+    };
     units.push({
       date: snap.date,
       name: o.label,
@@ -229,30 +257,27 @@ export function buildSdpReport(data: ReportingData, asOf: string): SdpReport {
     });
   }
 
-  const channels: SdpChannelRow[] = [];
-  for (const ch of Object.keys(SDP_CHANNEL_LABELS) as SdpChannel[]) {
-    const p = channelPersons.get(ch);
-    const c = channelContent.get(ch);
-    const k = channelCommunity.get(ch);
-    if (!p && !c && !k) continue;
+  const channels: SdpChannelRow[] = orderedKeys(channelStats, SDP_CHANNEL_LABELS).map((s) => {
     const parts: string[] = [];
-    if (k) parts.push(`Počet členů komunity k ${k.date.split("-").reverse().join(". ")}`);
-    if (p) parts.push(EVENT_METRIC[ch] ?? "Počet unikátních účastníků akcí");
-    if (c) {
-      const platforms = Array.from(c.platforms);
+    if (s.community) {
+      parts.push(`Počet členů komunity k ${s.community.date.split("-").reverse().join(". ")}`);
+    }
+    if (s.events) parts.push(EVENT_METRIC[s.variant] ?? "Součet účastníků jednotlivých akcí");
+    if (s.items) {
+      const platforms = Array.from(s.platforms);
       parts.push(
-        `${CONTENT_METRIC[ch] ?? "Součet interakcí"}${platforms.length ? ` (${platforms.join(", ")})` : ""}`
+        `${CONTENT_METRIC[s.variant] ?? "Součet interakcí"}${platforms.length ? ` (${platforms.join(", ")})` : ""}`
       );
     }
-    channels.push({
+    return {
       code: "OPJAK_RgŠ30",
-      name: SDP_CHANNEL_LABELS[ch],
-      count: (p?.count ?? 0) + (c?.count ?? 0) + (k ? 1 : 0),
-      reach: (p?.participations ?? 0) + (c?.reach ?? 0) + (k?.members ?? 0),
+      name: SDP_CHANNEL_LABELS[s.variant],
+      count: s.events + s.items + (s.community ? 1 : 0),
+      reach: s.participations + s.reach + (s.community?.members ?? 0),
       metric: parts.join("; ") + ".",
-      text: SDP_CHANNEL_OTHER_TEXT[ch],
-    });
-  }
+      text: s.text,
+    };
+  });
 
   units.sort((a, b) => a.date.localeCompare(b.date));
   return { asOf, topics, kinds, ageGroups, channels, akce, units };

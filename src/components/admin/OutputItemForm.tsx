@@ -19,46 +19,20 @@ import {
   type ReachEntry,
 } from "@/lib/types";
 import { checkDuration, formatDurationRange, getOutput } from "@/lib/zpp";
+import { REACH_SOURCES } from "@/config/projekt";
 
 type Action = (prev: OutputItemFormState, fd: FormData) => Promise<OutputItemFormState>;
 
 const initial: OutputItemFormState = { ok: false };
 
-const URL_HINTS: Partial<Record<OutputSeriesType, string>> = {
-  "graficky-explainer": "Web: https://faktaoklimatu.cz/explainery/…",
-  "video-explainer": "YouTube: https://www.youtube.com/watch?v=…",
-  podcast: "Podcast: https://2050podcast.cz/epizody/…",
-};
-
-// Nápověda k platformám pro dosah/interakce (SDP OPJAK_RgŠ30) dle typu výstupu.
-const REACH_PLATFORM_HINTS: Partial<Record<OutputSeriesType, string>> = {
-  "graficky-explainer": "např. Google Analytics (zobrazení stránky)",
-  "webova-platforma": "např. Google Analytics (zobrazení stránky)",
-  "video-explainer": "např. YouTube (zhlédnutí)",
-  podcast: "např. Spotify for Creators, Apple Podcasts, YouTube (poslechy)",
-};
-
-// Standardní názvy zdrojů dat pro dosah – aby souhrnný dokument k ZoR uváděl
-// jednotné, rozpoznatelné názvy zdrojů. Pole zůstává volný text (datalist jen
-// napovídá), ať jde zapsat i zdroj mimo tento seznam.
-const REACH_SOURCE_OPTIONS = [
-  "Google Analytics",
-  "YouTube",
-  "Spotify for Creators",
-  "Apple Podcasts Connect",
-];
-
-// Platformy předvyplněné automaticky dle typu výstupu, ať je u nového výstupu
-// není potřeba ručně přidávat – jen doplnit počet.
-const REACH_DEFAULT_PLATFORMS: Partial<Record<OutputSeriesType, string[]>> = {
-  "graficky-explainer": ["Google Analytics"],
-  "webova-platforma": ["Google Analytics"],
-  "video-explainer": ["YouTube"],
-  podcast: ["Spotify for Creators", "Apple Podcasts Connect"],
-};
-
+// Nápovědy a předvyplněné zdroje dosahu jsou u výstupů v config/projekt.ts.
 function defaultReachRows(seriesType: OutputSeriesType): ReachEntry[] {
-  return (REACH_DEFAULT_PLATFORMS[seriesType] ?? []).map((platform) => ({ platform, count: 0 }));
+  return (getOutput(seriesType)?.reachPlatforms ?? []).map((platform) => ({ platform, count: 0 }));
+}
+
+function reachHint(seriesType: OutputSeriesType): string | undefined {
+  const platforms = getOutput(seriesType)?.reachPlatforms;
+  return platforms?.length ? `např. ${platforms.join(", ")}` : undefined;
 }
 
 export default function OutputItemForm({
@@ -74,7 +48,7 @@ export default function OutputItemForm({
   const isEdit = !!item;
 
   const [seriesType, setSeriesType] = useState<OutputSeriesType>(
-    item?.seriesType ?? defaultSeriesType ?? "graficky-explainer"
+    item?.seriesType ?? defaultSeriesType ?? OUTPUT_SERIES_TYPES[0]
   );
   const [url, setUrl] = useState(item?.url ?? "");
   const [title, setTitle] = useState(item?.title ?? "");
@@ -136,7 +110,7 @@ export default function OutputItemForm({
       <Field
         label="URL *"
         error={state.fieldErrors?.url}
-        hint={`${URL_HINTS[seriesType] ?? ""} Podle URL se zkusí načíst název, popis, autor, datum a u videa/podcastu i délka (u YouTube i počet zhlédnutí).`}
+        hint={`${getOutput(seriesType)?.urlHint ?? ""} Podle URL se zkusí načíst název, popis, autor, datum a u videa/podcastu i délka (u YouTube i počet zhlédnutí).`}
       >
         <div className="flex gap-2">
           <input
@@ -254,7 +228,7 @@ export default function OutputItemForm({
       <Field
         label="Dosah / interakce po platformách (SDP OPJAK_RgŠ30)"
         error={state.fieldErrors?.reach}
-        hint={REACH_PLATFORM_HINTS[seriesType]}
+        hint={reachHint(seriesType)}
       >
         <div className="space-y-2">
           {reach.map((r, i) => (
@@ -297,7 +271,7 @@ export default function OutputItemForm({
           </button>
         </div>
         <datalist id="reach-source-options">
-          {REACH_SOURCE_OPTIONS.map((s) => (
+          {REACH_SOURCES.map((s) => (
             <option key={s} value={s} />
           ))}
         </datalist>

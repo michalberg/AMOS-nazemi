@@ -18,6 +18,7 @@ import {
   FEEDBACK_LINK_TOKEN,
   feedbackSubject,
 } from "@/lib/constants";
+import { baseUrl as getBaseUrl } from "@/config/organizace";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export default async function EventDetailPage({
   const event = await getEventById(params.id);
   if (!event) notFound();
   const regs = await listRegistrationsByEvent(params.id);
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? "https://akce.faktaoklimatu.cz";
+  const baseUrl = getBaseUrl();
 
   const active = regs.filter((r) => r.status !== "cancelled");
   const participants = active.filter((r) => r.status === "participant");

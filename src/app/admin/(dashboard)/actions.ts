@@ -47,6 +47,7 @@ import {
   deleteCommunitySnapshot,
   reopenSeriesRun,
 } from "@/lib/plneni";
+import { baseUrl as getBaseUrl } from "@/config/organizace";
 
 export interface EventFormState {
   ok: boolean;
@@ -330,7 +331,7 @@ export async function sendBulkEmailAction(
     return { ok: false, error: "Vyplňte předmět i text e-mailu." };
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? "https://akce.faktaoklimatu.cz";
+  const baseUrl = getBaseUrl();
   const all = await listRegistrationsByEvent(eventId);
   const withEmail = all.filter((r) => {
     if (audience === "substitutes") return r.status === "substitute";
@@ -365,7 +366,7 @@ export async function sendFeedbackEmailAction(
   const body = String(formData.get("body") ?? "").trim();
   if (!subject || !body) return { ok: false, error: "Vyplňte předmět i text e-mailu." };
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? "https://akce.faktaoklimatu.cz";
+  const baseUrl = getBaseUrl();
   const feedbackUrl = `${baseUrl}/zpetna-vazba/${event.slug}`;
 
   const all = await listRegistrationsByEvent(eventId);

@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminAuth } from "./firebaseAdmin";
+import { ORGANIZATION } from "@/config/organizace";
 
 export const SESSION_COOKIE = "session";
 export const SESSION_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 5; // 5 dní
@@ -14,7 +15,7 @@ export interface AdminUser {
 
 function isAllowedEmail(email: string | undefined): boolean {
   if (!email) return false;
-  const allow = (process.env.ADMIN_ALLOWED_DOMAIN ?? "faktaoklimatu.cz")
+  const allow = (process.env.ADMIN_ALLOWED_DOMAIN ?? ORGANIZATION.adminAllowedDomain)
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);

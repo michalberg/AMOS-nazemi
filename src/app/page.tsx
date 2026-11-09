@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import OpjakPublicity from "@/components/OpjakPublicity";
 import { listEvents } from "@/lib/events";
 import { formatEventDate, isRegistrationClosed } from "@/lib/utils";
+import { ORGANIZATION } from "@/config/organizace";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function HomePage() {
     <>
       <Header />
       <main className="mx-auto max-w-content px-5 py-10">
-        <h1 className="text-3xl font-bold text-accent">Akce Fakta o klimatu</h1>
+        <h1 className="text-3xl font-bold text-accent">{ORGANIZATION.texts.homeHeading}</h1>
         <p className="mt-2 text-muted">
           Přihlašování na akce pořádané v rámci projektu OP JAK.
         </p>
@@ -51,18 +52,22 @@ export default async function HomePage() {
 
         <p className="mt-6 text-center text-xs text-muted">
           Více informací o tomto systému:{" "}
-          <a href="mailto:michal.berg@faktaoklimatu.cz" className="text-accent underline">
-            michal.berg@faktaoklimatu.cz
+          <a href={`mailto:${ORGANIZATION.contactEmail}`} className="text-accent underline">
+            {ORGANIZATION.contactEmail}
           </a>
-          {" · "}
-          <a
-            href="https://github.com/faktaoklimatu/prihlasovaci-system"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-accent underline"
-          >
-            GitHub
-          </a>
+          {ORGANIZATION.sourceCodeUrl ? (
+            <>
+              {" · "}
+              <a
+                href={ORGANIZATION.sourceCodeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent underline"
+              >
+                GitHub
+              </a>
+            </>
+          ) : null}
           {" · "}
           licence{" "}
           <a

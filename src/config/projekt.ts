@@ -21,6 +21,20 @@
 
 import type { AgeTargetGroup, SdpChannel, SdpEventKind, SdpTopic } from "@/lib/types";
 
+// ---------- Projekt ----------
+
+export const PROJECT = {
+  name: "Dekarbonizujeme Česko: od kvalitních informací ke kvalitní diskusi",
+  regNumber: "CZ.02.02.05/00/24_038/0016419",
+  // Stránka projektu na webu příjemce (povinná publicita).
+  infoUrl: "https://faktaoklimatu.cz/opjak",
+  // Povinná publicita – obrázek s logy EU a MŠMT a text o spolufinancování.
+  publicityImageUrl: "https://faktaoklimatu.cz/assets-local/opjak/eu-msmt-publicita.jpg",
+  publicityText: "Tento projekt je spolufinancován Evropskou unií.",
+} as const;
+
+// ---------- Výstupy projektu dle ZPP ----------
+
 // akce = událost s přihláškami/účastníky (EventDoc)
 // obsah = online výstup bez účastníků, eviduje se po dílech (OutputItemDoc)
 // komunita = online komunita, eviduje se jen počet členů (CommunitySnapshotDoc)
@@ -44,8 +58,16 @@ export interface ZppOutputConfig {
   // min = max → přesná délka; jen min → alespoň; vynechat → nekontroluje se.
   durationMinutes?: { min: number; max?: number };
   topics: readonly SdpTopic[]; // OPJAK_RgŠ27 – série přes víc témat se vykazuje pod všemi
+  topicOther?: string; // text k tématu "jine" (RgŠ27)
   sdpKind: SdpEventKind; // OPJAK_RgŠ28
-  channel?: SdpChannel; // OPJAK_RgŠ30 u obsahu (u akcí podle online/prezenčně)
+  sdpKindOther?: string; // text k typu "jine" (RgŠ28)
+  channel?: SdpChannel; // OPJAK_RgŠ30 u obsahu a komunity (u akcí podle online/prezenčně)
+  channelOther?: string; // text ke kanálu "jine" (RgŠ30)
+  // Formulář dílu obsahového výstupu: nápověda k URL, zdroje dosahu
+  // předvyplněné u nového dílu a způsob načtení metadat z URL.
+  urlHint?: string;
+  reachPlatforms?: readonly string[];
+  metadata?: { parser: "fakta-explainer" } | { parser: "2050-podcast"; rssUrl: string };
   defaultAgeTargetGroup: AgeTargetGroup; // výchozí OPJAK_RgŠ29 u nové akce/dílu
   participantsTarget?: number; // rozpad cíle 525 105 dle žádosti (unikátní osoby)
   memberTarget?: number; // u komunity: plánovaný počet členů
@@ -73,6 +95,9 @@ export const ZPP_OUTPUTS = [
     topics: ["regulatorni-prostredi"],
     sdpKind: "weby-webove-zalozky",
     channel: "web-informace",
+    urlHint: "Web: https://faktaoklimatu.cz/explainery/…",
+    reachPlatforms: ["Google Analytics"],
+    metadata: { parser: "fakta-explainer" },
     defaultAgeTargetGroup: "vsechny-kategorie",
   },
   {
@@ -94,6 +119,8 @@ export const ZPP_OUTPUTS = [
     // hackathony), proto nejbližší zvolená varianta číselníku.
     sdpKind: "vzdelavaci-audiovizualni-projekce",
     channel: "youtube",
+    urlHint: "YouTube: https://www.youtube.com/watch?v=…",
+    reachPlatforms: ["YouTube"],
     defaultAgeTargetGroup: "vsechny-kategorie",
   },
   {
@@ -132,7 +159,8 @@ export const ZPP_OUTPUTS = [
     topics: ["regulatorni-prostredi"],
     // SPpŽP: profil na soc. síti = 1 osvětová akce; varianta zvolená v žádosti.
     sdpKind: "profily-socialni-site",
-    channel: "jine-discord",
+    channel: "jine",
+    channelOther: "Discord komunita",
     defaultAgeTargetGroup: "mladez",
     participantsTarget: 200,
     memberTarget: 200,
@@ -172,7 +200,8 @@ export const ZPP_OUTPUTS = [
     scope: "4 hodiny",
     durationMinutes: { min: 240 },
     topics: ["regulatorni-prostredi"],
-    sdpKind: "jine-hackathony",
+    sdpKind: "jine",
+    sdpKindOther: "Hackathony",
     defaultAgeTargetGroup: "vsechny-kategorie",
     participantsTarget: 40,
   },
@@ -196,6 +225,8 @@ export const ZPP_OUTPUTS = [
     topics: ["dekarbonizace"],
     sdpKind: "weby-webove-zalozky",
     channel: "web-informace",
+    urlHint: "Web platformy: https://…",
+    reachPlatforms: ["Google Analytics"],
     defaultAgeTargetGroup: "vsechny-kategorie",
   },
   {
@@ -276,6 +307,10 @@ export const ZPP_OUTPUTS = [
     topics: ["regulatorni-prostredi", "dekarbonizace"],
     sdpKind: "podcasty",
     channel: "podcasty-platformy",
+    urlHint: "Podcast: https://2050podcast.cz/epizody/…",
+    reachPlatforms: ["Spotify for Creators", "Apple Podcasts Connect"],
+    // Délka dílu se načítá z RSS feedu podcastu (itunes:duration).
+    metadata: { parser: "2050-podcast", rssUrl: "https://anchor.fm/s/1039e0eb8/podcast/rss" },
     defaultAgeTargetGroup: "vsechny-kategorie",
   },
   {
@@ -341,24 +376,39 @@ export const ZPP_OUTPUTS = [
   },
 ] as const satisfies readonly ZppOutputConfig[];
 
-// Cílové hodnoty indikátorů dle ZPP.
-export const INDICATOR_TARGETS = {
-  akce510172: 33, // Počet osvětových akcí – musí sedět se součtem runs výše
-  osoby525105: 897, // Počet osob ovlivněných intervencí CŽU (vč. 200 z Discordu)
-} as const;
+// Indikátory povinné k naplnění dle ZPP (kódy jsou dané výzvou, cílové
+// hodnoty projektem). Role určuje, co AMOS u indikátoru počítá:
+//  akce   – osvětové akce (součet četností výstupů musí odpovídat cíli),
+//  osoby  – unikátní osoby,
+//  produkt – soubor příkladů dobré praxe (stav příkladů),
+//  organizace – podporované organizace (jen informace).
+export type IndicatorRole = "organizace" | "akce" | "produkt" | "osoby";
 
-// Všechny indikátory povinné k naplnění dle ZPP. "amos" = počítá AMOS,
-// "rucne" = plní se mimo AMOS, na stránce Indikátory je jen informace.
-export const INDICATORS = [
-  { code: "510 105", name: "Počet podporovaných organizací v CŽU", target: 2, unit: "organizace", source: "rucne", note: "Příjemce a partner projektu. Naplněno vydáním právního aktu, vykázáno v 1. ZoR." },
-  { code: "510 172", name: "Počet osvětových akcí", target: 33, unit: "akce", source: "amos", note: "" },
-  { code: "521 005", name: "Počet vytvořených produktů CŽU", target: 1, unit: "produkt", source: "rucne", note: "Soubor příkladů dobré praxe (14 příkladů) – evidence mimo AMOS, vykazuje se po schválení produktu." },
-  { code: "525 105", name: "Počet osob ovlivněných intervencí CŽU", target: 897, unit: "osoby", source: "amos", note: "" },
-] as const;
+export interface IndicatorConfig {
+  role: IndicatorRole;
+  code: string;
+  name: string;
+  target: number;
+  unit: string;
+  note?: string;
+}
+
+export const INDICATORS: readonly IndicatorConfig[] = [
+  { role: "organizace", code: "510 105", name: "Počet podporovaných organizací v CŽU", target: 2, unit: "organizace", note: "Příjemce a partner projektu. Naplněno vydáním právního aktu, vykázáno v 1. ZoR." },
+  { role: "akce", code: "510 172", name: "Počet osvětových akcí", target: 33, unit: "akce" },
+  { role: "produkt", code: "521 005", name: "Počet vytvořených produktů CŽU", target: 1, unit: "produkt", note: "Soubor příkladů dobré praxe." },
+  // Cíl zahrnuje i členy online komunity (Discord), kteří se evidují jen počtem.
+  { role: "osoby", code: "525 105", name: "Počet osob ovlivněných intervencí CŽU", target: 897, unit: "osoby" },
+];
+
+export function indicator(role: IndicatorRole): IndicatorConfig {
+  const i = INDICATORS.find((x) => x.role === role);
+  if (!i) throw new Error(`V config/projekt.ts chybí indikátor s rolí "${role}".`);
+  return i;
+}
 
 // Údaje o projektu pro přílohy ZoR (Soupiska 510 172, Přehled účastníků 525 105).
 export const PROJECT_REPORTING = {
-  recipient: "Otevřená data o klimatu, z.ú.",
   // Číslo KA v číselníku vzoru Soupisky (list "KA témata").
   keyActivityCode: "KA_4_1",
   // Přesné texty témat podaktivity z číselníku vzoru Soupisky.
@@ -379,5 +429,11 @@ export const ZOR_SCHEDULE = {
   projectEnd: "2028-12-31",
 } as const;
 
-// RSS feed podcastu – z něj se načítá délka dílu (itunes:duration).
-export const PODCAST_RSS_URL = "https://anchor.fm/s/1039e0eb8/podcast/rss";
+// Nabídka zdrojů dat pro dosah dílů (RgŠ30) – formulář je napovídá, aby se
+// zdroje v podkladech k ZoR jmenovaly jednotně.
+export const REACH_SOURCES = [
+  "Google Analytics",
+  "YouTube",
+  "Spotify for Creators",
+  "Apple Podcasts Connect",
+] as const;

@@ -68,9 +68,10 @@ export const registrationSchema = z.object({
 
 export const eventSchema = z.object({
   name: z.string().trim().min(1, "Vyplňte název akce."),
-  eventType: z.enum(EVENT_TYPES as [EventType, ...EventType[]], {
-    errorMap: () => ({ message: "Vyberte typ akce." }),
-  }),
+  // Typy akcí jsou z config/projekt.ts (nelze použít z.enum – seznam může být libovolný).
+  eventType: z
+    .string()
+    .refine((v): v is EventType => (EVENT_TYPES as string[]).includes(v), "Vyberte typ akce."),
   slug: z
     .string()
     .trim()
@@ -118,7 +119,12 @@ export const eventSchemaRefined = eventSchema.refine((v) => !v.endDate || v.endD
 });
 
 export const outputItemSchema = z.object({
-  seriesType: z.enum(OUTPUT_SERIES_TYPES as [OutputSeriesType, ...OutputSeriesType[]]),
+  seriesType: z
+    .string()
+    .refine(
+      (v): v is OutputSeriesType => (OUTPUT_SERIES_TYPES as string[]).includes(v),
+      "Vyberte typ výstupu."
+    ),
   title: z.string().trim().min(1, "Vyplňte název."),
   description: z.string().trim().min(1, "Vyplňte popis."),
   url: z.string().trim().url("Zadejte platnou URL."),

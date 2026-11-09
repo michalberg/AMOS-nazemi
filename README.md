@@ -171,13 +171,11 @@ Pomocný lokální skript `deploy.sh` (mimo git) obaluje secrets / rules / push.
 - `communitySnapshots/{id}` – ručně zadávaný počet členů komunity (Discord) k datu.
 - `goodPractices/{outputId}` – evidence příkladů dobré praxe (stav, vlastník, odkazy).
 
-Výstupy projektu (čísla dle ZPP, četnosti, počty dílů v sérii, rozsah, forma,
-metody, vícedenní akce, mapování na SDP), indikátory, údaje pro přílohy ZoR a
-harmonogram sledovaných období jsou v jediném konfiguračním souboru
-`src/config/projekt.ts` – při nasazení pro jiný projekt se mění jen ten.
-Vzory příloh ZoR (xlsx) jsou v `src/templates/zor/` a vyplňují se přímo v XML
-(`src/lib/zorPrilohy.ts`), aby zůstaly zachované číselníky a vzorce.
 - `rateLimits/{bucket:ip}` – čítač rate limitu (fixed window).
+
+Údaje o organizaci a projektu nejsou v kódu, ale v konfiguraci
+(`src/config/organizace.ts` a `src/config/projekt.ts`) – viz oddíl
+[Nasazení pro jinou organizaci](#nasazení-pro-jinou-organizaci).
 
 Status **účastník / náhradník** se určuje atomicky ve Firestore transakci
 (`participantCount` vs. `capacity`). Věkové kategorie dle prezenční listiny OP JAK:
@@ -242,6 +240,51 @@ faktaoklimatu.cz/explainery, 2050podcast.cz/epizody a YouTube – jinak obecný
 Open Graph fallback). Vstup se dá vždy ručně opravit. Při přidání se kontroluje
 duplicitní URL; pokud už existuje, nabídne se přepsání existujícího záznamu místo
 založení duplicity.
+
+## Nasazení pro jinou organizaci
+
+AMOS je připravený pro organizace ve **stejné výzvě OP JAK 02_24_038, aktivitě
+4.1**: pravidla indikátorů 510 172 a 525 105, číselníky SDP RgŠ27–30 a vzory
+příloh ZoR jsou dané výzvou a zůstávají v kódu. Vše, co je specifické pro
+organizaci a projekt, je ve dvou konfiguračních souborech.
+
+Co se mění:
+
+1. **`src/config/organizace.ts`** – název organizace a právnické osoby (příjemce),
+   správce osobních údajů, web, GDPR stránka, adresa AMOS, doména pro přihlášení
+   do administrace, kontaktní a notifikační e-mail, odkaz na zdrojový kód, loga,
+   YouTube kanál se záznamy a texty, ve kterých se organizace jmenuje (titulky,
+   podpis e-mailů, otázka zpětné vazby, souhlas s newsletterem).
+2. **`src/config/projekt.ts`** – název a registrační číslo projektu, publicita,
+   výstupy podle ZPP (číslo, název, četnost, počet dílů v sérii, rozsah, forma,
+   metody, vícedenní akce, téma podaktivity, varianty SDP včetně textů „Jiné“,
+   nápovědy formuláře dílů), indikátory s cílovými hodnotami, číslo klíčové
+   aktivity a texty témat pro Soupisku, harmonogram sledovaných období ZoR a
+   nabídka zdrojů dosahu.
+3. **Loga v `public/`** – soubory uvedené v `ORGANIZATION.logo` a `logoIcon`.
+4. **Nasazení** – `apphosting.yaml` (proměnné prostředí: Firebase projekt,
+   doména, povolená doména administrace, e-maily, SMTP odesílatel), `deploy.sh`
+   (Firebase projekt a doména) a tajné hodnoty (SMTP heslo, Firebase Admin klíč,
+   Ecomail, Slack) přes Secret Manager. Vzor proměnných je v `.env.local.example`.
+
+Při buildu i startu se konfigurace automaticky kontroluje (`src/config/validate.ts`):
+unikátní id a čísla výstupů, součet četností proti cílové hodnotě indikátoru
+akcí, texty u variant „Jiné“, témata podaktivit, harmonogram ZoR a URL. Chyba
+zastaví build se seznamem problémů.
+
+Na co dát pozor:
+
+- **Id výstupů** (`id` v `ZPP_OUTPUTS`) se ukládají do databáze u akcí a dílů –
+  po zahájení evidence je neměňte, jen přidávejte nové.
+- **Načítání metadat dílů** z odkazu má kromě YouTube a obecného webu parsery
+  pro weby Fakt o klimatu (`metadata.parser` u výstupu). Pro web jiné
+  organizace se použije obecné načtení (název a popis), případně je potřeba
+  doplnit parser do `src/lib/outputMetadata.ts`.
+- **Vzory příloh ZoR** (`src/templates/zor/`) jsou vzory výzvy 02_24_038. Pokud
+  ŘO vydá novou verzi, nahraďte soubory a ověřte mapování sloupců v
+  `src/lib/zorPrilohy.ts`.
+- **Jiná výzva nebo aktivita** (jiné indikátory, SDP nebo vzory) vyžaduje
+  úpravy kódu, nejen konfigurace.
 
 ## Poznámky
 

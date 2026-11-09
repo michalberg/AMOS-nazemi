@@ -1,18 +1,18 @@
-// Texty a konstanty projektu OPJAK – Fakta o klimatu
+// Texty společné pro výzvu OP JAK 02_24_038 a aplikaci. Údaje o organizaci
+// jsou v src/config/organizace.ts, o projektu v src/config/projekt.ts – zde se
+// z nich jen skládají texty (tento soubor se při nasazení pro jinou organizaci
+// ve stejné výzvě nemění).
 
-// Výstupy projektu (typy akcí, čísla výstupů, výchozí cílová věková skupina)
-// jsou v src/config/projekt.ts.
+import { ORGANIZATION } from "@/config/organizace";
+import { PROJECT } from "@/config/projekt";
 
-export const PROJECT_NAME =
-  "Dekarbonizujeme Česko: od kvalitních informací ke kvalitní diskusi";
-export const PROJECT_REG_NUMBER = "CZ.02.02.05/00/24_038/0016419";
-export const PROJECT_INFO_URL = "https://faktaoklimatu.cz/opjak";
-export const GDPR_POLICY_URL = "https://faktaoklimatu.cz/gdpr";
-export const PUBLICITY_IMAGE_URL =
-  "https://faktaoklimatu.cz/assets-local/opjak/eu-msmt-publicita.jpg";
-export const PUBLICITY_TEXT = "Tento projekt je spolufinancován Evropskou unií.";
-// Dočasně michal.berg@ – schránka akce@ zatím neexistuje, později přepnout zpět.
-export const CONTACT_EMAIL = "michal.berg@faktaoklimatu.cz";
+export const PROJECT_NAME = PROJECT.name;
+export const PROJECT_REG_NUMBER = PROJECT.regNumber;
+export const PROJECT_INFO_URL = PROJECT.infoUrl;
+export const GDPR_POLICY_URL = ORGANIZATION.gdprPolicyUrl;
+export const PUBLICITY_IMAGE_URL = PROJECT.publicityImageUrl;
+export const PUBLICITY_TEXT = PROJECT.publicityText;
+export const CONTACT_EMAIL = ORGANIZATION.contactEmail;
 
 // Zástupný text, který se v textu e-mailu při odeslání nahradí názvem akce
 export const EVENT_NAME_TOKEN = "{nazev_akce}";
@@ -41,7 +41,7 @@ export const FEEDBACK_SCALE_QUESTIONS = [
   },
   {
     key: "q4",
-    text: "Doporučil/a byste tento seminář (nebo další obdobně koncipované akce od Fakta o klimatu) svým kontaktům, kolegům či známým?",
+    text: ORGANIZATION.texts.feedbackRecommendQuestion,
     low: "Určitě ne",
     high: "Určitě ano",
   },
@@ -60,7 +60,7 @@ export const FEEDBACK_TEXT_QUESTIONS = [
 ] as const;
 
 export function defaultFeedbackEmail(): string {
-  return `Dobrý den,\n\nděkujeme vám za účast na akci ${EVENT_NAME_TOKEN}.\n\nProsím věnujte dvě minuty vyplnění formuláře zpětné vazby, umožňuje nám to akce stále zlepšovat.\n\n${FEEDBACK_LINK_TOKEN}\n\nS pozdravem\nFakta o klimatu`;
+  return `Dobrý den,\n\nděkujeme vám za účast na akci ${EVENT_NAME_TOKEN}.\n\nProsím věnujte dvě minuty vyplnění formuláře zpětné vazby, umožňuje nám to akce stále zlepšovat.\n\n${FEEDBACK_LINK_TOKEN}\n\nS pozdravem\n${ORGANIZATION.texts.emailSignature}`;
 }
 
 export function feedbackSubject(eventName: string): string {
@@ -72,10 +72,9 @@ export const GDPR_TEXT =
 
 // Obecný GDPR text pro akce mimo OP JAK (bez zmínky o MŠMT/dotaci)
 export const GDPR_TEXT_GENERIC =
-  "Odesláním tohoto formuláře beru na vědomí, že mé osobní údaje (jméno, příjmení, e-mail a věková skupina) zpracovává spolek Fakta o klimatu pro účely organizace této akce. Osobní údaje jsou zpracovávány v souladu s Nařízením (EU) 2016/679 (GDPR).";
+  `Odesláním tohoto formuláře beru na vědomí, že mé osobní údaje (jméno, příjmení, e-mail a věková skupina) zpracovává ${ORGANIZATION.gdprController} pro účely organizace této akce. Osobní údaje jsou zpracovávány v souladu s Nařízením (EU) 2016/679 (GDPR).`;
 
-export const NEWSLETTER_CONSENT_TEXT =
-  "Chci se přihlásit k newsletteru Fakt o klimatu. Dvakrát měsíčně novinky z klimatu a dekarbonizace opřené o vědu a ověřená data – a pozvánky na další akce. Přihlaste si ho a neuniknou vám.";
+export const NEWSLETTER_CONSENT_TEXT = ORGANIZATION.texts.newsletterConsent;
 
 export const NEWSLETTER_GDPR_TEXT =
   "Zaškrtnutím souhlasu pro newsletter souhlasím se zpracováním osobních údajů jméno, příjmení, emailová adresa pro účely zasílání newsletteru.";
@@ -92,10 +91,10 @@ export const ATTENDANCE_EMAIL_TEXT =
 // Výchozí texty automatických e-mailů. Používají zástupný text {nazev_akce},
 // který se při odeslání nahradí skutečným názvem akce (viz applyEmailTokens).
 // Kanál se záznamy webinářů – zmínka v potvrzovacím e-mailu u webinářů.
-export const WEBINAR_RECORDINGS_URL = "https://www.youtube.com/@faktaoklimatu/videos";
+export const WEBINAR_RECORDINGS_URL = ORGANIZATION.webinarRecordingsUrl;
 
 export function defaultConfirmationEmail(isWebinar = false): string {
-  const recording = isWebinar
+  const recording = isWebinar && WEBINAR_RECORDINGS_URL
     ? `\n\nZáznam webináře bude po jeho skončení k dispozici na našem YouTube kanálu: ${WEBINAR_RECORDINGS_URL}`
     : "";
   return `Děkujeme za vaše přihlášení na akci ${EVENT_NAME_TOKEN}. Podrobné informace o přístupu na akci zašleme před začátkem akce.${recording}
@@ -105,7 +104,7 @@ Pokud se nebudete moci zúčastnit, dejte nám prosím co nejdříve vědět –
 V případě dotazů nám napište na ${CONTACT_EMAIL}.
 
 Děkujeme
-Fakta o klimatu`;
+${ORGANIZATION.texts.emailSignature}`;
 }
 
 export function defaultSubstituteEmail(): string {
@@ -116,7 +115,7 @@ Pokud byste o účast přestali mít zájem, odhlaste se prosím odkazem na konc
 V případě dotazů nám napište na ${CONTACT_EMAIL}.
 
 Děkujeme
-Fakta o klimatu`;
+${ORGANIZATION.texts.emailSignature}`;
 }
 
 // Nahradí zástupné texty v e-mailu skutečnými hodnotami akce

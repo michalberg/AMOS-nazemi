@@ -3,6 +3,7 @@ import { listOutputItems } from "@/lib/outputs";
 import {
   OUTPUT_SERIES_CODES,
   OUTPUT_SERIES_LABELS,
+  OUTPUT_SERIES_TYPES,
   OUTPUT_SERIES_TARGETS,
   type OutputSeriesType,
 } from "@/lib/types";
@@ -22,7 +23,9 @@ export default async function OutputsPage() {
         <div>
           <h1 className="text-2xl font-bold text-dark">Výstupy</h1>
           <p className="mt-1 text-sm text-muted">
-            Evidence obsahových sérií projektu OP JAK (grafické a video explainery, podcast, záložky webové platformy). Délku dílu a zhlédnutí z YouTube načte tlačítko „Načíst data“.
+            Evidence obsahových výstupů projektu bez účastníků (
+            {OUTPUT_SERIES_TYPES.map((t) => OUTPUT_SERIES_LABELS[t]).join(", ")}). U dílu načte
+            tlačítko „Načíst data“ údaje z odkazu, u videí z YouTube i délku a počet zhlédnutí.
           </p>
         </div>
         <Link

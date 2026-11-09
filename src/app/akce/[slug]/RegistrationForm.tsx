@@ -11,6 +11,7 @@ import {
   NEWSLETTER_GDPR_TEXT,
 } from "@/lib/constants";
 import { AGE_CATEGORY_LABELS } from "@/lib/types";
+import { ORGANIZATION, baseUrl } from "@/config/organizace";
 
 const initialState: SubmitState = { ok: false };
 
@@ -310,9 +311,9 @@ function downloadIcs({
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Fakta o klimatu//Akce//CS",
+    `PRODID:-//${ORGANIZATION.name}//Akce//CS`,
     "BEGIN:VEVENT",
-    `UID:${start}-${Math.abs(hash(eventName))}@akce.faktaoklimatu.cz`,
+    `UID:${start}-${Math.abs(hash(eventName))}@${new URL(baseUrl()).host}`,
     `DTSTAMP:${stamp}`,
     `DTSTART:${start}`,
     `DTEND:${end}`,

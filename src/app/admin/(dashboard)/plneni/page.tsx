@@ -2,7 +2,7 @@ import { loadReportingData, todayIso } from "@/lib/reportingData";
 import { buildPlneni, type OutputPlneni, type RunStatus } from "@/lib/reporting";
 import { needsManualCompletion, totalRunsTarget } from "@/lib/zpp";
 import { progressColor } from "@/lib/utils";
-import { INDICATOR_TARGETS } from "@/config/projekt";
+import { indicator } from "@/config/projekt";
 import { formatCzechDate } from "@/components/admin/PeriodForm";
 import Link from "next/link";
 import { GOOD_PRACTICE_STATUS_LABELS, type GoodPracticeDoc } from "@/lib/types";
@@ -24,7 +24,7 @@ export default async function PlneniPage() {
   const data = await loadReportingData();
   const { outputs, akce } = buildPlneni(data, today);
   const runsTarget = totalRunsTarget();
-  const totalPct = Math.min(100, Math.round((akce.length / INDICATOR_TARGETS.akce510172) * 100));
+  const totalPct = Math.min(100, Math.round((akce.length / indicator("akce").target) * 100));
 
   return (
     <div className="space-y-8">
@@ -32,8 +32,8 @@ export default async function PlneniPage() {
         <h1 className="text-2xl font-bold text-dark">Plnění výstupů projektu</h1>
         <p className="mt-1 max-w-3xl text-sm text-muted">
           Kolik akcí a dílů jednotlivých výstupů ze Základních parametrů projektu už proběhlo, bez
-          ohledu na to, zda jsou už započítané v indikátorech. Série (podcast, explainery, webináře
-          k explainerům, živé nahrávání…) se do indikátoru 510 172 a do SDP RgŠ27–29 dostane až po
+          ohledu na to, zda jsou už započítané v indikátorech. Série (výstup složený z více dílů
+          nebo akcí) se do indikátoru {indicator("akce").code} a do SDP RgŠ27–29 dostane až po
           uzavření tlačítkem níže. Výstupy a jejich počty jsou nastavené v souboru
           src/config/projekt.ts.
         </p>
@@ -47,9 +47,9 @@ export default async function PlneniPage() {
           />
         </div>
         <p className="text-sm text-ink">
-          Započítaných osvětových akcí (510 172) k dnešku:{" "}
-          <strong className="text-dark">{akce.length}</strong> z {INDICATOR_TARGETS.akce510172} ({totalPct} %)
-          {runsTarget !== INDICATOR_TARGETS.akce510172 ? (
+          Započítaných osvětových akcí ({indicator("akce").code}) k dnešku:{" "}
+          <strong className="text-dark">{akce.length}</strong> z {indicator("akce").target} ({totalPct} %)
+          {runsTarget !== indicator("akce").target ? (
             <span className="ml-2 text-amber-700">
               Pozor: součet četností v konfiguraci ({runsTarget}) nesedí s cílovou hodnotou.
             </span>

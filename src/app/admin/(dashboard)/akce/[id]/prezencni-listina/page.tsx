@@ -12,6 +12,7 @@ import {
 import type { AgeCategory } from "@/lib/types";
 import { getOutput, outputDisplayName } from "@/lib/zpp";
 import PrintButton from "./PrintButton";
+import { ORGANIZATION } from "@/config/organizace";
 
 export const dynamic = "force-dynamic";
 
@@ -183,7 +184,7 @@ export default async function AttendanceSheetPage({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={PUBLICITY_IMAGE_URL} alt="Spolufinancováno Evropskou unií" style={{ height: "32px" }} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-fakta.png" alt="Fakta o klimatu" style={{ height: "26px" }} />
+          <img src={ORGANIZATION.logo.src} alt={ORGANIZATION.logo.alt} style={{ height: "26px" }} />
         </div>
       </div>
     </>

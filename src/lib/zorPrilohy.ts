@@ -6,12 +6,12 @@ import { PROJECT_REPORTING } from "@/config/projekt";
 import { PROJECT_NAME, PROJECT_REG_NUMBER } from "./constants";
 import {
   SDP_EVENT_KIND_LABELS,
-  SDP_EVENT_KIND_OTHER_TEXT,
   type AgeCategory,
 } from "./types";
 import { eventDurationMinutes, formatMinutes, zorNumberForDate } from "./zpp";
 import { buildPersons, buildPlneni, type OsvetovaAkce, type ReportingData } from "./reporting";
 import { nameKey } from "./utils";
+import { ORGANIZATION } from "@/config/organizace";
 
 // Generování povinných příloh ZoR výzvy 02_24_038 vyplněním oficiálních vzorů
 // (src/templates/zor/*.xlsx, staženo z dokumentace k výzvě na opjak.cz).
@@ -128,7 +128,7 @@ async function fillTemplate(
 
 function titleCells(): [string, CellValue][] {
   return [
-    ["C4", PROJECT_REPORTING.recipient],
+    ["C4", ORGANIZATION.legalName],
     ["C5", PROJECT_REG_NUMBER],
     ["C6", PROJECT_NAME],
   ];
@@ -150,7 +150,7 @@ function my(iso: string): string {
 
 function typVystupu(a: OsvetovaAkce): string {
   const label = SDP_EVENT_KIND_LABELS[a.output.sdpKind];
-  const other = SDP_EVENT_KIND_OTHER_TEXT[a.output.sdpKind];
+  const other = a.output.sdpKind === "jine" ? a.output.sdpKindOther : undefined;
   const base = label.charAt(0).toLowerCase() + label.slice(1);
   return other ? `${base}: ${other}` : base;
 }

@@ -63,7 +63,7 @@ export interface Utm {
 
 export interface EventDoc {
   id: string;
-  eventNumber?: number; // pořadové číslo akce pro krátkou URL (akce.faktaoklimatu.cz/{n})
+  eventNumber?: number; // pořadové číslo akce pro krátkou URL (adresa AMOS/{n})
   slug: string;
   name: string;
   eventType: EventType;
@@ -147,10 +147,11 @@ export const STATUS_LABELS: Record<RegistrationStatus, string> = {
 // ---------- SDP (podklady pro vykazování do ISKP21+, viz lib/sdp.ts) ----------
 // Číselníkové typy a popisky – bez "server-only", používají je i formuláře.
 
-// OPJAK_RgŠ27 – Téma akcí občanského vzdělávání. Plný číselník ISKP (viz
-// soubory_grantu/PODANY_PROJEKT.pdf) – projekt reálně používá jen
-// "regulatorni-prostredi" (4.1.2), "dekarbonizace" (4.1.3),
-// "prakticke-kompetence" (4.1.5) a "jine-komunikace-o-zmene" (viz lib/sdp.ts).
+// Číselníky SDP výzvy 02_24_038 (aktivita 4.1) dle ISKP21+ / vzoru Soupisky.
+// Projekt si v src/config/projekt.ts u každého výstupu vybírá varianty; u
+// varianty "jine" uvádí i text (pole „Text" v ISKP).
+
+// OPJAK_RgŠ27 – Téma akcí občanského vzdělávání.
 export type SdpTopic =
   | "politika-soudrznosti"
   | "regulatorni-prostredi"
@@ -161,7 +162,7 @@ export type SdpTopic =
   | "dekarbonizace"
   | "udrzitelny-rozvoj-zelena-dohoda"
   | "fakty-o-klimaticke-zmene"
-  | "jine-komunikace-o-zmene";
+  | "jine";
 
 export const SDP_TOPIC_LABELS: Record<SdpTopic, string> = {
   "politika-soudrznosti": "Politika soudržnosti a společná zemědělská politika",
@@ -173,65 +174,55 @@ export const SDP_TOPIC_LABELS: Record<SdpTopic, string> = {
   dekarbonizace: "Dekarbonizace a spravedlivá transformace",
   "udrzitelny-rozvoj-zelena-dohoda": "Udržitelný rozvoj a Zelená dohoda pro Evropu",
   "fakty-o-klimaticke-zmene": "Fakty podložené informace o klimatické změně",
-  "jine-komunikace-o-zmene": "Jiné - upřesněte",
-};
-
-// Text do pole "Text" SDP, pokud je zvolena varianta "Jiné - upřesněte".
-export const SDP_TOPIC_OTHER_TEXT: Partial<Record<SdpTopic, string>> = {
-  "jine-komunikace-o-zmene": "(Efektivní) Komunikace o změně a ochraně klimatu",
+  jine: "Jiné - upřesněte",
 };
 
 // OPJAK_RgŠ28 – Typ osvětové akce občanského vzdělávání.
-export type SdpEventKind =
-  | "webinare"
-  | "workshopy"
-  | "podcasty"
-  | "vzdelavaci-programy-pro-dospele"
-  | "vzdelavaci-audiovizualni-projekce"
-  | "weby-webove-zalozky"
-  | "jine-hackathony"
-  | "profily-socialni-site";
-
-export const SDP_EVENT_KIND_LABELS: Record<SdpEventKind, string> = {
-  webinare: "Webináře",
-  workshopy: "Workshopy",
-  podcasty: "Podcasty",
+export const SDP_EVENT_KIND_LABELS = {
   "vzdelavaci-programy-pro-dospele": "Vzdělávací programy pro dospělé",
+  "prednasky-cykly": "Přednášky a ucelené cykly přednášek",
+  besedy: "Besedy",
+  workshopy: "Workshopy",
+  "kulate-stoly": "Kulaté stoly",
+  "diskuzni-fora": "Diskuzní fóra",
+  konference: "Konference",
+  "obcanska-shromazdeni": "Občanská shromáždění",
+  "platformy-participace": "Nově ustavené funkční platformy pro občanskou participaci, samosprávu apod.",
+  "cykly-osvetovych-akci": "Cykly osvětových akcí",
+  "letni-skoly": "Letní školy pro dospělé a mládež",
+  "zazitkove-akce": "Zážitkové vzdělávací akce",
   "vzdelavaci-audiovizualni-projekce": "Vzdělávací audiovizuální projekce",
+  webinare: "Webináře",
+  podcasty: "Podcasty",
   "weby-webove-zalozky": "Weby, webové záložky",
-  "jine-hackathony": "Jiné - upřesněte",
   "profily-socialni-site": "Profily na sociálních sítích",
-};
+  "webove-kampane": "Webové kampaně, kvízy, ankety",
+  "expozice-vystavy": "Expozice a výstavy (včetně putovních)",
+  "dobrovolnicke-akce": "Dobrovolnické akce",
+  "mezigeneracni-programy": "Zážitkové programy s mezigeneračním zaměřením",
+  "sdileni-dobre-praxe": "Sdílení dobré praxe",
+  jine: "Jiné - upřesněte",
+} as const;
+export type SdpEventKind = keyof typeof SDP_EVENT_KIND_LABELS;
 
-export const SDP_EVENT_KIND_OTHER_TEXT: Partial<Record<SdpEventKind, string>> = {
-  "jine-hackathony": "Hackathony",
-};
-
-// OPJAK_RgŠ30 – Způsob komunikace s cílovou skupinou. Omezeno na kanály,
-// které projekt reálně používá (živé akce + weby/YouTube/podcast).
-export type SdpChannel =
-  | "osobni-komunikace"
-  | "videokonference"
-  | "webinare-kanal"
-  | "youtube"
-  | "podcasty-platformy"
-  | "web-informace"
-  | "jine-discord";
-
-export const SDP_CHANNEL_LABELS: Record<SdpChannel, string> = {
+// OPJAK_RgŠ30 – Způsob komunikace s cílovou skupinou ("jine" lze použít
+// opakovaně, pokaždé s jiným textem).
+export const SDP_CHANNEL_LABELS = {
   "osobni-komunikace": "Osobní komunikace",
   videokonference: "Videokonference",
   "webinare-kanal": "Webináře",
   youtube: "Videa na Youtube",
   "podcasty-platformy": "Podcasty na různých platformách",
   "web-informace": "Informace na webu",
-  "jine-discord": "Jiné - upřesněte",
-};
-
-// Text do pole "Text" u RgŠ30 "Jiné - upřesněte" (lze vybrat opakovaně s jiným textem).
-export const SDP_CHANNEL_OTHER_TEXT: Partial<Record<SdpChannel, string>> = {
-  "jine-discord": "Discord komunita",
-};
+  blogy: "Blogy",
+  facebook: "Facebook",
+  instagram: "Instagram",
+  "x-twitter": "X (Twitter)",
+  "email-komunikace": "E-mailová komunikace",
+  "email-newslettery": "E-mailové newslettery",
+  jine: "Jiné - upřesněte",
+} as const;
+export type SdpChannel = keyof typeof SDP_CHANNEL_LABELS;
 
 // Obsahové série (výstupy bez účastníků/registrací) – dané výstupy projektu
 // s kind "obsah" v src/config/projekt.ts.

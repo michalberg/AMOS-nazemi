@@ -1,7 +1,8 @@
 // Výběr sledovaného období (od–do) – obyčejný GET formulář, parametry ?od=&do=.
-// Prázdné „od" = od začátku projektu. Nad formulářem předvolby období ZoR
-// podle harmonogramu v config/projekt.ts.
+// Prázdné „od" = od začátku projektu. Vlevo rozbalovací výběr předvoleb období
+// ZoR podle harmonogramu v config/projekt.ts, vedle vlastní data od–do.
 import { zorPeriods } from "@/lib/zpp";
+import PeriodPresetSelect from "./PeriodPresetSelect";
 
 export default function PeriodForm({
   from,
@@ -15,43 +16,40 @@ export default function PeriodForm({
   hint?: string;
 }) {
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" });
-  const periods = zorPeriods().filter((p) => p.from <= today);
+  // Předvolby: období ZoR, která už začala (probíhající do dneška), a celý projekt.
+  const options = [
+    ...zorPeriods()
+      .filter((p) => p.from <= today)
+      .map((p) => {
+        const periodTo = p.to < today ? p.to : today;
+        return {
+          from: p.from as string | null,
+          to: periodTo,
+          label: `${p.number}. ZoR (${formatCzechDate(p.from)} – ${formatCzechDate(p.to)})${p.to >= today ? " – probíhá" : ""}`,
+          href: `${action}?${periodQuery(p.from, periodTo)}`,
+        };
+      })
+      .reverse(),
+    {
+      from: null as string | null,
+      to: today,
+      label: "Od začátku projektu do dneška",
+      href: `${action}?${periodQuery(null, today)}`,
+    },
+  ];
+  const active = options.find((o) => o.from === from && o.to === to);
   return (
     <form
+      // Nový klíč při změně období → políčka od–do převezmou nové hodnoty.
+      key={`${from ?? ""}_${to}`}
       action={action}
       method="get"
       className="flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 shadow-sm"
     >
-      <div className="flex basis-full flex-wrap items-center gap-2 text-xs">
-        <span className="text-muted">Sledované období:</span>
-        {periods.map((p) => {
-          // Probíhající období se zobrazí do dneška.
-          const periodTo = p.to < today ? p.to : today;
-          const isActive = from === p.from && to === periodTo;
-          return (
-            <a
-              key={p.number}
-              href={`${action}?${periodQuery(p.from, periodTo)}`}
-              className={`rounded-full border px-2.5 py-1 ${
-                isActive
-                  ? "border-accent bg-accent text-white"
-                  : "border-black/15 text-ink hover:border-accent"
-              }`}
-            >
-              {p.number}. ZoR ({formatCzechDate(p.from)} – {formatCzechDate(p.to)})
-              {p.to >= today ? " – probíhá" : ""}
-            </a>
-          );
-        })}
-        <a
-          href={`${action}?${periodQuery(null, today)}`}
-          className={`rounded-full border px-2.5 py-1 ${
-            from === null ? "border-accent bg-accent text-white" : "border-black/15 text-ink hover:border-accent"
-          }`}
-        >
-          Od začátku projektu
-        </a>
-      </div>
+      <label className="block">
+        <span className="mb-1 block text-xs font-medium text-muted">Sledované období</span>
+        <PeriodPresetSelect options={options} value={active?.href ?? ""} />
+      </label>
       <label className="block">
         <span className="mb-1 block text-xs font-medium text-muted">Období od</span>
         <input

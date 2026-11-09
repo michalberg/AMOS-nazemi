@@ -1,6 +1,6 @@
 import "server-only";
 import type { OutputSeriesType } from "./types";
-import { PODCAST_RSS_URL } from "@/config/projekt";
+import { getOutput } from "./zpp";
 
 export interface ScrapedOutputMetadata {
   title?: string;
@@ -35,12 +35,16 @@ export async function fetchOutputMetadata(url: string, seriesType: OutputSeriesT
   if (host === "youtube.com" || host === "youtu.be" || host === "m.youtube.com") {
     return parseYoutube(html);
   }
-  if (host === "faktaoklimatu.cz" && seriesType === "graficky-explainer") {
+  // Parser pro web organizace se volí podle nastavení výstupu v config/projekt.ts.
+  const metadata = getOutput(seriesType)?.metadata;
+  if (metadata?.parser === "fakta-explainer") {
     return parseExplainer(html);
   }
-  if (host === "2050podcast.cz" && seriesType === "podcast") {
+  if (metadata?.parser === "2050-podcast") {
     const meta = parsePodcast(html);
-    const durationMinutes = await fetchPodcastDuration(parsed.pathname).catch(() => undefined);
+    const durationMinutes = await fetchPodcastDuration(parsed.pathname, metadata.rssUrl).catch(
+      () => undefined
+    );
     return { ...meta, durationMinutes };
   }
   return parseGeneric(html);
@@ -84,10 +88,10 @@ function parseIsoDurationMinutes(iso: string): number | undefined {
 
 // Délka dílu podcastu z RSS feedu (itunes:duration). Díl se páruje podle čísla
 // na začátku URL (/epizody/112-cbam) a názvu položky v RSS ("112: …").
-async function fetchPodcastDuration(pathname: string): Promise<number | undefined> {
+async function fetchPodcastDuration(pathname: string, rssUrl: string): Promise<number | undefined> {
   const num = pathname.match(/\/epizody\/(\d+)/)?.[1];
   if (!num) return undefined;
-  const res = await fetch(PODCAST_RSS_URL, { headers: { "User-Agent": USER_AGENT }, cache: "no-store" });
+  const res = await fetch(rssUrl, { headers: { "User-Agent": USER_AGENT }, cache: "no-store" });
   if (!res.ok) return undefined;
   const xml = await res.text();
   for (const item of xml.split("<item>").slice(1)) {

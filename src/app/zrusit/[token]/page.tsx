@@ -2,10 +2,11 @@ import Header from "@/components/Header";
 import { getRegistrationByToken } from "@/lib/registrations";
 import { getEventById } from "@/lib/events";
 import CancelButton from "./CancelButton";
+import { ORGANIZATION } from "@/config/organizace";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Zrušení účasti – Fakta o klimatu" };
+export const metadata = { title: `Zrušení účasti – ${ORGANIZATION.name}` };
 
 export default async function CancelPage({
   params,

@@ -4,6 +4,7 @@ import path from "node:path";
 import { getEventBySlug } from "@/lib/events";
 import { EVENT_TYPE_LABELS } from "@/lib/types";
 import { formatEventDate } from "@/lib/utils";
+import { ORGANIZATION } from "@/config/organizace";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export async function GET(
 
   const pub = path.join(process.cwd(), "public");
   const [logo, font, fontBold] = await Promise.all([
-    readFile(path.join(pub, "logo-fakta.png")),
+    readFile(path.join(pub, ORGANIZATION.logo.file)),
     readFile(path.join(pub, "fonts", "DejaVuSans.ttf")),
     readFile(path.join(pub, "fonts", "DejaVuSans-Bold.ttf")),
   ]);
@@ -73,7 +74,7 @@ export async function GET(
         </div>
 
         <div style={{ display: "flex", fontSize: 24, color: "#6C757D" }}>
-          faktaoklimatu.cz · Účast zdarma
+          {new URL(ORGANIZATION.website).host} · Účast zdarma
         </div>
       </div>
     ),

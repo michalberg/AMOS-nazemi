@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { INDICATOR_TARGETS, INDICATORS } from "@/config/projekt";
+import { indicator, INDICATORS } from "@/config/projekt";
 import { loadReportingData, parsePeriod } from "@/lib/reportingData";
 import { buildPeriodIndicators } from "@/lib/reporting";
 import { OUTPUTS } from "@/lib/zpp";
@@ -68,29 +68,29 @@ export default async function IndicatorsPage({
 
       <section className="grid gap-3 md:grid-cols-2">
         <IndicatorCard
-          code="510 172"
-          title="Počet osvětových akcí"
-          unit="akcí"
+          code={indicator("akce").code}
+          title={indicator("akce").name}
+          unit={indicator("akce").unit}
           increment={ind.akceInPeriod.length}
           cumulative={ind.akceCumulative.length}
-          target={INDICATOR_TARGETS.akce510172}
+          target={indicator("akce").target}
           hasPeriod={!!from}
           note="Samostatné akce k datu konání, série až po uzavření na stránce Plnění výstupů."
         />
         <IndicatorCard
-          code="525 105"
-          title="Počet osob ovlivněných intervencí CŽU"
-          unit="osob"
+          code={indicator("osoby").code}
+          title={indicator("osoby").name}
+          unit={indicator("osoby").unit}
           increment={ind.personsInPeriod.length}
           cumulative={ind.personsCumulative.length}
-          target={INDICATOR_TARGETS.osoby525105}
+          target={indicator("osoby").target}
           hasPeriod={!!from}
           note={`Unikátní osoby z akcí v AMOS; přírůstek = osoby, které se poprvé zúčastnily v období. Všech účastí celkem: ${ind.participationsCumulative}.`}
         />
       </section>
 
       <section className="grid gap-3 md:grid-cols-2">
-        {INDICATORS.filter((i) => i.source === "rucne").map((i) => (
+        {INDICATORS.filter((i) => i.role === "organizace" || i.role === "produkt").map((i) => (
           <div key={i.code} className="rounded-xl bg-white p-5 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wide text-accent">{i.code}</p>
             <p className="text-sm font-semibold text-dark">{i.name}</p>
@@ -98,7 +98,7 @@ export default async function IndicatorsPage({
               Cílová hodnota: {i.target} ({i.unit})
             </p>
             <p className="mt-1 text-xs text-muted">{i.note}</p>
-            {i.code === "521 005" ? (
+            {i.role === "produkt" ? (
               <p className="mt-2 text-xs text-ink">
                 Příklady dobré praxe: schváleno{" "}
                 <strong className="text-dark">{gpCount("schvaleno")}</strong> z {OUTPUTS.length},
@@ -139,15 +139,16 @@ export default async function IndicatorsPage({
             ) : null}
           </p>
           <p className="mt-1 text-xs text-muted">
-            Členové Discordu nejsou v AMOS evidováni jménem, proto nejsou v počtu osob 525 105 výše.
-            Cíl 897 osob s nimi počítá ({community.output.participantsTarget} osob).
+            Členové komunity nejsou v AMOS evidováni jménem, proto nejsou v počtu osob{" "}
+            {indicator("osoby").code} výše. Cíl {indicator("osoby").target} osob s nimi počítá (
+            {community.output.participantsTarget} osob).
           </p>
         </section>
       ) : null}
 
       <section>
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-accent">
-          Akce započítané do 510 172 {from ? "v období" : "celkem"}
+          Akce započítané do {indicator("akce").code} {from ? "v období" : "celkem"}
         </h2>
         {ind.akceInPeriod.length === 0 ? (
           <p className="rounded-lg bg-white p-4 text-sm text-muted">Žádné akce.</p>
@@ -183,7 +184,7 @@ export default async function IndicatorsPage({
 
       <section>
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-accent">
-          Osoby podle výstupů (odhady z žádosti)
+          Osoby podle výstupů
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {OUTPUTS.filter((o) => o.kind === "akce" && o.participantsTarget).map((o) => {

@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { getEventBySlug } from "@/lib/events";
+import { ORGANIZATION, baseUrl } from "@/config/organizace";
 
 export const dynamic = "force-dynamic";
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_BASE_URL ?? "https://akce.faktaoklimatu.cz";
+  baseUrl();
 
 export async function generateMetadata({
   params,
@@ -57,8 +58,8 @@ export default async function FeedbackQrPage({
         <div className="absolute left-1/2 top-1/2 flex w-[20%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white p-[2%] shadow-sm">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logo-icon.png"
-            alt="Fakta o klimatu"
+            src={ORGANIZATION.logoIcon.src}
+            alt={ORGANIZATION.logoIcon.alt}
             className="w-full rounded-full"
           />
         </div>

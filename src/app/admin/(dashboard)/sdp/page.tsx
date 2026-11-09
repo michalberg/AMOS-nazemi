@@ -208,7 +208,7 @@ function SdpGuide() {
         </p>
         <p>
           RgŠ27, 28 a 29 jsou vázané na indikátor 510 172, takže obsahují jen akce, které jsou v
-          indikátoru vykázané. Série (podcast, explainery, webináře k explainerům, živé nahrávání…)
+          indikátoru vykázané. Série (výstup složený z více dílů nebo akcí)
           se do nich dostane až po uzavření na stránce Plnění výstupů. U RgŠ27 vyplňte i pole
           „Cena/Sazba“. RgŠ30 je vázaná na aktivitu a vykazuje se průběžně; ke každému číslu uveďte
           metriku ze sloupce „Metrika“.

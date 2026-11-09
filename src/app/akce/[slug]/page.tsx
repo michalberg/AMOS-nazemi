@@ -13,10 +13,11 @@ import {
   isRegistrationClosed,
   registrationCloseAt,
 } from "@/lib/utils";
+import { ORGANIZATION, baseUrl } from "@/config/organizace";
 
 export const dynamic = "force-dynamic";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "https://akce.faktaoklimatu.cz";
+const BASE_URL = baseUrl();
 
 function plainText(html: string): string {
   return decodeEntities(html)
@@ -43,7 +44,7 @@ export async function generateMetadata({
   params: { slug: string };
 }): Promise<Metadata> {
   const event = await getEventBySlug(params.slug);
-  if (!event) return { title: "Akce nenalezena – Fakta o klimatu" };
+  if (!event) return { title: `Akce nenalezena – ${ORGANIZATION.name}` };
 
   const title = `${event.name} – registrační formulář`;
   const description =
@@ -61,7 +62,7 @@ export async function generateMetadata({
       description,
       url,
       type: "website",
-      siteName: "Fakta o klimatu",
+      siteName: ORGANIZATION.name,
       images: [{ url: ogImage, width: 1200, height: 630 }],
     },
     twitter: {
