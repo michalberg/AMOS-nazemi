@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTransition } from "react";
 import { deleteOutputItemAction } from "../actions";
 import type { OutputItemDoc } from "@/lib/types";
+import { checkDuration, formatDurationRange, getOutput } from "@/lib/zpp";
 
 export default function OutputItemsTable({ items }: { items: OutputItemDoc[] }) {
   if (items.length === 0) {
@@ -17,6 +18,7 @@ export default function OutputItemsTable({ items }: { items: OutputItemDoc[] }) 
           <th className="px-4 py-2 font-medium">Název</th>
           <th className="px-4 py-2 font-medium">Autor</th>
           <th className="px-4 py-2 font-medium">Odkaz</th>
+          <th className="px-4 py-2 font-medium">Délka</th>
           <th className="px-4 py-2 font-medium">Dosah / interakce (RgŠ30)</th>
           <th className="px-4 py-2 font-medium">Akce</th>
         </tr>
@@ -60,6 +62,7 @@ function Row({ item }: { item: OutputItemDoc }) {
           odkaz →
         </a>
       </td>
+      <DurationCell item={item} />
       <td className="px-4 py-2 align-top">
         {item.reach && item.reach.length > 0 ? (
           <ul className="space-y-0.5">
@@ -88,6 +91,28 @@ function Row({ item }: { item: OutputItemDoc }) {
         </div>
       </td>
     </tr>
+  );
+}
+
+// Délka dílu vs. rozsah dle ZPP (jen u výstupů, kde ZPP rozsah stanoví).
+function DurationCell({ item }: { item: OutputItemDoc }) {
+  const output = getOutput(item.seriesType);
+  if (!output?.durationMinutes) return <td className="px-4 py-2 align-top text-muted">–</td>;
+  if (!item.durationMinutes) {
+    return (
+      <td className="px-4 py-2 align-top">
+        <span className="text-red-600">chybí</span>
+      </td>
+    );
+  }
+  const ok = checkDuration(output, item.durationMinutes) === "ok";
+  return (
+    <td className="px-4 py-2 align-top whitespace-nowrap">
+      <span className={ok ? "" : "font-bold text-red-600"}>{item.durationMinutes} min</span>
+      {!ok ? (
+        <span className="block text-xs text-red-600">ZPP: {formatDurationRange(output)}</span>
+      ) : null}
+    </td>
   );
 }
 

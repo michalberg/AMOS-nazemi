@@ -22,13 +22,14 @@ export default async function KontrolaPage({
       <div>
         <h1 className="text-2xl font-bold text-dark">Kontrola před ZoR</h1>
         <p className="mt-1 max-w-3xl text-sm text-muted">
-          Nesoulady, které ŘO vytýkal v 1. Zprávě o realizaci: délka a forma akce vs. ZPP, počet
-          podpisů na prezenční listině vs. účastníci v AMOS, chybějící kontakty a docházka, rozsah
-          dílů podcastu, neuzavřené série a možné duplicitní osoby. Projděte před každou ZoR.
+          Kontrola souladu evidence s parametry výstupů projektu za zvolené období. Až bude vše v
+          pořádku, stáhněte povinné přílohy ZoR níže.
         </p>
       </div>
 
       <PeriodForm from={from} to={to} action="/admin/kontrola" />
+
+      <Attachments to={to} errors={errors.length} />
 
       {issues.length === 0 ? (
         <p className="rounded-xl bg-green-50 p-5 text-sm text-green-800">
@@ -42,6 +43,38 @@ export default async function KontrolaPage({
         </>
       )}
     </div>
+  );
+}
+
+// Povinné přílohy ZoR vyplněné do oficiálních vzorů (kumulativně k datu „do").
+function Attachments({ to, errors }: { to: string; errors: number }) {
+  const q = `do=${to}`;
+  return (
+    <section className="rounded-xl bg-white p-5 shadow-sm">
+      <h2 className="text-sm font-semibold text-dark">Povinné přílohy ZoR k {formatCzechDate(to)}</h2>
+      <p className="mt-1 text-xs text-muted">
+        Vyplněné oficiální vzory výzvy (xlsx), kumulativně od začátku projektu do data „do“, s
+        pořadovým číslem ZoR u každého řádku. Před odesláním je zkontrolujte a doplňte, co AMOS
+        neeviduje.
+        {errors > 0 ? (
+          <strong className="text-red-700"> Nejdřív opravte chyby níže, jinak budou v přílohách.</strong>
+        ) : null}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <a
+          href={`/admin/zor/soupiska-510172?${q}`}
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white hover:bg-accent/90"
+        >
+          Soupiska k plnění indikátoru 510 172
+        </a>
+        <a
+          href={`/admin/zor/prehled-525105?${q}`}
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white hover:bg-accent/90"
+        >
+          Přehled účastníků OV (525 105)
+        </a>
+      </div>
+    </section>
   );
 }
 

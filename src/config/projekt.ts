@@ -37,6 +37,8 @@ export interface ZppOutputConfig {
   runs: number; // Četnost dle ZPP = příspěvek do 510 172
   unitsPerRun: number; // počet dílčích akcí/dílů v jednom běhu; 1 = samostatná akce
   unitLabel: string; // jak se jmenuje jedna dílčí akce/díl (v 1. pádě j. č.)
+  themes: readonly string[]; // téma podaktivity dle ZPP (např. "4.1.2") – první = hlavní pro Soupisku 510 172
+  methods: string; // Metody dle ZPP – sloupec Metody v Soupisce 510 172
   scope: string; // Rozsah dle ZPP (text pro soupisku a přehledy)
   // Rozsah jedné dílčí akce/dílu v minutách – pro kontrolu před ZoR.
   // min = max → přesná délka; jen min → alespoň; vynechat → nekontroluje se.
@@ -48,9 +50,9 @@ export interface ZppOutputConfig {
   participantsTarget?: number; // rozpad cíle 525 105 dle žádosti (unikátní osoby)
   memberTarget?: number; // u komunity: plánovaný počet členů
   recordingUrl?: boolean; // u akce má smysl evidovat URL záznamu
-  // Akce se do 510 172 nezapočítá k datu konání, ale až po ručním uzavření
-  // (dlouhodobý kurz založený v AMOS jako jedna akce za celý běh).
-  manualCompletion?: boolean;
+  // Vícedenní akce (kurz, Akademie) – u akce se zadává i datum konce a do
+  // 510 172 se akce započítá až k tomuto datu (po skončení).
+  multiDay?: boolean;
 }
 
 export const ZPP_OUTPUTS = [
@@ -58,6 +60,8 @@ export const ZPP_OUTPUTS = [
   {
     id: "graficky-explainer",
     code: "4.1.2.1",
+    themes: ["4.1.2"],
+    methods: "Storytelling, vizualizace, infografiky, sensemaking, fact-checking, rozklad problému na části, tvorba informační hierarchie",
     label: "Série grafických explainerů",
     shortLabel: "Grafický explainer",
     kind: "obsah",
@@ -74,6 +78,8 @@ export const ZPP_OUTPUTS = [
   {
     id: "video-explainer",
     code: "4.1.2.2",
+    themes: ["4.1.2"],
+    methods: "Storytelling, vizuální komunikace, animace, natáčení, střih, sensemaking",
     label: "Série video explainerů",
     shortLabel: "Video explainer",
     kind: "obsah",
@@ -93,6 +99,8 @@ export const ZPP_OUTPUTS = [
   {
     id: "webinar-explaineru",
     code: "4.1.2.3",
+    themes: ["4.1.2"],
+    methods: "Prezentace, diskusní metody, Q&A s experty a tvůrci obsahu, evokační a reflexní aktivity, propojování s online komunitou",
     label: "Série webinářů k explainerům",
     shortLabel: "Webinář k explainerům",
     kind: "akce",
@@ -111,6 +119,8 @@ export const ZPP_OUTPUTS = [
   {
     id: "discord",
     code: "4.1.2.4",
+    themes: ["4.1.2"],
+    methods: "Peer-to-peer učení, moderované diskuse, AMA sessions s experty, ankety o klimatických politikách, tvorba komunity",
     label: "Discord komunita",
     shortLabel: "Discord komunita",
     kind: "komunita",
@@ -130,6 +140,8 @@ export const ZPP_OUTPUTS = [
   {
     id: "workshop-mapovani-akteru",
     code: "4.1.2.5",
+    themes: ["4.1.2"],
+    methods: "Interaktivní mapování, skupinové diskuse, síťová analýza, networking, expertní mentoring",
     label: "Workshopy mapování stakeholderů",
     shortLabel: "Workshop mapování aktérů",
     kind: "akce",
@@ -148,6 +160,8 @@ export const ZPP_OUTPUTS = [
   {
     id: "hackathon",
     code: "4.1.2.6",
+    themes: ["4.1.2"],
+    methods: "Projektové učení, týmová spolupráce, mentoring, prezentační metody, networking, práce s otevřenými daty",
     label: "Hackathony",
     shortLabel: "Hackathon",
     kind: "akce",
@@ -167,13 +181,17 @@ export const ZPP_OUTPUTS = [
   {
     id: "webova-platforma",
     code: "4.1.3.1",
+    themes: ["4.1.3"],
+    methods: "Vizualizace, infografiky, datové mapy, storytelling a sensemaking, case studies z českého prostředí, rozvíjející texty, propojování s dalšími aktivitami, interaktivní prvky",
     label: "Webová platforma Dekarbonizujeme Česko",
-    shortLabel: "Webová záložka",
+    shortLabel: "Webová platforma",
     kind: "obsah",
     form: "online",
     runs: 1,
-    unitsPerRun: 50,
-    unitLabel: "záložka",
+    // Celá platforma = 1 osvětová akce (SPpŽP: jeden web = jedna akce bez
+    // ohledu na počet záložek). Eviduje se jako jeden výstup (URL platformy).
+    unitsPerRun: 1,
+    unitLabel: "platforma",
     scope: "Min. 50 webových záložek tříděných do 8 sekcí",
     topics: ["dekarbonizace"],
     sdpKind: "weby-webove-zalozky",
@@ -183,6 +201,8 @@ export const ZPP_OUTPUTS = [
   {
     id: "webinar-dekarbonizace",
     code: "4.1.3.2",
+    themes: ["4.1.3"],
+    methods: "Prezentace expertů, Q&A sekce, breakout rooms, diskusní metody s reflexí vlastních předpokladů a kritickým přehodnocením postojů k dekarbonizaci, peer-to-peer učení",
     label: "Série webinářů k dekarbonizaci a spravedlivé transformaci",
     shortLabel: "Webinář k dekarbonizaci",
     kind: "akce",
@@ -201,6 +221,8 @@ export const ZPP_OUTPUTS = [
   {
     id: "workshop-scenarioveho-planovani",
     code: "4.1.3.3",
+    themes: ["4.1.3"],
+    methods: "Facilitované diskuse, brainstorming, visioning, situační metody, týmové řešení problémů, expertní diskuse, networking",
     label: "Workshopy scénářového plánování",
     shortLabel: "Workshop scénářového plánování",
     kind: "akce",
@@ -218,6 +240,8 @@ export const ZPP_OUTPUTS = [
   {
     id: "world-cafe-workshop",
     code: "4.1.3.4",
+    themes: ["4.1.3"],
+    methods: "Facilitované diskuse, brainstorming, týmové řešení problémů, expertní diskuse, networking",
     label: "World café sessions",
     shortLabel: "World café workshop",
     kind: "akce",
@@ -238,6 +262,8 @@ export const ZPP_OUTPUTS = [
   {
     id: "podcast",
     code: "4.1.0.1",
+    themes: ["4.1.2", "4.1.3"],
+    methods: "Rozhovory s experty, narativní vysvětlování, výzvy ke generování vlastního obsahu posluchači",
     label: "Podcastová série",
     shortLabel: "Díl podcastu",
     kind: "obsah",
@@ -255,6 +281,8 @@ export const ZPP_OUTPUTS = [
   {
     id: "zive-nahravani-podcastu",
     code: "4.1.0.2",
+    themes: ["4.1.2", "4.1.3"],
+    methods: "Rozhovory s experty, Q&A, narativní vysvětlování, živé nahrávání, crowdsourcing",
     label: "Podcastová série naživo",
     shortLabel: "Živé nahrávání podcastu",
     kind: "akce",
@@ -273,13 +301,16 @@ export const ZPP_OUTPUTS = [
   {
     id: "kratkodoby-kurz",
     code: "4.1.0.3",
+    themes: ["4.1.5", "4.1.3"],
+    methods: "Přednášky a diskuse, týmová práce, projektové učení, evokační a reflexní aktivity, peer to peer učení, plánování přenosu poznatků do praxe",
     label: "Kurz ochrany klimatu",
     shortLabel: "Kurz ochrany klimatu",
     kind: "akce",
     form: "prezencni",
     runs: 2,
-    // Celý dvoudenní kurz = jedna akce v AMOS = 1 akce v 510 172.
+    // Celý dvoudenní kurz = jedna akce v AMOS = 1 akce v 510 172 (k datu konce).
     unitsPerRun: 1,
+    multiDay: true,
     unitLabel: "kurz",
     scope: "dvoudenní kurz (14 hodin vzdělávání)",
     topics: ["prakticke-kompetence", "dekarbonizace"],
@@ -290,15 +321,17 @@ export const ZPP_OUTPUTS = [
   {
     id: "dlouhodoby-kurz",
     code: "4.1.0.4",
+    themes: ["4.1.5", "4.1.2", "4.1.3"],
+    methods: "Přednášky a diskuse s experty, týmová práce, projektové učení, peer to peer učení, evokační a reflexní aktivity, testování přenosu poznatků do praxe",
     label: "Akademie ochrany klimatu",
     shortLabel: "Akademie ochrany klimatu",
     kind: "akce",
     form: "prezencni",
     runs: 2,
     // Celý běh Akademie (10 setkání) = jedna akce v AMOS (přihlašuje se na celý
-    // kurz). Do 510 172 se započítá až po uzavření běhu na stránce Plnění.
+    // kurz). Do 510 172 se započítá k datu konce, tj. až skončí.
     unitsPerRun: 1,
-    manualCompletion: true,
+    multiDay: true,
     unitLabel: "běh kurzu",
     scope: "dlouhodobý kurz o 10 setkáních (130 hodin vzdělávání)",
     topics: ["prakticke-kompetence", "regulatorni-prostredi", "dekarbonizace"],
@@ -312,6 +345,38 @@ export const ZPP_OUTPUTS = [
 export const INDICATOR_TARGETS = {
   akce510172: 33, // Počet osvětových akcí – musí sedět se součtem runs výše
   osoby525105: 897, // Počet osob ovlivněných intervencí CŽU (vč. 200 z Discordu)
+} as const;
+
+// Všechny indikátory povinné k naplnění dle ZPP. "amos" = počítá AMOS,
+// "rucne" = plní se mimo AMOS, na stránce Indikátory je jen informace.
+export const INDICATORS = [
+  { code: "510 105", name: "Počet podporovaných organizací v CŽU", target: 2, unit: "organizace", source: "rucne", note: "Příjemce a partner projektu. Naplněno vydáním právního aktu, vykázáno v 1. ZoR." },
+  { code: "510 172", name: "Počet osvětových akcí", target: 33, unit: "akce", source: "amos", note: "" },
+  { code: "521 005", name: "Počet vytvořených produktů CŽU", target: 1, unit: "produkt", source: "rucne", note: "Soubor příkladů dobré praxe (14 příkladů) – evidence mimo AMOS, vykazuje se po schválení produktu." },
+  { code: "525 105", name: "Počet osob ovlivněných intervencí CŽU", target: 897, unit: "osoby", source: "amos", note: "" },
+] as const;
+
+// Údaje o projektu pro přílohy ZoR (Soupiska 510 172, Přehled účastníků 525 105).
+export const PROJECT_REPORTING = {
+  recipient: "Otevřená data o klimatu, z.ú.",
+  // Číslo KA v číselníku vzoru Soupisky (list "KA témata").
+  keyActivityCode: "KA_4_1",
+  // Přesné texty témat podaktivity z číselníku vzoru Soupisky.
+  themeLabels: {
+    "4.1.2": "4.1.2 Zvyšování povědomí o utváření regulatorního prostředí a zvyšování povědomí o přípravě a schvalování legislativy v oblasti klimatu a energetiky ",
+    "4.1.3": "4.1.3 Zvyšování povědomí o dekarbonizaci a spravedlivé transformaci ",
+    "4.1.5": "4.1.5 Aktivity zaměřené na praktické kompetence, dovednosti a schopnosti občanů pro udržitelné jednání ",
+  } as Record<string, string>,
+} as const;
+
+// Harmonogram zpráv o realizaci (sledovaná období). 1. ZoR končí 31. 8. 2026,
+// další období mají 6 měsíců (do konce února / srpna), poslední končí koncem
+// projektu. Z toho se počítají předvolby období a „Pořadové číslo ZoR".
+export const ZOR_SCHEDULE = {
+  projectStart: "2026-04-01",
+  firstPeriodEnd: "2026-08-31",
+  periodMonths: 6,
+  projectEnd: "2028-12-31",
 } as const;
 
 // RSS feed podcastu – z něj se načítá délka dílu (itunes:duration).

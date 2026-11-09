@@ -11,7 +11,7 @@
 //    průběžně, bez ohledu na to, zda je série, do které akce patří, uzavřená.
 
 import type { ZppOutputConfig } from "@/config/projekt";
-import { getOutput, needsManualCompletion, OUTPUTS, seriesRunKey } from "./zpp";
+import { eventCountDate, getOutput, needsManualCompletion, OUTPUTS, seriesRunKey } from "./zpp";
 import { nameKey } from "./utils";
 import type {
   AgeCategory,
@@ -120,8 +120,10 @@ interface Unit {
 function collectUnits(data: ReportingData, asOf: string): Unit[] {
   const units: Unit[] = [];
   for (const e of data.events) {
-    if (e.date > asOf) continue;
-    units.push({ outputId: e.eventType, run: e.seriesRun ?? 1, date: e.date, event: e });
+    // Vícedenní akce se započítá až k datu konce; bez konce se zatím nepočítá.
+    const date = eventCountDate(e);
+    if (!date || date > asOf) continue;
+    units.push({ outputId: e.eventType, run: e.seriesRun ?? 1, date, event: e });
   }
   for (const item of data.outputItems) {
     if (item.date > asOf) continue;

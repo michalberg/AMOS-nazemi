@@ -13,6 +13,10 @@ const nextConfig = {
   // je v server chunku jedna kopie = jedna instance pro registraci i render.
   experimental: {
     serverComponentsExternalPackages: ["firebase-admin"],
+    // Vzory příloh ZoR (xlsx) čte server z disku – musí být součástí buildu.
+    outputFileTracingIncludes: {
+      "/admin/zor/**": ["./src/templates/zor/**"],
+    },
   },
 };
 

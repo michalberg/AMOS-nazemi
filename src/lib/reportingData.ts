@@ -4,6 +4,7 @@ import { listAllRegistrations } from "./registrations";
 import { listOutputItems } from "./outputs";
 import { listCommunitySnapshots, listSeriesRuns } from "./plneni";
 import type { ReportingData } from "./reporting";
+import { zorPeriods } from "./zpp";
 
 // Načte vše potřebné pro indikátory, SDP a kontrolu před ZoR (jen akce OP JAK).
 export async function loadReportingData(): Promise<ReportingData> {
@@ -24,8 +25,15 @@ export function todayIso(): string {
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
+// Bez parametrů = aktuální sledované období ZoR (od jeho začátku do dneška).
+// Parametr od= prázdný (od=) = od začátku projektu.
 export function parsePeriod(params: { od?: string; do?: string }): { from: string | null; to: string } {
-  const to = params.do && ISO.test(params.do) ? params.do : todayIso();
+  const today = todayIso();
+  if (params.od === undefined && params.do === undefined) {
+    const current = zorPeriods().find((p) => today >= p.from && today <= p.to);
+    return { from: current?.from ?? null, to: today };
+  }
+  const to = params.do && ISO.test(params.do) ? params.do : today;
   const from = params.od && ISO.test(params.od) && params.od <= to ? params.od : null;
   return { from, to };
 }

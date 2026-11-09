@@ -116,6 +116,11 @@ export function formatEventDate(event: EventDoc): string {
     month: "long",
     year: "numeric",
   });
+  if (event.endDate && event.endDate !== event.date) {
+    const e = new Date(`${event.endDate}T00:00:00`);
+    const konec = e.toLocaleDateString("cs-CZ", { day: "numeric", month: "long", year: "numeric" });
+    return `${capitalize(datum)} – ${konec}, začátek ${event.startTime}`;
+  }
   const cas = event.endTime
     ? `${event.startTime} – ${event.endTime}`
     : `od ${event.startTime}`;
@@ -129,7 +134,11 @@ function capitalize(s: string): string {
 // Kompaktní formát "11.6.2026 14:00–18:00, místo" pro prezenční listinu
 export function formatDateTimePlace(event: EventDoc): string {
   const d = new Date(`${event.date}T00:00:00`);
-  const datum = `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+  let datum = `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+  if (event.endDate && event.endDate !== event.date) {
+    const e = new Date(`${event.endDate}T00:00:00`);
+    datum += `–${e.getDate()}.${e.getMonth() + 1}.${e.getFullYear()}`;
+  }
   const cas = event.endTime ? `${event.startTime}–${event.endTime}` : event.startTime;
   return `${datum} ${cas}, ${event.location}`;
 }

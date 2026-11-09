@@ -22,6 +22,7 @@ export default async function PlneniPage() {
   const data = await loadReportingData();
   const { outputs, akce } = buildPlneni(data, today);
   const runsTarget = totalRunsTarget();
+  const totalPct = Math.min(100, Math.round((akce.length / INDICATOR_TARGETS.akce510172) * 100));
 
   return (
     <div className="space-y-8">
@@ -37,9 +38,15 @@ export default async function PlneniPage() {
       </div>
 
       <div className="rounded-xl bg-white p-5 shadow-sm">
+        <div className="mb-2 h-3 w-full rounded-full bg-black/10">
+          <div
+            className={`h-3 rounded-full ${progressColor(totalPct)}`}
+            style={{ width: `${totalPct}%` }}
+          />
+        </div>
         <p className="text-sm text-ink">
           Započítaných osvětových akcí (510 172) k dnešku:{" "}
-          <strong className="text-dark">{akce.length}</strong> z {INDICATOR_TARGETS.akce510172}
+          <strong className="text-dark">{akce.length}</strong> z {INDICATOR_TARGETS.akce510172} ({totalPct} %)
           {runsTarget !== INDICATOR_TARGETS.akce510172 ? (
             <span className="ml-2 text-amber-700">
               Pozor: součet četností v konfiguraci ({runsTarget}) nesedí s cílovou hodnotou.
@@ -111,7 +118,9 @@ function OutputCard({
         </div>
       ) : (
         <p className="mt-3 text-xs text-muted">
-          Samostatné akce – každá se do 510 172 započítá automaticky k datu konání.
+          {o.multiDay
+            ? "Vícedenní akce – každá se do 510 172 započítá automaticky k datu konce (po skončení)."
+            : "Samostatné akce – každá se do 510 172 započítá automaticky k datu konání."}
         </p>
       )}
     </section>

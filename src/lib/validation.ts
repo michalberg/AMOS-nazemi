@@ -76,6 +76,10 @@ export const eventSchema = z.object({
     .trim()
     .regex(/^[a-z0-9-]+$/, "Slug smí obsahovat jen malá písmena, číslice a pomlčky."),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Neplatné datum."),
+  endDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Neplatné datum konce.")
+    .optional(),
   startTime: z.string().regex(/^\d{2}:\d{2}$/, "Neplatný čas začátku."),
   endTime: z
     .string()
@@ -106,6 +110,12 @@ export const eventSchema = z.object({
 });
 
 export type EventFormValues = z.infer<typeof eventSchema>;
+
+// Datum konce vícedenní akce nesmí být před začátkem.
+export const eventSchemaRefined = eventSchema.refine((v) => !v.endDate || v.endDate >= v.date, {
+  message: "Datum konce musí být stejné nebo pozdější než datum začátku.",
+  path: ["endDate"],
+});
 
 export const outputItemSchema = z.object({
   seriesType: z.enum(OUTPUT_SERIES_TYPES as [OutputSeriesType, ...OutputSeriesType[]]),

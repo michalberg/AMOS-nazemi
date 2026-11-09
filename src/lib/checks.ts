@@ -45,7 +45,16 @@ export function buildChecks(
     const base = { area: "Akce", subject: e.name, date: e.date, href };
     const regs = byEvent.get(e.id) ?? [];
 
-    if (o) {
+    if (o?.multiDay && !e.endDate) {
+      issues.push({
+        ...base,
+        severity: "varovani",
+        title: "Chybí datum konce vícedenní akce",
+        detail: "Vícedenní akce se do 510 172 započítá až k datu konce. Doplňte ho u akce.",
+      });
+    }
+
+    if (o && !o.multiDay) {
       const minutes = eventDurationMinutes(e);
       if (minutes === null && o.durationMinutes) {
         issues.push({
@@ -110,7 +119,7 @@ export function buildChecks(
           ...base,
           severity: "varovani",
           title: "Není zadán počet podpisů na prezenční listině",
-          detail: `V AMOS je ${regs.length} účastníků. Zadejte počet podpisů u akce, ať jde ověřit soulad (ŘO u mapování našel 18 vs. 19).`,
+          detail: `V AMOS je ${regs.length} účastníků. Zadejte počet podpisů u akce, ať jde ověřit soulad s prezenční listinou.`,
         });
       } else if (e.signedCount !== regs.length) {
         issues.push({

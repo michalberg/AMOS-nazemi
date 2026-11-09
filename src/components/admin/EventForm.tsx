@@ -52,6 +52,8 @@ export default function EventForm({
   const output = getOutput(eventType);
   const duration = eventDurationMinutes({ startTime, endTime });
   const durationCheck = output && duration !== null ? checkDuration(output, duration) : null;
+  const isWebinar = output?.sdpKind === "webinare";
+  const [confirmTouched, setConfirmTouched] = useState(isEdit);
   const formMismatch =
     output && output.form !== "hybridni" && (output.form === "online") !== isOnline;
 
@@ -89,7 +91,14 @@ export default function EventForm({
             <select
               name="eventType"
               value={eventType}
-              onChange={(e) => setEventType(e.target.value as EventType)}
+              onChange={(e) => {
+                const next = e.target.value as EventType;
+                setEventType(next);
+                // U nové akce s neupraveným textem přepnout výchozí e-mail (webinář = věta o záznamu).
+                if (!confirmTouched && confirmRef.current) {
+                  confirmRef.current.value = defaultConfirmationEmail(getOutput(next)?.sdpKind === "webinare");
+                }
+              }}
               className={inputClass}
             >
               {EVENT_TYPES.map((t) => {
@@ -117,7 +126,7 @@ export default function EventForm({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Datum *" error={state.fieldErrors?.date}>
+          <Field label={output?.multiDay ? "Datum začátku *" : "Datum *"} error={state.fieldErrors?.date}>
             <input type="date" name="date" defaultValue={event?.date} required className={inputClass} />
           </Field>
           <Field label="Začátek *" error={state.fieldErrors?.startTime}>
@@ -140,6 +149,15 @@ export default function EventForm({
             />
           </Field>
         </div>
+        {output?.multiDay ? (
+          <Field
+            label="Datum konce (poslední den akce)"
+            error={state.fieldErrors?.endDate}
+            hint="Vícedenní akce se do indikátoru 510 172 započítá až k tomuto datu, tj. po skončení."
+          >
+            <input type="date" name="endDate" defaultValue={event?.endDate ?? ""} className={inputClass} />
+          </Field>
+        ) : null}
         {output?.durationMinutes ? (
           <p
             className={`-mt-2 text-xs ${durationCheck && durationCheck !== "ok" ? "text-amber-700" : "text-muted"}`}
@@ -333,10 +351,11 @@ export default function EventForm({
             ref={confirmRef}
             name="confirmationEmailText"
             rows={5}
-            defaultValue={event?.confirmationEmailText ?? defaultConfirmationEmail()}
+            defaultValue={event?.confirmationEmailText ?? defaultConfirmationEmail(isWebinar)}
+            onChange={() => setConfirmTouched(true)}
             className={inputClass}
           />
-          <DefaultBtn onClick={() => confirmRef.current && (confirmRef.current.value = defaultConfirmationEmail())} />
+          <DefaultBtn onClick={() => confirmRef.current && (confirmRef.current.value = defaultConfirmationEmail(isWebinar))} />
         </Field>
         <Field label="Text e-mailu pro náhradníky" error={state.fieldErrors?.substituteEmailText}>
           <textarea

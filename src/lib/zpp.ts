@@ -1,7 +1,7 @@
 // Pomocné funkce nad výstupy projektu (src/config/projekt.ts). Bez
 // "server-only" – používají je i klientské formuláře.
 
-import { ZPP_OUTPUTS, type ZppOutputConfig } from "@/config/projekt";
+import { ZOR_SCHEDULE, ZPP_OUTPUTS, type ZppOutputConfig } from "@/config/projekt";
 import type { EventDoc } from "./types";
 
 export const OUTPUTS: readonly ZppOutputConfig[] = ZPP_OUTPUTS;
@@ -16,11 +16,10 @@ export function getOutput(id: string): ZppOutputConfig | undefined {
 // jako 1 akce až po ručním uzavření. Ručně se uzavírá i komunita (Discord) –
 // nemá jednotlivé akce, započítá se jako realizovaná k datu, které se zadá.
 export function needsManualCompletion(o: ZppOutputConfig): boolean {
-  return o.unitsPerRun > 1 || o.kind !== "akce" || !!o.manualCompletion;
+  return o.unitsPerRun > 1 || o.kind !== "akce";
 }
 
-// Akce s více běhy (např. 2 × 6 webinářů, 2 běhy Akademie) – u akce se vybírá
-// číslo běhu, ke kterému patří.
+// Akce s více běhy série (např. 2 × 6 webinářů) – u akce se vybírá číslo běhu.
 export function hasMultipleSeriesRuns(o: ZppOutputConfig): boolean {
   return o.runs > 1 && needsManualCompletion(o);
 }
@@ -32,6 +31,56 @@ export function outputDisplayName(o: ZppOutputConfig): string {
 
 export function totalRunsTarget(): number {
   return OUTPUTS.reduce((s, o) => s + o.runs, 0);
+}
+
+// Datum, ke kterému se samostatná akce započítá do 510 172: u vícedenní akce
+// datum konce (až skončí), jinak den konání. null = vícedenní akce bez konce.
+export function eventCountDate(e: Pick<EventDoc, "eventType" | "date" | "endDate">): string | null {
+  const o = getOutput(e.eventType);
+  if (o?.multiDay) return e.endDate ?? null;
+  return e.date;
+}
+
+// ---------- sledovaná období ZoR ----------
+
+export interface ZorPeriod {
+  number: number; // pořadové číslo ZoR
+  from: string;
+  to: string;
+}
+
+function lastDayOfMonth(y: number, m: number): string {
+  const d = new Date(Date.UTC(y, m, 0)); // m = 1..12 → den 0 dalšího měsíce
+  return d.toISOString().slice(0, 10);
+}
+
+export function zorPeriods(): ZorPeriod[] {
+  const { projectStart, firstPeriodEnd, periodMonths, projectEnd } = ZOR_SCHEDULE;
+  const periods: ZorPeriod[] = [{ number: 1, from: projectStart, to: firstPeriodEnd }];
+  let [y, m] = firstPeriodEnd.split("-").map(Number);
+  while (periods[periods.length - 1].to < projectEnd) {
+    const prevTo = periods[periods.length - 1].to;
+    const fromDate = new Date(`${prevTo}T12:00:00Z`);
+    fromDate.setUTCDate(fromDate.getUTCDate() + 1);
+    m += periodMonths;
+    while (m > 12) {
+      m -= 12;
+      y += 1;
+    }
+    const to = lastDayOfMonth(y, m);
+    periods.push({
+      number: periods.length + 1,
+      from: fromDate.toISOString().slice(0, 10),
+      to: to < projectEnd ? to : projectEnd,
+    });
+  }
+  return periods;
+}
+
+// Pořadové číslo ZoR, do jejíhož sledovaného období datum spadá.
+export function zorNumberForDate(date: string): number | null {
+  const p = zorPeriods().find((x) => date >= x.from && date <= x.to);
+  return p ? p.number : null;
 }
 
 export function seriesRunKey(outputId: string, run: number): string {

@@ -67,7 +67,8 @@ export interface EventDoc {
   slug: string;
   name: string;
   eventType: EventType;
-  date: string; // ISO datum akce, YYYY-MM-DD
+  date: string; // ISO datum akce, YYYY-MM-DD (u vícedenní akce první den)
+  endDate?: string; // YYYY-MM-DD – poslední den vícedenní akce (kurz, Akademie)
   startTime: string; // HH:mm
   endTime?: string; // HH:mm (volitelné)
   location: string;

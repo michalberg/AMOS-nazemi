@@ -91,8 +91,14 @@ export const ATTENDANCE_EMAIL_TEXT =
 
 // Výchozí texty automatických e-mailů. Používají zástupný text {nazev_akce},
 // který se při odeslání nahradí skutečným názvem akce (viz applyEmailTokens).
-export function defaultConfirmationEmail(): string {
-  return `Děkujeme za vaše přihlášení na akci ${EVENT_NAME_TOKEN}. Podrobné informace o přístupu na akci zašleme několik dní před začátkem.
+// Kanál se záznamy webinářů – zmínka v potvrzovacím e-mailu u webinářů.
+export const WEBINAR_RECORDINGS_URL = "https://www.youtube.com/@faktaoklimatu/videos";
+
+export function defaultConfirmationEmail(isWebinar = false): string {
+  const recording = isWebinar
+    ? `\n\nZáznam webináře bude po jeho skončení k dispozici na našem YouTube kanálu: ${WEBINAR_RECORDINGS_URL}`
+    : "";
+  return `Děkujeme za vaše přihlášení na akci ${EVENT_NAME_TOKEN}. Podrobné informace o přístupu na akci zašleme před začátkem akce.${recording}
 
 Pokud se nebudete moci zúčastnit, dejte nám prosím co nejdříve vědět – odhlásit se můžete jedním kliknutím na odkaz na konci tohoto e-mailu, ať můžeme uvolnit místo náhradníkům.
 

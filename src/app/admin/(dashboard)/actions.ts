@@ -28,7 +28,7 @@ import {
   updateOutputItem,
 } from "@/lib/outputs";
 import { fetchOutputMetadata } from "@/lib/outputMetadata";
-import { eventSchema, outputItemSchema, parseBulkRows } from "@/lib/validation";
+import { eventSchema, eventSchemaRefined, outputItemSchema, parseBulkRows } from "@/lib/validation";
 import {
   OUTPUT_SERIES_LABELS,
   type AgeCategory,
@@ -53,11 +53,12 @@ export interface EventFormState {
 }
 
 function parseEventForm(formData: FormData) {
-  return eventSchema.safeParse({
+  return eventSchemaRefined.safeParse({
     name: formData.get("name"),
     eventType: formData.get("eventType"),
     slug: formData.get("slug"),
     date: formData.get("date"),
+    endDate: String(formData.get("endDate") ?? "").trim() || undefined,
     startTime: formData.get("startTime"),
     endTime: formData.get("endTime") || "",
     location: formData.get("location"),
@@ -87,6 +88,7 @@ function toEventData(v: ReturnType<typeof eventSchema.parse>) {
     eventType: v.eventType as EventType,
     slug: v.slug,
     date: v.date,
+    endDate: output?.multiDay ? v.endDate : undefined,
     startTime: v.startTime,
     endTime: v.endTime || undefined,
     location: v.location,

@@ -37,9 +37,12 @@ Pro více informací napište na michal.berg@faktaoklimatu.cz.
   s možností stažení do Excelu.
 - Podklady pro povinné vykazování v ISKP21+ (Specifické datové položky) za
   zvolené období – přehled i tiskový dokument ke Zprávě o realizaci.
-- Kontrola před Zprávou o realizaci – upozorní na nesoulady, které řídicí orgán
-  vytýká (délka a forma akce vs. ZPP, počty na prezenční listině, chybějící
-  kontakty, rozsah dílů podcastu, neuzavřené série).
+- Kontrola před Zprávou o realizaci – upozorní na nesoulady (délka a forma akce
+  vs. ZPP, počty na prezenční listině, chybějící kontakty, rozsah dílů,
+  neuzavřené série) a vygeneruje povinné přílohy ZoR vyplněné do oficiálních
+  vzorů: Soupisku k plnění indikátoru 510 172 a Přehled účastníků 525 105.
+- Sledovaná období ZoR se počítají z harmonogramu v konfiguraci a nabízejí se
+  jako předvolby u indikátorů, SDP i kontroly.
 - Upozornění na dění v systému (nové registrace) do týmového Slacku.
 
 ## Co je potřeba a orientační náklady
@@ -165,8 +168,11 @@ Pomocný lokální skript `deploy.sh` (mimo git) obaluje secrets / rules / push.
 - `communitySnapshots/{id}` – ručně zadávaný počet členů komunity (Discord) k datu.
 
 Výstupy projektu (čísla dle ZPP, četnosti, počty dílů v sérii, rozsah, forma,
-mapování na SDP) jsou v jediném konfiguračním souboru `src/config/projekt.ts` –
-při nasazení pro jiný projekt se mění jen ten.
+metody, vícedenní akce, mapování na SDP), indikátory, údaje pro přílohy ZoR a
+harmonogram sledovaných období jsou v jediném konfiguračním souboru
+`src/config/projekt.ts` – při nasazení pro jiný projekt se mění jen ten.
+Vzory příloh ZoR (xlsx) jsou v `src/templates/zor/` a vyplňují se přímo v XML
+(`src/lib/zorPrilohy.ts`), aby zůstaly zachované číselníky a vzorce.
 - `rateLimits/{bucket:ip}` – čítač rate limitu (fixed window).
 
 Status **účastník / náhradník** se určuje atomicky ve Firestore transakci

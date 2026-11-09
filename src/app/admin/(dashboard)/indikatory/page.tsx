@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { INDICATOR_TARGETS } from "@/config/projekt";
+import { INDICATOR_TARGETS, INDICATORS } from "@/config/projekt";
 import { loadReportingData, parsePeriod } from "@/lib/reportingData";
 import { buildPeriodIndicators } from "@/lib/reporting";
 import { OUTPUTS } from "@/lib/zpp";
@@ -85,6 +85,19 @@ export default async function IndicatorsPage({
           hasPeriod={!!from}
           note={`Unikátní osoby z akcí v AMOS; přírůstek = osoby, které se poprvé zúčastnily v období. Všech účastí celkem: ${ind.participationsCumulative}.`}
         />
+      </section>
+
+      <section className="grid gap-3 md:grid-cols-2">
+        {INDICATORS.filter((i) => i.source === "rucne").map((i) => (
+          <div key={i.code} className="rounded-xl bg-white p-5 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-wide text-accent">{i.code}</p>
+            <p className="text-sm font-semibold text-dark">{i.name}</p>
+            <p className="mt-1 text-xs text-ink">
+              Cílová hodnota: {i.target} ({i.unit})
+            </p>
+            <p className="mt-1 text-xs text-muted">{i.note}</p>
+          </div>
+        ))}
       </section>
 
       {community ? (
