@@ -384,9 +384,17 @@ export async function sendTestEmailAction(_prev: TestEmailState): Promise<TestEm
         : `Spojení s e-mailovým serverem selhalo: ${(err as Error).message?.split("\n")[0]}`,
     };
   }
+  // Zkušební e-mail jde přihlášenému adminovi a dalším adresám z EMAIL_TEST_RECIPIENTS.
+  const recipients = Array.from(
+    new Set(
+      [user.email, ...(process.env.EMAIL_TEST_RECIPIENTS ?? "").split(",")]
+        .map((a) => a.trim().toLowerCase())
+        .filter(Boolean)
+    )
+  );
   try {
     await sendEmail({
-      to: user.email,
+      to: recipients.join(", "),
       subject: "Zkušební e-mail z přihlašovacího systému",
       text:
         "Tento e-mail potvrzuje, že odesílání z přihlašovacího systému funguje.\n\n" +
@@ -397,7 +405,7 @@ export async function sendTestEmailAction(_prev: TestEmailState): Promise<TestEm
     console.error("Zkušební e-mail selhal:", err);
     return { ok: false, message: `Přihlášení proběhlo, ale odeslání selhalo: ${(err as Error).message?.split("\n")[0]}` };
   }
-  return { ok: true, message: `Přihlášení funguje a zkušební e-mail byl odeslán na ${user.email}.` };
+  return { ok: true, message: `Přihlášení funguje a zkušební e-mail byl odeslán na ${recipients.join(", ")}.` };
 }
 
 // --- Docházka z reportu (Zoom) ---

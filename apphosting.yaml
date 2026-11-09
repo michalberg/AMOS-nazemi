@@ -42,6 +42,10 @@ env:
   - variable: ADMIN_NOTIFY_EMAIL
     value: michal.berg@faktaoklimatu.cz
     availability: [RUNTIME]
+  # Další příjemci zkušebního e-mailu z tlačítka „Otestovat odesílání" (čárkou oddělené).
+  - variable: EMAIL_TEST_RECIPIENTS
+    value: sylva.vesela@faktaoklimatu.cz
+    availability: [RUNTIME]
 
   # ---- SMTP (Google Workspace) – necitlivé, heslo je secret níže ----
   - variable: SMTP_HOST

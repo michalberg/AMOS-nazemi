@@ -13,7 +13,7 @@ export default function TestEmailButton() {
     <div className="rounded-xl bg-white p-6 shadow-sm">
       <h2 className="font-bold text-dark">Kontrola odesílání e-mailů</h2>
       <p className="mt-1 text-sm text-muted">
-        Před hromadným e-mailem ověřte, že odesílání funguje. Zkušební e-mail přijde na vaši adresu.
+        Před hromadným e-mailem ověřte, že odesílání funguje. Zkušební e-mail přijde na vaši adresu a na adresy nastavené v systému.
       </p>
       {state.message ? (
         <p
