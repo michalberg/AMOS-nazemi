@@ -55,7 +55,7 @@ export async function GET(req: Request) {
       p.firstOutputCode,
       newKeys.has(p.key) ? "ano" : "",
       p.eventNames.join(" | "),
-      String(p.eventIds.length),
+      String(p.eventNames.length),
     ]
       .map(csvCell)
       .join(";")

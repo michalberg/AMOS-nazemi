@@ -44,6 +44,9 @@ Pro více informací napište na michal.berg@faktaoklimatu.cz.
 - Evidence příkladů dobré praxe (produkt, indikátor 521 005) – jeden příklad na
   výstup ZPP: stav, vlastník, odkazy, ZoR odevzdání a připomínky ŘO, s podklady
   ze systému (základní údaje a informace o realizaci výstupu) ke zkopírování.
+- Registrační formulář online komunity (Discord) na `/klimadiscord` – sbírá
+  jméno, e-mail a věkovou kategorii pro vykazování a pak přesměruje na pozvánku
+  na Discord server (`communitySignup.inviteUrl` v konfiguraci).
 - Sledovaná období ZoR se počítají z harmonogramu v konfiguraci a nabízejí se
   jako předvolby u indikátorů, SDP i kontroly.
 - Upozornění na dění v systému (nové registrace) do týmového Slacku.
@@ -170,6 +173,9 @@ Pomocný lokální skript `deploy.sh` (mimo git) obaluje secrets / rules / push.
   uzavřená série se počítá jako 1 akce do indikátoru 510 172 a do SDP RgŠ27–29.
 - `communitySnapshots/{id}` – ručně zadávaný počet členů komunity (Discord) k datu.
 - `goodPractices/{outputId}` – evidence příkladů dobré praxe (stav, vlastník, odkazy).
+- `communityMembers/{id}` – členové online komunity registrovaní formulářem
+  `/klimadiscord` (jméno, e-mail, věková kategorie, jméno na Discordu, souhlas
+  s newsletterem); počítají se do indikátoru osob k datu registrace.
 
 - `rateLimits/{bucket:ip}` – čítač rate limitu (fixed window).
 
@@ -283,6 +289,9 @@ Na co dát pozor:
 - **Vzory příloh ZoR** (`src/templates/zor/`) jsou vzory výzvy 02_24_038. Pokud
   ŘO vydá novou verzi, nahraďte soubory a ověřte mapování sloupců v
   `src/lib/zorPrilohy.ts`.
+- **Registrace do komunity `/klimadiscord`** je specifická pro tento projekt
+  (Discord komunita). Jiné organizace ji nemají – u výstupu komunity vynechají
+  `communitySignup` a stránka pak vrací 404.
 - **Jiná výzva nebo aktivita** (jiné indikátory, SDP nebo vzory) vyžaduje
   úpravy kódu, nejen konfigurace.
 

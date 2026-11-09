@@ -16,6 +16,11 @@ export function getOutput(id: string): ZppOutputConfig | undefined {
   return byId.get(id);
 }
 
+// Výstup komunity s veřejným registračním formulářem (/klimadiscord), pokud je.
+export function communitySignupOutput(): ZppOutputConfig | undefined {
+  return OUTPUTS.find((o) => o.kind === "komunita" && o.communitySignup);
+}
+
 // Série = výstup tvořený více dílčími akcemi/díly, který se do 510 172 počítá
 // jako 1 akce až po ručním uzavření. Ručně se uzavírá i komunita (Discord) –
 // nemá jednotlivé akce, započítá se jako realizovaná k datu, které se zadá.

@@ -30,22 +30,21 @@ export default async function IndicatorsPage({
   // alespoň jedné akce daného výstupu (osoba může být u více výstupů).
   const personsByOutput = new Map<string, number>();
   for (const p of ind.personsCumulative) {
-    const outs = new Set(p.eventIds.map((id) => eventById.get(id)?.eventType).filter(Boolean));
-    for (const o of Array.from(outs)) personsByOutput.set(o as string, (personsByOutput.get(o as string) ?? 0) + 1);
+    for (const o of p.outputIds) personsByOutput.set(o, (personsByOutput.get(o) ?? 0) + 1);
   }
 
   // Tabulka účastníků s filtrem (typ akce, konkrétní akce, opakovaní)
   let people = ind.personsCumulative;
   if (activeTypes.length) {
     people = people.filter((p) =>
-      p.eventIds.some((id) => activeTypes.includes(eventById.get(id)?.eventType ?? ""))
+      p.outputIds.some((o) => activeTypes.includes(o))
     );
   }
   if (activeEventIds.length) {
     people = people.filter((p) => p.eventIds.some((id) => activeEventIds.includes(id)));
   }
-  const duplicatesCount = people.filter((p) => p.eventIds.length > 1).length;
-  if (duplicatesOnly) people = people.filter((p) => p.eventIds.length > 1);
+  const duplicatesCount = people.filter((p) => p.eventNames.length > 1).length;
+  if (duplicatesOnly) people = people.filter((p) => p.eventNames.length > 1);
 
   const community = ind.community[0];
   const gpCount = (status: string) =>
@@ -85,7 +84,7 @@ export default async function IndicatorsPage({
           cumulative={ind.personsCumulative.length}
           target={indicator("osoby").target}
           hasPeriod={!!from}
-          note={`Unikátní osoby z akcí v AMOS; přírůstek = osoby, které se poprvé zúčastnily v období. Všech účastí celkem: ${ind.participationsCumulative}.`}
+          note={`Unikátní osoby z akcí v AMOS a z registrací do komunity; přírůstek = osoby, které se poprvé zúčastnily v období. Všech účastí celkem: ${ind.participationsCumulative}.`}
         />
       </section>
 
@@ -139,9 +138,10 @@ export default async function IndicatorsPage({
             ) : null}
           </p>
           <p className="mt-1 text-xs text-muted">
-            Členové komunity nejsou v AMOS evidováni jménem, proto nejsou v počtu osob{" "}
-            {indicator("osoby").code} výše. Cíl {indicator("osoby").target} osob s nimi počítá (
-            {community.output.participantsTarget} osob).
+            {community.output.communitySignup?.countIn525105
+              ? `Členové registrovaní formulářem (${personsByOutput.get(community.output.id) ?? 0}) se počítají do osob ${indicator("osoby").code} výše. Počet členů výše je ruční stav ze serveru.`
+              : `Členové komunity nejsou v AMOS evidováni jménem, proto nejsou v počtu osob ${indicator("osoby").code} výše.`}{" "}
+            Cíl {indicator("osoby").target} osob s nimi počítá ({community.output.participantsTarget} osob).
           </p>
         </section>
       ) : null}
@@ -187,7 +187,9 @@ export default async function IndicatorsPage({
           Osoby podle výstupů
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {OUTPUTS.filter((o) => o.kind === "akce" && o.participantsTarget).map((o) => {
+          {OUTPUTS.filter(
+            (o) => o.participantsTarget && (o.kind === "akce" || o.communitySignup?.countIn525105)
+          ).map((o) => {
             const count = personsByOutput.get(o.id) ?? 0;
             const target = o.participantsTarget ?? 0;
             const pct = target ? Math.min(100, Math.round((count / target) * 100)) : 0;
@@ -246,7 +248,7 @@ export default async function IndicatorsPage({
                   <tr
                     key={p.key}
                     className={`border-b border-black/5 align-top last:border-0 ${
-                      p.eventIds.length > 1 ? "bg-accent/5" : ""
+                      p.eventNames.length > 1 ? "bg-accent/5" : ""
                     }`}
                   >
                     <td className="px-4 py-2">

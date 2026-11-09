@@ -79,6 +79,10 @@ export const NEWSLETTER_CONSENT_TEXT = ORGANIZATION.texts.newsletterConsent;
 export const NEWSLETTER_GDPR_TEXT =
   "Zaškrtnutím souhlasu pro newsletter souhlasím se zpracováním osobních údajů jméno, příjmení, emailová adresa pro účely zasílání newsletteru.";
 
+// GDPR text registrace do online komunity (formulář /klimadiscord).
+export const COMMUNITY_GDPR_TEXT =
+  "Odesláním tohoto formuláře beru na vědomí, že mé osobní údaje (jméno, příjmení, e-mail, věková skupina a případně uživatelské jméno na Discordu) jsou zpracovávány MŠMT a příjemcem dotace pro účely evidence členů komunity, doložení realizace, monitorování, kontroly a evaluace projektu spolufinancovaného Evropskou unií v rámci OP JAK. Osobní údaje jsou zpracovávány v souladu s Nařízením (EU) 2016/679 (GDPR).";
+
 // GDPR text na prezenční listině (s úvodní hvězdičkou)
 export const ATTENDANCE_GDPR_TEXT =
   "Beru na vědomí, že mé osobní údaje uvedené v této prezenční listině jsou zpracovávány MŠMT a příjemcem dotace výhradně pro účely doložení realizace, monitorování a kontroly projektu spolufinancovaného Evropskou unií. Osobní údaje jsou zpracovávány v souladu s Nařízením (EU) 2016/679 (GDPR)";

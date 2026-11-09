@@ -34,6 +34,12 @@ export function validateConfig(): string[] {
     if (o.sdpKind === "jine" && !o.sdpKindOther) problems.push(`${where}: sdpKind "jine" potřebuje sdpKindOther.`);
     if (o.channel === "jine" && !o.channelOther) problems.push(`${where}: channel "jine" potřebuje channelOther.`);
     if (o.themes.length === 0) problems.push(`${where}: chybí téma podaktivity (themes).`);
+    if (o.communitySignup && o.kind !== "komunita") {
+      problems.push(`${where}: communitySignup jde nastavit jen u komunity.`);
+    }
+    if (o.communitySignup?.inviteUrl && !/^https:\/\//.test(o.communitySignup.inviteUrl)) {
+      problems.push(`${where}: communitySignup.inviteUrl musí začínat https://.`);
+    }
     for (const t of o.themes) {
       if (!PROJECT_REPORTING.themeLabels[t]) {
         problems.push(`${where}: téma podaktivity "${t}" chybí v PROJECT_REPORTING.themeLabels.`);
@@ -41,6 +47,9 @@ export function validateConfig(): string[] {
     }
   }
   if (!outputs.some((o) => o.kind === "akce")) problems.push("Projekt musí mít aspoň jeden výstup typu akce.");
+  if (outputs.filter((o) => o.communitySignup).length > 1) {
+    problems.push("Registrační formulář komunity (communitySignup) může mít jen jeden výstup.");
+  }
 
   // Indikátory
   for (const role of ["organizace", "akce", "produkt", "osoby"] as const) {

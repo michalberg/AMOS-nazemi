@@ -16,6 +16,7 @@ import { nameKey } from "./utils";
 import type {
   AgeCategory,
   AgeTargetGroup,
+  CommunityMemberDoc,
   CommunitySnapshotDoc,
   EventDoc,
   GoodPracticeDoc,
@@ -31,6 +32,12 @@ export interface ReportingData {
   seriesRuns: SeriesRunDoc[];
   snapshots: CommunitySnapshotDoc[];
   goodPractices?: GoodPracticeDoc[];
+  communityMembers?: CommunityMemberDoc[];
+}
+
+// Datum (YYYY-MM-DD, pražský čas) z epoch ms.
+export function pragueDate(ms: number): string {
+  return new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" });
 }
 
 // ---------- osoby ----------
@@ -253,6 +260,7 @@ export interface PersonRow {
   ageCategory: AgeCategory;
   firstDate: string; // první účast v projektu
   firstOutputCode: string; // číslo výstupu ZPP, na kterém se účast dokládá
+  outputIds: string[]; // výstupy ZPP, kterých se osoba účastnila
   eventIds: string[]; // všechny akce, kterých se osoba zúčastnila (k datu „do")
   eventNames: string[];
 }
@@ -286,27 +294,57 @@ export function buildPersons(data: ReportingData, asOf: string): { persons: Pers
     .filter((x): x is { r: RegistrationDoc; e: EventDoc } => !!x.e && x.e.date <= asOf)
     .sort((a, b) => a.e.date.localeCompare(b.e.date) || a.e.startTime.localeCompare(b.e.startTime));
 
-  for (const { r, e } of regs) {
+  // Členové komunity registrovaní formulářem (pokud se dle konfigurace
+  // počítají do 525 105) – účast k datu registrace.
+  type Participation = {
+    date: string;
+    sort: string;
+    outputId: string;
+    eventId?: string;
+    name: string;
+    person: Pick<RegistrationDoc, "firstName" | "lastName" | "email" | "ageCategory">;
+  };
+  const items: Participation[] = regs.map(({ r, e }) => ({
+    date: e.date,
+    sort: `${e.date} ${e.startTime}`,
+    outputId: e.eventType,
+    eventId: e.id,
+    name: e.name,
+    person: r,
+  }));
+  for (const m of data.communityMembers ?? []) {
+    const output = getOutput(m.outputId);
+    if (!output?.communitySignup?.countIn525105) continue;
+    const date = pragueDate(m.createdAt);
+    if (date > asOf) continue;
+    items.push({ date, sort: `${date} 99:99`, outputId: m.outputId, name: output.label, person: m });
+  }
+  items.sort((a, b) => a.sort.localeCompare(b.sort));
+
+  for (const it of items) {
     participations++;
-    const key = personKey(r);
+    const key = personKey(it.person);
     const existing = byPerson.get(key);
     if (existing) {
-      if (!existing.eventIds.includes(e.id)) {
-        existing.eventIds.push(e.id);
-        existing.eventNames.push(e.name);
+      if (!existing.outputIds.includes(it.outputId)) existing.outputIds.push(it.outputId);
+      if (it.eventId ? !existing.eventIds.includes(it.eventId) : !existing.eventNames.includes(it.name)) {
+        if (it.eventId) existing.eventIds.push(it.eventId);
+        existing.eventNames.push(it.name);
       }
       continue;
     }
+    const r = it.person;
     byPerson.set(key, {
       key,
       firstName: r.firstName,
       lastName: r.lastName,
       email: r.email,
       ageCategory: r.ageCategory,
-      firstDate: e.date,
-      firstOutputCode: getOutput(e.eventType)?.code ?? "",
-      eventIds: [e.id],
-      eventNames: [e.name],
+      firstDate: it.date,
+      firstOutputCode: getOutput(it.outputId)?.code ?? "",
+      outputIds: [it.outputId],
+      eventIds: it.eventId ? [it.eventId] : [],
+      eventNames: [it.name],
     });
   }
   const persons = Array.from(byPerson.values()).sort(

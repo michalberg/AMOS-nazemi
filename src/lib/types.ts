@@ -268,6 +268,20 @@ export interface SeriesRunDoc {
   createdAt: number;
 }
 
+// Člen online komunity registrovaný přes veřejný formulář (/klimadiscord).
+export interface CommunityMemberDoc {
+  id: string;
+  outputId: string; // id výstupu (kind "komunita") z config/projekt.ts
+  firstName: string;
+  lastName: string;
+  email: string;
+  ageCategory: AgeCategory;
+  discordName?: string; // uživatelské jméno na Discordu – pro spárování moderátory
+  newsletterConsent: boolean;
+  utm?: Utm;
+  createdAt: number; // epoch ms – datum registrace = první účast pro 525 105
+}
+
 // Stav počtu členů online komunity (Discord) k datu – zadává se ručně.
 export interface CommunitySnapshotDoc {
   id: string;

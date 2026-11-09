@@ -65,6 +65,7 @@ export default async function PlneniPage() {
             today={today}
             snapshots={data.snapshots}
             gp={data.goodPractices?.find((g) => g.outputId === p.output.id)}
+            registered={(data.communityMembers ?? []).filter((m) => m.outputId === p.output.id).length}
           />
         ))}
       </div>
@@ -77,11 +78,13 @@ function OutputCard({
   today,
   snapshots,
   gp,
+  registered,
 }: {
   p: OutputPlneni;
   today: string;
   snapshots: { id: string; outputId: string; date: string; count: number; note?: string }[];
   gp?: GoodPracticeDoc;
+  registered: number;
 }) {
   const o = p.output;
   const manual = needsManualCompletion(o);
@@ -117,7 +120,12 @@ function OutputCard({
           </div>
         </div>
       ) : (
-        <CommunityBlock p={p} today={today} snapshots={snapshots.filter((s) => s.outputId === o.id)} />
+        <CommunityBlock
+          p={p}
+          today={today}
+          snapshots={snapshots.filter((s) => s.outputId === o.id)}
+          registered={registered}
+        />
       )}
 
       {manual ? (
@@ -251,10 +259,12 @@ function CommunityBlock({
   p,
   today,
   snapshots,
+  registered,
 }: {
   p: OutputPlneni;
   today: string;
   snapshots: { id: string; date: string; count: number; note?: string }[];
+  registered: number;
 }) {
   const target = p.output.memberTarget ?? 0;
   const count = p.community?.count ?? 0;
@@ -273,6 +283,26 @@ function CommunityBlock({
           <div className={`h-2 rounded-full ${progressColor(pct)}`} style={{ width: `${pct}%` }} />
         </div>
       </div>
+
+      {p.output.communitySignup ? (
+        <p className="text-xs text-ink">
+          Registrovaných přes formulář{" "}
+          <a href="/klimadiscord" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+            /klimadiscord
+          </a>
+          : <strong className="text-dark">{registered}</strong>
+          {p.output.communitySignup.inviteUrl ? null : (
+            <span className="text-amber-700">
+              {" "}
+              · chybí pozvánka na Discord v konfiguraci – registrovaným ji pošlete ručně podle CSV
+            </span>
+          )}{" "}
+          ·{" "}
+          <a href="/admin/plneni/komunita/csv" className="text-accent hover:underline">
+            stáhnout seznam (CSV)
+          </a>
+        </p>
+      ) : null}
 
       <form action={addCommunitySnapshotAction} className="flex flex-wrap items-end gap-2 text-sm">
         <input type="hidden" name="outputId" value={p.output.id} />

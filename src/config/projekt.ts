@@ -68,6 +68,15 @@ export interface ZppOutputConfig {
   urlHint?: string;
   reachPlatforms?: readonly string[];
   metadata?: { parser: "fakta-explainer" } | { parser: "2050-podcast"; rssUrl: string };
+  // Jen u komunity: veřejný registrační formulář na /klimadiscord. Specifické
+  // pro tento projekt (Discord komunita) – jiné organizace ho nemají a pole
+  // vynechají; bez něj stránka /klimadiscord neexistuje (404).
+  communitySignup?: {
+    title: string; // název komunity na stránce formuláře
+    intro: string; // úvodní text formuláře
+    inviteUrl: string | null; // pozvánka na Discord server – po odeslání se na ni přesměruje
+    countIn525105: boolean; // registrovaní členové se počítají do indikátoru osob
+  };
   defaultAgeTargetGroup: AgeTargetGroup; // výchozí OPJAK_RgŠ29 u nové akce/dílu
   participantsTarget?: number; // rozpad cíle 525 105 dle žádosti (unikátní osoby)
   memberTarget?: number; // u komunity: plánovaný počet členů
@@ -161,6 +170,14 @@ export const ZPP_OUTPUTS = [
     sdpKind: "profily-socialni-site",
     channel: "jine",
     channelOther: "Discord komunita",
+    communitySignup: {
+      title: "Klimadiscord",
+      intro:
+        "Online komunita pro diskusi o klimatické a energetické politice. Před vstupem na Discord server prosíme o krátkou registraci – údaje potřebujeme pro vykazování projektu, který komunitu financuje.",
+      // TODO: doplnit pozvánku na Discord server (https://discord.gg/…)
+      inviteUrl: null,
+      countIn525105: true,
+    },
     defaultAgeTargetGroup: "mladez",
     participantsTarget: 200,
     memberTarget: 200,
