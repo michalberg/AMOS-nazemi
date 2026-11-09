@@ -1,6 +1,6 @@
-# Amos – administrační a přihlašovací systém OP JAK
+# AMOS – administrační a přihlašovací systém OP JAK
 
-Amos je webová aplikace pro organizaci vzdělávacích akcí a osvětového obsahu
+AMOS je webová aplikace pro organizaci vzdělávacích akcí a osvětového obsahu
 v rámci projektu **Dekarbonizujeme Česko: od kvalitních informací ke kvalitní
 diskusi** (reg. č. CZ.02.02.05/00/24_038/0016419, OP JAK).
 
