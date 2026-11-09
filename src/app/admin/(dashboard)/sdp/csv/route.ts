@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { listEvents } from "@/lib/events";
+import { listOpjakEvents } from "@/lib/events";
 import { listOutputItems } from "@/lib/outputs";
 import { buildSdpReport, formatIskpNumber, type SdpRow } from "@/lib/sdp";
 
@@ -30,7 +30,7 @@ export async function GET() {
     return NextResponse.json({ error: "Nepřihlášeno." }, { status: 401 });
   }
 
-  const [events, outputs] = await Promise.all([listEvents(), listOutputItems()]);
+  const [events, outputs] = await Promise.all([listOpjakEvents(), listOutputItems()]);
   const report = buildSdpReport(events, outputs);
 
   const header = ["Kód", "Číselník", "Číslo", "Text", "Poznámka"];

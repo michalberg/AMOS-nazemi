@@ -1,4 +1,4 @@
-import { listEvents } from "@/lib/events";
+import { listOpjakEvents } from "@/lib/events";
 import { listOutputItems } from "@/lib/outputs";
 import { buildSdpReport, formatIskpNumber, type SdpRow } from "@/lib/sdp";
 import DocumentForm from "./DocumentForm";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "SDP (ISKP21+) – Administrace" };
 
 export default async function SdpPage() {
-  const [events, outputs] = await Promise.all([listEvents(), listOutputItems()]);
+  const [events, outputs] = await Promise.all([listOpjakEvents(), listOutputItems()]);
   const report = buildSdpReport(events, outputs);
 
   return (

@@ -14,6 +14,13 @@ export async function listEvents(): Promise<EventDoc[]> {
   return snap.docs.map((d) => mapEvent(d.id, d.data()));
 }
 
+// Akce vykazované v rámci OP JAK (indikátory, SDP). Chybějící příznak
+// isOpjak = ano (starší akce před zavedením příznaku), stejně jako ve formuláři.
+export async function listOpjakEvents(): Promise<EventDoc[]> {
+  const events = await listEvents();
+  return events.filter((e) => e.isOpjak !== false);
+}
+
 export async function getEventById(id: string): Promise<EventDoc | null> {
   const doc = await adminDb.collection(COLLECTION).doc(id).get();
   return doc.exists ? mapEvent(doc.id, doc.data()!) : null;

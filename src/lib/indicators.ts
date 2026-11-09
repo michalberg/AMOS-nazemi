@@ -1,6 +1,6 @@
 import "server-only";
 import { listAllRegistrations } from "./registrations";
-import { listEvents } from "./events";
+import { listOpjakEvents } from "./events";
 import { nameKey } from "./utils";
 import type { EventDoc, RegistrationDoc } from "./types";
 
@@ -44,11 +44,12 @@ export interface IndicatorsData {
 }
 
 export async function getIndicators(filter?: IndicatorsFilter): Promise<IndicatorsData> {
-  const [regs, events] = await Promise.all([listAllRegistrations(), listEvents()]);
+  // Jen akce OP JAK – účastníci akcí mimo projekt se do indikátorů nepočítají.
+  const [regs, events] = await Promise.all([listAllRegistrations(), listOpjakEvents()]);
   const nameById = new Map(events.map((e) => [e.id, e.name]));
   const typeById = new Map(events.map((e) => [e.id, e.eventType]));
 
-  const allActive = regs.filter((r) => r.status === "participant");
+  const allActive = regs.filter((r) => r.status === "participant" && nameById.has(r.eventId));
 
   // typeStats vždy z celku – nezávislé na filtru
   const eventsByType = new Map<string, number>();

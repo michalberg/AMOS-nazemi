@@ -1,4 +1,4 @@
-import { listEvents } from "@/lib/events";
+import { listOpjakEvents } from "@/lib/events";
 import { listOutputItems } from "@/lib/outputs";
 import { PROJECT_NAME, PROJECT_REG_NUMBER } from "@/lib/constants";
 import {
@@ -70,7 +70,7 @@ export default async function SdpDocumentPage({
   const asOf = searchParams.asOf || todayIso();
   const periodStart = searchParams.periodStart || undefined;
 
-  const [allEvents, allOutputs] = await Promise.all([listEvents(), listOutputItems()]);
+  const [allEvents, allOutputs] = await Promise.all([listOpjakEvents(), listOutputItems()]);
 
   const events = filterByAsOfDate(allEvents, asOf);
   const outputs = filterByAsOfDate(allOutputs, asOf);
