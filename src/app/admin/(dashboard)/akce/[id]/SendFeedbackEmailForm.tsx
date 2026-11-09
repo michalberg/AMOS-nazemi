@@ -27,7 +27,11 @@ export default function SendFeedbackEmailForm({
 
       {state.ok ? (
         <div className="mt-3 space-y-2">
-          <p className="rounded-lg bg-green-50 p-3 text-sm text-green-800">
+          <p
+            className={`rounded-lg p-3 text-sm ${
+              state.failed && state.failed.length > 0 ? "bg-amber-50 text-amber-900" : "bg-green-50 text-green-800"
+            }`}
+          >
             Dotazník odeslán {state.sent} účastníkům.
             {state.failed && state.failed.length > 0
               ? ` ${state.failed.length} e-mail${state.failed.length === 1 ? " se nepodařilo odeslat" : "y se nepodařilo odeslat"}.`

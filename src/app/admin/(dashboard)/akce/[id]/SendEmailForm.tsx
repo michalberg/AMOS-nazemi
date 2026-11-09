@@ -23,10 +23,29 @@ export default function SendEmailForm({
       </p>
 
       {state.ok ? (
-        <p className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-800">
-          E-mail odeslán {state.sent} příjemcům.
-          {state.skipped ? ` Přeskočeno bez e-mailu: ${state.skipped}.` : ""}
-        </p>
+        <div className="mt-3 space-y-2">
+          <p
+            className={`rounded-lg p-3 text-sm ${
+              state.failed && state.failed.length > 0 ? "bg-amber-50 text-amber-900" : "bg-green-50 text-green-800"
+            }`}
+          >
+            E-mail odeslán {state.sent} příjemcům.
+            {state.failed && state.failed.length > 0
+              ? ` Neodesláno: ${state.failed.length}.`
+              : null}
+            {state.skipped ? ` Přeskočeno bez e-mailu: ${state.skipped}.` : ""}
+          </p>
+          {state.failed && state.failed.length > 0 ? (
+            <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+              <p className="font-medium">Neodeslané adresy:</p>
+              <ul className="mt-1 list-inside list-disc">
+                {state.failed.map((email) => (
+                  <li key={email}>{email}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
       ) : null}
       {state.error ? (
         <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{state.error}</p>

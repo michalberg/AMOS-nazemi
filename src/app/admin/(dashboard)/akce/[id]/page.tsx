@@ -8,6 +8,7 @@ import ParticipantsTable from "./ParticipantsTable";
 import AttendanceUpload from "./AttendanceUpload";
 import BulkAddForm from "./BulkAddForm";
 import SendEmailForm from "./SendEmailForm";
+import TestEmailButton from "./TestEmailButton";
 import SendFeedbackEmailForm from "./SendFeedbackEmailForm";
 import DeleteEventButton from "./DeleteEventButton";
 import {
@@ -168,6 +169,7 @@ export default async function EventDetailPage({
 
       <BulkAddForm eventId={event.id} />
 
+      <TestEmailButton />
       <SendEmailForm eventId={event.id} defaultSubject={`Informace k akci ${event.name}`} />
 
       <SendFeedbackEmailForm

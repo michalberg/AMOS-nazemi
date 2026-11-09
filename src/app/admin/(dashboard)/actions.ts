@@ -19,7 +19,7 @@ import {
   updateRegistration,
 } from "@/lib/registrations";
 import { parseZoomReport } from "@/lib/zoomReport";
-import { sendEmail } from "@/lib/email";
+import { sendEmail, sendEmailsSequentially, verifyEmailSetup, isEmailAuthError } from "@/lib/email";
 import { applyEmailTokens, FEEDBACK_LINK_TOKEN } from "@/lib/constants";
 import {
   createOutputItem,
@@ -322,20 +322,14 @@ export async function sendBulkEmailAction(
   const recipients = withEmail.filter((r) => r.email.trim());
 
   const bodyWithName = applyEmailTokens(body, event.name);
-  let sent = 0;
-  for (const r of recipients) {
+  const messages = recipients.map((r) => {
     const cancelLine = includeCancel
       ? `\n\nNemůžete se zúčastnit? Zrušte prosím svou účast zde: ${baseUrl}/zrusit/${r.cancelToken}`
       : "";
-    try {
-      await sendEmail({ to: r.email, subject, text: bodyWithName + cancelLine });
-      sent++;
-    } catch (err) {
-      console.error("Hromadný e-mail selhal pro", r.email, err);
-    }
-  }
-
-  return { ok: true, sent, skipped };
+    return { to: r.email, subject, text: bodyWithName + cancelLine };
+  });
+  const { sent, failed, authError } = await sendEmailsSequentially(messages, "Hromadný e-mail");
+  return { ok: true, sent, skipped, failed, error: authError };
 }
 
 export async function sendFeedbackEmailAction(
@@ -362,18 +356,48 @@ export async function sendFeedbackEmailAction(
   const finalSubject = applyEmailTokens(subject, event.name);
   const finalBody = applyEmailTokens(body, event.name).split(FEEDBACK_LINK_TOKEN).join(feedbackUrl);
 
-  let sent = 0;
-  const failed: string[] = [];
-  for (const r of recipients) {
-    try {
-      await sendEmail({ to: r.email, subject: finalSubject, text: finalBody });
-      sent++;
-    } catch (err) {
-      console.error("Dotazník zpětné vazby selhal pro", r.email, err);
-      failed.push(r.email);
-    }
+  const { sent, failed, authError } = await sendEmailsSequentially(
+    recipients.map((r) => ({ to: r.email, subject: finalSubject, text: finalBody })),
+    "Dotazník zpětné vazby"
+  );
+  return { ok: true, sent, skipped, failed, error: authError };
+}
+
+// --- Test odesílání e-mailů ---
+
+export interface TestEmailState {
+  ok: boolean;
+  message?: string;
+}
+
+/** Ověří přihlášení k SMTP a pošle zkušební e-mail přihlášenému adminovi. */
+export async function sendTestEmailAction(_prev: TestEmailState): Promise<TestEmailState> {
+  const user = await requireAdmin();
+  try {
+    await verifyEmailSetup();
+  } catch (err) {
+    console.error("Test SMTP přihlášení selhal:", err);
+    return {
+      ok: false,
+      message: isEmailAuthError(err)
+        ? "Přihlášení k odesílací schránce selhalo – heslo aplikace (SMTP_PASS) je neplatné nebo zrušené."
+        : `Spojení s e-mailovým serverem selhalo: ${(err as Error).message?.split("\n")[0]}`,
+    };
   }
-  return { ok: true, sent, skipped, failed };
+  try {
+    await sendEmail({
+      to: user.email,
+      subject: "Zkušební e-mail z přihlašovacího systému",
+      text:
+        "Tento e-mail potvrzuje, že odesílání z přihlašovacího systému funguje.\n\n" +
+        `Odesílatel: ${process.env.SMTP_FROM ?? process.env.SMTP_USER}\n` +
+        `Čas: ${new Date().toLocaleString("cs-CZ", { timeZone: "Europe/Prague" })}`,
+    });
+  } catch (err) {
+    console.error("Zkušební e-mail selhal:", err);
+    return { ok: false, message: `Přihlášení proběhlo, ale odeslání selhalo: ${(err as Error).message?.split("\n")[0]}` };
+  }
+  return { ok: true, message: `Přihlášení funguje a zkušební e-mail byl odeslán na ${user.email}.` };
 }
 
 // --- Docházka z reportu (Zoom) ---
