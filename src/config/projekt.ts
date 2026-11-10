@@ -436,15 +436,27 @@ export const PROJECT_REPORTING = {
   } as Record<string, string>,
 } as const;
 
-// Harmonogram zpráv o realizaci (sledovaná období). 1. ZoR končí 31. 8. 2026,
-// další období mají 6 měsíců (do konce února / srpna), poslední končí koncem
-// projektu. Z toho se počítají předvolby období a „Pořadové číslo ZoR".
-export const ZOR_SCHEDULE = {
+// Harmonogram zpráv o realizaci (sledovaná období). Zadává se začátek
+// projektu, délka období v měsících a konec projektu; období se z toho
+// dopočítají (každé končí posledním dnem měsíce, poslední končí koncem
+// projektu). Z toho se počítají předvolby období a „Pořadové číslo ZoR".
+export interface ZorScheduleConfig {
+  projectStart: string; // YYYY-MM-DD
+  periodMonths: number;
+  projectEnd: string; // YYYY-MM-DD
+  // Nepovinné: konec 1. období, pokud je jiný než periodMonths od začátku
+  // (např. kratší první období, aby další končila v únoru a srpnu).
+  firstPeriodEnd?: string;
+}
+
+export const ZOR_SCHEDULE: ZorScheduleConfig = {
   projectStart: "2026-04-01",
-  firstPeriodEnd: "2026-08-31",
   periodMonths: 6,
   projectEnd: "2028-12-31",
-} as const;
+  // 1. ZoR projektu Fakt o klimatu končí 31. 8. 2026 (5 měsíců), další období
+  // pak vždy po 6 měsících do konce února a srpna.
+  firstPeriodEnd: "2026-08-31",
+};
 
 // Nabídka zdrojů dat pro dosah dílů (RgŠ30) – formulář je napovídá, aby se
 // zdroje v podkladech k ZoR jmenovaly jednotně.

@@ -64,9 +64,11 @@ export function validateConfig(): string[] {
 
   // Harmonogram ZoR
   const { projectStart, firstPeriodEnd, periodMonths, projectEnd } = ZOR_SCHEDULE;
-  if (![projectStart, firstPeriodEnd, projectEnd].every((d) => ISO.test(d))) {
+  if (![projectStart, projectEnd].every((d) => ISO.test(d)) || (firstPeriodEnd !== undefined && !ISO.test(firstPeriodEnd))) {
     problems.push("ZOR_SCHEDULE: data musí být ve formátu YYYY-MM-DD.");
-  } else if (!(projectStart < firstPeriodEnd && firstPeriodEnd <= projectEnd)) {
+  } else if (!(projectStart < projectEnd)) {
+    problems.push("ZOR_SCHEDULE: musí platit projectStart < projectEnd.");
+  } else if (firstPeriodEnd !== undefined && !(projectStart < firstPeriodEnd && firstPeriodEnd <= projectEnd)) {
     problems.push("ZOR_SCHEDULE: musí platit projectStart < firstPeriodEnd ≤ projectEnd.");
   }
   if (!Number.isInteger(periodMonths) || periodMonths < 1) problems.push("ZOR_SCHEDULE: periodMonths musí být ≥ 1.");

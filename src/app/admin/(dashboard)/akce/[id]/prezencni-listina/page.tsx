@@ -89,7 +89,7 @@ export default async function AttendanceSheetPage({
         .sheet .meta th { background: #D6E4F0; width: 30%; text-align: left; font-weight: 700; }
         .sheet .meta td, .sheet .meta th { padding: 2px 5px; }
         .sheet .rows td { height: 48px; }
-        .sheet .age { font-size: 8.5px; line-height: 1.2; }
+        .sheet .age { font-size: 8.5px; line-height: 1.2; white-space: nowrap; }
       `}</style>
 
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -138,12 +138,16 @@ export default async function AttendanceSheetPage({
                 (HŮLKOVÝM PÍSMEM)
               </th>
               {blank ? (
-                <th style={{ width: "30%" }}>
+                <th style={{ width: "36%" }}>
                   E-mail *<br />
                   (ČITELNĚ)
                 </th>
               ) : null}
-              <th style={{ width: blank ? "18%" : "22%" }}>Věk (ZAŠKRTNĚTE)</th>
+              <th style={{ width: blank ? "12%" : "22%" }}>
+                Věk
+                {blank ? <br /> : " "}
+                (ZAŠKRTNĚTE)
+              </th>
               <th style={{ width: blank ? "24%" : "42%" }}>Podpis</th>
             </tr>
           </thead>

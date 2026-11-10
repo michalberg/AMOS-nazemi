@@ -63,8 +63,20 @@ function lastDayOfMonth(y: number, m: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function zorPeriods(): ZorPeriod[] {
+// Konec 1. sledovaného období: z konfigurace, jinak poslední den měsíce
+// po periodMonths měsících od začátku projektu (start 1. 4. + 6 → 30. 9.).
+export function firstZorPeriodEnd(): string {
   const { projectStart, firstPeriodEnd, periodMonths, projectEnd } = ZOR_SCHEDULE;
+  if (firstPeriodEnd) return firstPeriodEnd;
+  const [sy, sm] = projectStart.split("-").map(Number);
+  const total = sm - 1 + periodMonths; // měsíce od ledna roku začátku
+  const end = lastDayOfMonth(sy + Math.floor((total - 1) / 12), ((total - 1) % 12) + 1);
+  return end < projectEnd ? end : projectEnd;
+}
+
+export function zorPeriods(): ZorPeriod[] {
+  const { projectStart, periodMonths, projectEnd } = ZOR_SCHEDULE;
+  const firstPeriodEnd = firstZorPeriodEnd();
   const periods: ZorPeriod[] = [{ number: 1, from: projectStart, to: firstPeriodEnd }];
   let [y, m] = firstPeriodEnd.split("-").map(Number);
   while (periods[periods.length - 1].to < projectEnd) {
