@@ -14,7 +14,8 @@ Přehled uživatelsky viditelných změn v systému. Řazeno od nejnovějších.
 - **Harmonogram ZoR**: stačí zadat začátek projektu a délku období, konec
   prvního období je nepovinný.
 - **README** přepsané pro nové uživatele: základní pojmy, popis sekcí, jak se
-  počítají čísla do ZoR, postup práce, co je potřeba zřídit a návod nasazení.
+  počítají čísla do ZoR, postup práce a návod nasazení pro jinou organizaci,
+  který začíná seznamem toho, co je potřeba mít nebo zřídit.
 
 ## 2026-11-09
 

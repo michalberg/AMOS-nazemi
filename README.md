@@ -148,7 +148,15 @@ kontrola hlásí, a stáhnou se obě přílohy. Čísla indikátorů se přepí�
 stránky Indikátory a SDP ze stránky SDP (tiskový dokument odpovídá struktuře
 v ISKP21+).
 
-## Co je potřeba mít nebo zřídit
+## Nasazení pro jinou organizaci
+
+AMOS je připravený pro organizace ve **stejné výzvě OP JAK 02_24_038, aktivitě
+4.1**. Pravidla indikátorů, číselníky SDP RgŠ27–30 a vzory příloh ZoR jsou dané
+výzvou a zůstávají v kódu. Vše, co je specifické pro organizaci a projekt, je
+ve dvou konfiguračních souborech. Jiná výzva nebo aktivita (jiné indikátory,
+SDP nebo vzory) vyžaduje úpravy kódu.
+
+### Co je potřeba mít nebo zřídit
 
 Než se AMOS zprovozní, je potřeba mít připravené následující věci. Většinu
 z nich organizace obvykle už má, nově se zakládá hlavně Firebase projekt.
@@ -196,21 +204,13 @@ z nich organizace obvykle už má, nově se zakládá hlavně Firebase projekt.
 **Pro toho, kdo nasazuje:** počítač s Node.js 20, git a Firebase CLI
 (`npm i -g firebase-tools`).
 
-## Nasazení pro jinou organizaci
+### Postup
 
-AMOS je připravený pro organizace ve **stejné výzvě OP JAK 02_24_038, aktivitě
-4.1**. Pravidla indikátorů, číselníky SDP RgŠ27–30 a vzory příloh ZoR jsou dané
-výzvou a zůstávají v kódu. Vše, co je specifické pro organizaci a projekt, je
-ve dvou konfiguračních souborech. Jiná výzva nebo aktivita (jiné indikátory,
-SDP nebo vzory) vyžaduje úpravy kódu.
-
-Nejdřív si připravte vše ze seznamu v oddílu
-[Co je potřeba mít nebo zřídit](#co-je-potřeba-mít-nebo-zřídit). Doporučený
-postup je pak udělat fork repozitáře a konfiguraci vyplnit podle vlastní
-žádosti o podporu a rozhodnutí. Dobře to jde i s Claude Code: stačí mu předat
+Když je vše připravené, doporučený postup je udělat fork repozitáře
+a konfiguraci vyplnit podle vlastní žádosti o podporu a rozhodnutí. Dobře to jde i s Claude Code: stačí mu předat
 dokumenty projektu (žádost, ZPP, rozhodnutí) a požádat o vyplnění obou souborů.
 
-### 1. Konfigurace organizace a projektu
+#### 1. Konfigurace organizace a projektu
 
 **`src/config/organizace.ts`** obsahuje název organizace a právnické osoby
 (příjemce), správce osobních údajů, web a GDPR stránku, adresu AMOS, doménu
@@ -235,7 +235,7 @@ cílové hodnotě indikátoru akcí, texty u variant „Jiné“, témata podakt
 harmonogram ZoR, URL a nastavení registrace komunity. Chyba zastaví build se
 seznamem problémů, takže se nemůže projevit až chybnými čísly v ZoR.
 
-### 2. Firebase projekt
+#### 2. Firebase projekt
 
 1. V [konzoli Firebase](https://console.firebase.google.com) založte projekt
    a přepněte ho na plán **Blaze**.
@@ -260,7 +260,7 @@ seznamem problémů, takže se nemůže projevit až chybnými čísly v ZoR.
    nastavte záznamy z průvodce (A záznam na IP App Hostingu, TXT a CNAME pro
    certifikát).
 
-### 3. Proměnné prostředí a tajné hodnoty
+#### 3. Proměnné prostředí a tajné hodnoty
 
 V `apphosting.yaml` přepište necitlivé hodnoty: `NEXT_PUBLIC_BASE_URL`,
 `NEXT_PUBLIC_FIREBASE_*` z kroku 4, `ADMIN_ALLOWED_DOMAIN`, `ADMIN_NOTIFY_EMAIL`,
@@ -283,7 +283,7 @@ V `deploy.sh` přepište název Firebase projektu. Skript obaluje nastavení
 secretů (`./deploy.sh secrets`), nasazení pravidel (`./deploy.sh rules`)
 a push (`./deploy.sh push`).
 
-### 4. První nasazení a ověření
+#### 4. První nasazení a ověření
 
 Po pushi do `main` se spustí build. Pokud se po přidání secretů build nespustí,
 lze rollout vynutit:
