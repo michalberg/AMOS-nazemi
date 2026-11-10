@@ -15,7 +15,8 @@ export default async function SdpDocumentPage({
 }: {
   searchParams: { od?: string; do?: string };
 }) {
-  const { from, to } = parsePeriod(searchParams);
+  // SDP se vykazují kumulativně – výchozí období je od začátku projektu do dneška.
+  const { from, to } = parsePeriod(searchParams, { defaultFromStart: true });
   const data = await loadReportingData();
   const report = buildSdpReport(data, to);
   const prev = from ? buildSdpReport(data, dayBefore(from)) : null;

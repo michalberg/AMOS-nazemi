@@ -30,11 +30,16 @@ export function todayIso(): string {
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-// Bez parametrů = aktuální sledované období ZoR (od jeho začátku do dneška).
-// Parametr od= prázdný (od=) = od začátku projektu.
-export function parsePeriod(params: { od?: string; do?: string }): { from: string | null; to: string } {
+// Bez parametrů = aktuální sledované období ZoR (od jeho začátku do dneška),
+// s volbou defaultFromStart = od začátku projektu do dneška (SDP se vykazují
+// kumulativně). Parametr od= prázdný (od=) = od začátku projektu.
+export function parsePeriod(
+  params: { od?: string; do?: string },
+  options: { defaultFromStart?: boolean } = {}
+): { from: string | null; to: string } {
   const today = todayIso();
   if (params.od === undefined && params.do === undefined) {
+    if (options.defaultFromStart) return { from: null, to: today };
     const current = zorPeriods().find((p) => today >= p.from && today <= p.to);
     return { from: current?.from ?? null, to: today };
   }

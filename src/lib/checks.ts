@@ -12,11 +12,23 @@ import {
   needsManualCompletion,
   zorNumberForDate,
 } from "./zpp";
-import { buildPersons, buildPlneni, participantsByEvent, outputReachTotal, type ReportingData } from "./reporting";
+import { buildPlneni, participantsByEvent, outputReachTotal, personKey, pragueDate, type ReportingData } from "./reporting";
 import { nameKey } from "./utils";
 import { GOOD_PRACTICE_STATUS_LABELS } from "./types";
 
 export type IssueSeverity = "chyba" | "varovani";
+
+// Záznam osoby pro rychlou opravu duplicity (registrace na akci nebo do komunity).
+export interface DuplicateRecord {
+  kind: "registrace" | "komunita";
+  id: string;
+  eventId?: string;
+  label: string;
+  date: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+}
 
 export interface Issue {
   severity: IssueSeverity;
@@ -26,6 +38,7 @@ export interface Issue {
   subject: string; // název akce/dílu
   date?: string;
   href?: string;
+  duplicates?: DuplicateRecord[];
 }
 
 // today = dnešní datum; u akcí od dneška dál se nekontrolují účastníci ani
@@ -115,7 +128,7 @@ export function buildChecks(
         ...base,
         severity: "chyba",
         title: "Akce nemá žádné účastníky",
-        detail: "Doplňte účastníky z prezenční listiny / reportu docházky, jinak chybí v 525 105 a SDP.",
+        detail: "Doplňte účastníky z prezenční listiny / reportu docházky (například ze Zoomu), jinak chybí v 525 105 a SDP.",
       });
       continue;
     }
@@ -141,7 +154,7 @@ export function buildChecks(
         ...base,
         severity: "varovani",
         title: "Nezpracovaná docházka z online akce",
-        detail: "Účastníci jsou zatím jen přihlášení. ŘO chce u webinářů doložit skutečnou účast (report docházky / printscreen s identifikací).",
+        detail: "Účastníci jsou zatím jen přihlášení. ŘO chce u webinářů doložit skutečnou účast (report docházky, například ze Zoomu / printscreen s identifikací).",
       });
     }
 
@@ -245,14 +258,6 @@ export function buildChecks(
     const gp = data.goodPractices?.find((g) => g.outputId === o.id);
     const status = gp?.status ?? "nezahajeno";
     const base = { area: "Příklad dobré praxe", subject: `${o.code} ${o.label}`, href: `/admin/plneni/pdp/${o.id}` };
-    if (status === "nezahajeno" && p.units > 0) {
-      issues.push({
-        ...base,
-        severity: "varovani",
-        title: "Výstup už má realizace, příklad dobré praxe není zahájen",
-        detail: "Ke každému výstupu ZPP je potřeba zpracovat jeden příklad dobré praxe.",
-      });
-    }
     if (status !== "nezahajeno" && status !== "schvaleno" && !gp?.owner) {
       issues.push({
         ...base,
@@ -269,7 +274,8 @@ export function buildChecks(
     ) {
       issues.push({
         ...base,
-        severity: gp.plannedZor < zorNow ? "chyba" : "varovani",
+        // Příklady dobré praxe nejsou přílohou ZoR – jen upozornění, ne chyba.
+        severity: "varovani",
         title: `Příklad má být odevzdán v ${gp.plannedZor}. ZoR, stav: ${GOOD_PRACTICE_STATUS_LABELS[status]}`,
         detail: "Odevzdání bylo naplánováno do tohoto nebo dřívějšího sledovaného období.",
       });
@@ -300,22 +306,59 @@ export function buildChecks(
   }
 
   // ---------- osoby: možné duplicity ----------
-  const { persons } = buildPersons(data, to);
-  const byName = new Map<string, typeof persons>();
-  for (const p of persons) {
-    const k = nameKey(`${p.firstName} ${p.lastName}`);
-    byName.set(k, [...(byName.get(k) ?? []), p]);
+  // Stejné jméno u více „osob“ (různý nebo chybějící e-mail) – v 525 105 by se
+  // počítaly víckrát. U každého záznamu je odkaz na akci a nabídka sjednotit
+  // e-mail (viz stránka Kontrola).
+  const eventById = new Map(data.events.map((e) => [e.id, e]));
+  const records: DuplicateRecord[] = [];
+  for (const r of data.registrations) {
+    const e = eventById.get(r.eventId);
+    if (r.status !== "participant" || !e || e.date > to) continue;
+    records.push({
+      kind: "registrace",
+      id: r.id,
+      eventId: e.id,
+      label: e.name,
+      date: e.date,
+      firstName: r.firstName,
+      lastName: r.lastName,
+      email: r.email.trim().toLowerCase(),
+    });
+  }
+  for (const m of data.communityMembers ?? []) {
+    const o = getOutput(m.outputId);
+    if (!o?.communitySignup?.countIn525105) continue;
+    const date = pragueDate(m.createdAt);
+    if (date > to) continue;
+    records.push({
+      kind: "komunita",
+      id: m.id,
+      label: `Registrace: ${o.communitySignup.title}`,
+      date,
+      firstName: m.firstName,
+      lastName: m.lastName,
+      email: m.email.trim().toLowerCase(),
+    });
+  }
+  const byName = new Map<string, DuplicateRecord[]>();
+  for (const rec of records) {
+    const k = nameKey(`${rec.firstName} ${rec.lastName}`);
+    byName.set(k, [...(byName.get(k) ?? []), rec]);
   }
   for (const group of Array.from(byName.values())) {
-    if (group.length < 2) continue;
+    const persons = new Set(group.map((r) => personKey(r)));
+    if (persons.size < 2) continue;
+    const emails = Array.from(new Set(group.map((r) => r.email).filter(Boolean)));
     issues.push({
       severity: "varovani",
       area: "Osoby",
       subject: `${group[0].firstName} ${group[0].lastName}`,
-      title: `Stejné jméno ${group.length}× jako různé osoby`,
-      detail: `Pravděpodobně jedna osoba zapsaná jednou s e-mailem a jednou bez (${group
-        .map((p) => p.email || "bez e-mailu")
-        .join(", ")}). V 525 105 se pak počítá dvakrát – sjednoťte údaje, nebo v Přehledu účastníků vysvětlete, že jde o různé osoby.`,
+      title: `Stejné jméno ${persons.size}× jako různé osoby`,
+      detail:
+        emails.length > 0
+          ? "Pokud jde o jednu osobu, sjednoťte e-mail níže – v indikátoru 525 105 se pak počítá jednou. Pokud jde o různé osoby, nic neměňte, Přehled účastníků k nim doplní poznámku."
+          : "Pokud jde o jednu osobu, sjednoťte zápis jména v akci. Pokud jde o různé osoby, nic neměňte.",
+      duplicates: group.sort((a, b) => a.date.localeCompare(b.date)),
     });
   }
 

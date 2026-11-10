@@ -714,6 +714,23 @@ export async function deleteCommunitySnapshotAction(formData: FormData): Promise
   revalidateReporting();
 }
 
+// --- sjednocení e-mailu u duplicitní osoby (stránka Kontrola) ---
+
+export async function mergePersonEmailAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) return;
+  const ids = formData
+    .getAll("regId")
+    .map((v) => String(v))
+    .filter((v) => /^[A-Za-z0-9_-]{1,64}$/.test(v));
+  for (const id of ids) {
+    await updateRegistration(id, { email });
+  }
+  revalidatePath("/admin/kontrola");
+  revalidatePath("/admin/indikatory");
+}
+
 // --- příklady dobré praxe ---
 
 const GOOD_PRACTICE_STATUS_SET = new Set<string>(GOOD_PRACTICE_STATUSES);

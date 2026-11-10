@@ -107,9 +107,9 @@ const EVENT_METRIC: Partial<Record<SdpChannel, string>> = {
   "osobni-komunikace":
     "Součet účastníků jednotlivých prezenčních akcí dle prezenčních listin",
   "webinare-kanal":
-    "Součet osob, které se skutečně zúčastnily jednotlivých webinářů (dle reportu docházky)",
+    "Součet osob, které se skutečně zúčastnily jednotlivých webinářů (dle reportu docházky, například ze Zoomu)",
   videokonference:
-    "Součet osob, které se skutečně zúčastnily jednotlivých online akcí (dle reportu docházky)",
+    "Součet osob, které se skutečně zúčastnily jednotlivých online akcí (dle reportu docházky, například ze Zoomu)",
 };
 
 // Řádky SDP se seskupují podle varianty číselníku a textu – varianta
