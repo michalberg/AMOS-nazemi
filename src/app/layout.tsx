@@ -12,6 +12,8 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: ORGANIZATION.texts.siteTitle,
   description: ORGANIZATION.texts.siteDescription,
+  // Ikona webu z konfigurace (logo organizace v public/).
+  icons: { icon: ORGANIZATION.logoIcon.src },
 };
 
 export default function RootLayout({

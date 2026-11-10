@@ -24,6 +24,7 @@ export interface RegistrationFormProps {
   full: boolean;
   deadlineText?: string;
   isOpjak: boolean;
+  newsletter: boolean; // nabízet souhlas s newsletterem (jen když je nastavený Ecomail)
   eventName: string;
   eventDate: string; // YYYY-MM-DD
   startTime: string; // HH:mm
@@ -49,7 +50,7 @@ function SubmitButton({ full }: { full: boolean }) {
 }
 
 export default function RegistrationForm(props: RegistrationFormProps) {
-  const { slug, closed, closedReason, full, deadlineText, isOpjak } = props;
+  const { slug, closed, closedReason, full, deadlineText, isOpjak, newsletter } = props;
   const [state, formAction] = useFormState(submitRegistration, initialState);
   const [utm, setUtm] = useState<Record<string, string>>({});
   const errorRef = useRef<HTMLDivElement>(null);
@@ -203,17 +204,19 @@ export default function RegistrationForm(props: RegistrationFormProps) {
         ) : null}
       </fieldset>
 
-      <div className="rounded-lg bg-surface p-4">
-        <label className="flex items-start gap-3">
-          <input type="checkbox" name="newsletterConsent" className="mt-1 h-5 w-5" />
-          <span className="text-base font-medium text-ink">
-            {NEWSLETTER_CONSENT_TEXT}
-            <span className="mt-1 block text-xs font-normal text-muted">
-              {NEWSLETTER_GDPR_TEXT}
+      {newsletter ? (
+        <div className="rounded-lg bg-surface p-4">
+          <label className="flex items-start gap-3">
+            <input type="checkbox" name="newsletterConsent" className="mt-1 h-5 w-5" />
+            <span className="text-base font-medium text-ink">
+              {NEWSLETTER_CONSENT_TEXT}
+              <span className="mt-1 block text-xs font-normal text-muted">
+                {NEWSLETTER_GDPR_TEXT}
+              </span>
             </span>
-          </span>
-        </label>
-      </div>
+          </label>
+        </div>
+      ) : null}
 
       <p className="text-xs leading-relaxed text-muted">
         {isOpjak ? GDPR_TEXT : GDPR_TEXT_GENERIC}{" "}

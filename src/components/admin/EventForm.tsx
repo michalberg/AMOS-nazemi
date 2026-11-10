@@ -311,7 +311,7 @@ export default function EventForm({
               <span className="font-medium">Akce již naplněna</span>
               <span className="mt-0.5 block text-xs text-muted">
                 Úplně uzavře registraci – nelze se přihlásit ani jako náhradník. Přebíjí volbu
-                „Pouze náhradníci".
+                „Pouze náhradníci“.
               </span>
             </span>
           </label>
@@ -370,8 +370,8 @@ export default function EventForm({
         <div className="text-xs text-muted">
           <p>Předmět se generuje automaticky podle názvu akce:</p>
           <ul className="mt-1 list-disc pl-5">
-            <li>Účastníci: „Potvrzení přihlášky na akci <em>{name || EVENT_NAME_TOKEN}</em>"</li>
-            <li>Náhradníci: „Informace o přihlášce na akci <em>{name || EVENT_NAME_TOKEN}</em> jako náhradník"</li>
+            <li>Účastníci: „Potvrzení přihlášky na akci <em>{name || EVENT_NAME_TOKEN}</em>“</li>
+            <li>Náhradníci: „Informace o přihlášce na akci <em>{name || EVENT_NAME_TOKEN}</em> jako náhradník“</li>
           </ul>
         </div>
       </Section>

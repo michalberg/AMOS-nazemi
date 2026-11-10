@@ -4,6 +4,30 @@ Přehled uživatelsky viditelných změn v systému. Řazeno od nejnovějších.
 
 ## 2026-11-10
 
+- **Náhradníci postupují automaticky**: když se před akcí uvolní místo (odhlášení,
+  zvýšení kapacity), dostane ho první náhradník v pořadí a přijde mu e-mail.
+  Nově přihlášení se řadí za čekající náhradníky. Akce v režimu „pouze
+  náhradníci“ zůstávají na ručním výběru.
+- **Odhlášení jde jen do začátku akce**, aby se z indikátorů a příloh ZoR
+  neztratila doložená účast.
+- **Kontrola ZoR** nově upozorní na účastníky z reportu docházky s neověřenou
+  věkovou kategorií (v detailu akce označeni „neověřeno“) a na e-mail použitý
+  u více různých jmen.
+- **525 105**: lidé se sdíleným e-mailem (pár, rodina) se počítají zvlášť;
+  účastníci vícedenní akce se počítají k datu jejího konce, stejně jako akce.
+  Konec sledovaného období může být nejpozději dnešek.
+- **Bezpečnost**: do administrace pustí jen přihlášení přes Google s ověřeným
+  e-mailem, odhlášení zneplatní session; veřejné formuláře mají navíc celkový
+  limit a limit na e-mail; texty z formulářů se do Slacku posílají escapované;
+  odkazy u akcí musí být http(s); aktualizované závislosti.
+- **Newsletter**: bez nastaveného Ecomailu se souhlas na formulářích nenabízí;
+  kdo se z newsletteru dřív odhlásil, není znovu přihlášen.
+- **Report docházky ze Zoomu** zvládne i americký formát data a času.
+- **Menu administrace**: Výstupy jsou před Indikátory; projekt bez obsahových
+  výstupů sekci Výstupy nemá.
+- **Přenositelnost**: barvy, ikona webu a věta o záznamech webinářů jsou
+  v konfiguraci, `deploy.sh` bere projekt z `.firebaserc`, `.env.local.example`
+  má obecné hodnoty, funguje `npm run lint`, aplikace běží na Node.js 22.
 - **SDP**: výchozí sledované období je od začátku projektu do dneška.
 - **Kontrola ZoR**: u osob evidovaných dvakrát (např. s osobním a pracovním
   e-mailem) se zobrazí všechny záznamy s odkazem do akce a tlačítko pro

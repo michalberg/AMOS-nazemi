@@ -27,7 +27,15 @@ function SubmitButton({ hasInvite }: { hasInvite: boolean }) {
   );
 }
 
-export default function CommunitySignupForm({ title, hasInvite }: { title: string; hasInvite: boolean }) {
+export default function CommunitySignupForm({
+  title,
+  hasInvite,
+  newsletter,
+}: {
+  title: string;
+  hasInvite: boolean;
+  newsletter: boolean;
+}) {
   const [state, formAction] = useFormState(submitCommunitySignup, initialState);
   const [utm, setUtm] = useState<Record<string, string>>({});
 
@@ -117,15 +125,17 @@ export default function CommunitySignupForm({ title, hasInvite }: { title: strin
 
       <p className="text-xs text-muted">Registrace je určena osobám od 15 let.</p>
 
-      <div className="rounded-lg bg-surface p-4">
-        <label className="flex items-start gap-3">
-          <input type="checkbox" name="newsletterConsent" className="mt-1 h-5 w-5" />
-          <span className="text-base font-medium text-ink">
-            {NEWSLETTER_CONSENT_TEXT}
-            <span className="mt-1 block text-xs font-normal text-muted">{NEWSLETTER_GDPR_TEXT}</span>
-          </span>
-        </label>
-      </div>
+      {newsletter ? (
+        <div className="rounded-lg bg-surface p-4">
+          <label className="flex items-start gap-3">
+            <input type="checkbox" name="newsletterConsent" className="mt-1 h-5 w-5" />
+            <span className="text-base font-medium text-ink">
+              {NEWSLETTER_CONSENT_TEXT}
+              <span className="mt-1 block text-xs font-normal text-muted">{NEWSLETTER_GDPR_TEXT}</span>
+            </span>
+          </label>
+        </div>
+      ) : null}
 
       <p className="text-xs leading-relaxed text-muted">
         {COMMUNITY_GDPR_TEXT}{" "}

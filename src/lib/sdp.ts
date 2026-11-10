@@ -28,7 +28,7 @@ import {
   type SdpEventKind,
   type SdpTopic,
 } from "./types";
-import { getOutput } from "./zpp";
+import { eventCountDate, getOutput } from "./zpp";
 import { OUTPUTS } from "./zpp";
 import {
   buildPlneni,
@@ -199,14 +199,16 @@ export function buildSdpReport(data: ReportingData, asOf: string): SdpReport {
   const units: SdpUnitRow[] = [];
 
   for (const e of data.events) {
-    if (e.date > asOf) continue;
+    // Stejné datum jako u 510 172 a 525 105 (vícedenní akce k datu konce).
+    const countDate = eventCountDate(e);
+    if (!countDate || countDate > asOf) continue;
     const ch = eventChannel(e);
     const s = stat(ch);
     s.events += 1;
     const regs = byEvent.get(e.id) ?? [];
     s.participations += regs.length;
     units.push({
-      date: e.date,
+      date: countDate,
       name: e.name,
       outputCode: getOutput(e.eventType)?.code ?? "",
       channel: SDP_CHANNEL_LABELS[ch],

@@ -6,10 +6,11 @@ import {
   markEcomailSynced,
 } from "@/lib/registrations";
 import { sendEmail } from "@/lib/email";
-import { notifySlack } from "@/lib/slack";
+import { notifySlack, slackEscape } from "@/lib/slack";
 import { subscribeToEcomail } from "@/lib/ecomail";
 import { registrationSchema } from "@/lib/validation";
-import { checkRateLimit } from "@/lib/rateLimit";
+import { checkFormRateLimits } from "@/lib/rateLimit";
+import { fillFreedPlaces } from "@/lib/substitutes";
 import { isRegistrationClosed } from "@/lib/utils";
 import {
   applyEmailTokens,
@@ -37,8 +38,15 @@ export async function submitRegistration(
     return { ok: true, status: "participant" };
   }
 
-  // Rate limit podle IP – ochrana proti spamu přihlášek a e-mail bombingu.
-  if (!(await checkRateLimit("registration", { max: 5, windowMs: 15 * 60 * 1000 }))) {
+  // Rate limit podle IP, celkově a podle e-mailu – ochrana proti spamu přihlášek,
+  // zaplnění kapacity a rozesílání potvrzení na cizí adresy.
+  if (
+    !(await checkFormRateLimits(
+      "registration",
+      { perIp: 10, global: 120, perEmail: 5 },
+      String(formData.get("email") ?? "")
+    ))
+  ) {
     return { ok: false, error: "Příliš mnoho pokusů. Zkuste to prosím za chvíli." };
   }
 
@@ -89,7 +97,11 @@ export async function submitRegistration(
     ageCategory: data.ageCategory,
     newsletterConsent: data.newsletterConsent,
     utm: data.utm,
+    respectQueue: true,
   });
+  // Nový zájemce se zařadil za čekající náhradníky – je-li volné místo,
+  // dostane ho nejstarší z nich.
+  if (result.status === "substitute") await fillFreedPlaces(event.id);
 
   // 2) Potvrzovací / náhradnický e-mail
   const isSubstitute = result.status === "substitute";
@@ -108,10 +120,10 @@ export async function submitRegistration(
 
   // 3) Slack notifikace
   await notifySlack(
-    `:wave: Nová přihláška na *${event.name}* (${EVENT_TYPE_LABELS[event.eventType]})\n` +
-      `${data.firstName} ${data.lastName} – ${data.email}\n` +
+    `:wave: Nová přihláška na *${slackEscape(event.name)}* (${EVENT_TYPE_LABELS[event.eventType]})\n` +
+      `${slackEscape(data.firstName)} ${slackEscape(data.lastName)} – ${slackEscape(data.email)}\n` +
       `Status: *${STATUS_LABELS[result.status]}* · obsazenost ${event.participantCount + (isSubstitute ? 0 : 1)}/${event.capacity}` +
-      (data.aboutYou ? `\n:memo: O sobě: ${data.aboutYou}` : "")
+      (data.aboutYou ? `\n:memo: O sobě: ${slackEscape(data.aboutYou)}` : "")
   );
 
   // 4) Ecomail (pouze při souhlasu)
@@ -144,7 +156,7 @@ export async function submitRegistration(
     `Věková kategorie: ${AGE_CATEGORY_LABELS[data.ageCategory]}`,
     `Více o sobě: ${data.aboutYou || "(neuvedeno)"}`,
     `Newsletter: ${data.newsletterConsent ? "ano" : "ne"}`,
-    `Čas přihlášení: ${new Date().toLocaleString("cs-CZ")}`,
+    `Čas přihlášení: ${new Date().toLocaleString("cs-CZ", { timeZone: "Europe/Prague" })}`,
     ``,
     `UTM parametry:`,
     utmLines,
@@ -164,5 +176,5 @@ export async function submitRegistration(
 
 function str(v: FormDataEntryValue | null): string | undefined {
   const s = v == null ? "" : String(v).trim();
-  return s || undefined;
+  return s ? s.slice(0, 200) : undefined;
 }

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # deploy.sh — pomocný skript pro nasazení na Firebase App Hosting
-# Projekt: cz-fakta-o-klimatu-akce  (akce.faktaoklimatu.cz)
+# Firebase projekt se bere z .firebaserc (projects.default), u Fakt o klimatu
+# cz-fakta-o-klimatu-akce. Jiná organizace v .firebaserc nastaví svůj projekt.
 #
 # App Hosting deployuje automaticky při pushi do branch `main` na GitHubu.
 # Tento skript řeší kroky, které se dělají z CLI: secrets a Firestore rules.
@@ -17,7 +18,11 @@
 
 set -euo pipefail
 
-PROJECT="cz-fakta-o-klimatu-akce"
+PROJECT="$(node -e 'console.log(JSON.parse(require("fs").readFileSync(".firebaserc","utf8")).projects.default)' 2>/dev/null || true)"
+if [ -z "$PROJECT" ]; then
+  echo "V .firebaserc chybí projects.default (ID Firebase projektu)." >&2
+  exit 1
+fi
 BRANCH="main"
 
 # Barevný výpis
@@ -98,15 +103,16 @@ deploy.sh — Firebase App Hosting ($PROJECT)
   ./deploy.sh all       push + rules
 
 Jednorázové kroky v konzoli (https://console.firebase.google.com):
-  1. App Hosting → Create backend → napojit GitHub repo
-     faktaoklimatu/prihlasovaci-system, branch main, root /
+  1. App Hosting → Create backend → napojit GitHub repozitář
+     (fork AMOS), branch main, root /
   2. IAM: service account App Hostingu potřebuje role
      - Cloud Datastore User        (Firestore)
      - Firebase Authentication Admin (adminAuth)
      a přístup ke 3 secretům výše.
   3. Authentication → zapnout Google, Authorized domains:
-     přidat akce.faktaoklimatu.cz
-  4. App Hosting → doména → akce.faktaoklimatu.cz + DNS záznamy
+     přidat vlastní doménu AMOS
+  4. App Hosting → doména → vlastní doména + DNS záznamy
+Podrobný postup: README, oddíl „Nasazení pro jinou organizaci“.
 EOF
     ;;
 esac

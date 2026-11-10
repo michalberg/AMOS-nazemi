@@ -112,7 +112,8 @@ function DuplicateFix({ records }: { records: DuplicateRecord[] }) {
           </li>
         ))}
       </ul>
-      {emails.length > 0 && regIds.length > 0 ? (
+      {/* Sjednocení má smysl jen při různých e-mailech nebo chybějícím e-mailu. */}
+      {emails.length > 0 && regIds.length > 0 && (emails.length > 1 || records.some((r) => !r.email)) ? (
         <form action={mergePersonEmailAction} className="flex flex-wrap items-center gap-2">
           {regIds.map((id) => (
             <input key={id} type="hidden" name="regId" value={id} />

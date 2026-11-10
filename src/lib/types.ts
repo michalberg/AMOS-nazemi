@@ -1,6 +1,6 @@
 // Datové typy pro Firestore kolekce
 
-import { ZPP_OUTPUTS } from "@/config/projekt";
+import { ZPP_OUTPUTS, type ZppOutputConfig } from "@/config/projekt";
 
 export type AgeCategory = 1 | 2 | 3; // 1 = 15–29 let, 2 = 30–64 let, 3 = 65 a více let
 
@@ -11,12 +11,11 @@ export type EventType = Extract<ZppOutput, { kind: "akce" }>["id"];
 export type OutputSeriesType = Extract<ZppOutput, { kind: "obsah" }>["id"];
 export type CommunityType = Extract<ZppOutput, { kind: "komunita" }>["id"];
 
-const akceOutputs = ZPP_OUTPUTS.filter(
-  (o): o is Extract<ZppOutput, { kind: "akce" }> => o.kind === "akce"
-);
-const obsahOutputs = ZPP_OUTPUTS.filter(
-  (o): o is Extract<ZppOutput, { kind: "obsah" }> => o.kind === "obsah"
-);
+// Filtrujeme přes obecný typ ZppOutputConfig: projekt nemusí mít výstup
+// každého druhu (např. jen akce, bez obsahu) a zúžený typ by pak byl never.
+const allOutputs: readonly ZppOutputConfig[] = ZPP_OUTPUTS;
+const akceOutputs = allOutputs.filter((o) => o.kind === "akce");
+const obsahOutputs = allOutputs.filter((o) => o.kind === "obsah");
 
 export const EVENT_TYPES = akceOutputs.map((o) => o.id) as EventType[];
 
@@ -101,6 +100,9 @@ export interface RegistrationDoc {
   email: string; // "" = bez e-mailu (typicky prezenční listina z offline akce)
   aboutYou?: string;
   ageCategory: AgeCategory;
+  // Věk není od účastníka (přidán z reportu docházky); Kontrola ZoR na to
+  // upozorní, oprava věku v detailu akce příznak zruší.
+  ageUnverified?: boolean;
   newsletterConsent: boolean;
   status: RegistrationStatus;
   utm: Utm;

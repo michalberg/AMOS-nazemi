@@ -165,7 +165,7 @@ export default function AttendanceUpload({
           </button>
         </div>
         <p className="text-xs text-muted">
-          „Počítat až od" oříznete minuty před daným časem – užitečné, když byla před
+          „Počítat až od“ oříznete minuty před daným časem – užitečné, když byla před
           akcí technická příprava a reální účastníci byli vpuštěni později.
         </p>
       </form>

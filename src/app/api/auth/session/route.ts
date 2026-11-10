@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminAuth } from "@/lib/firebaseAdmin";
-import { isAllowedEmail, SESSION_COOKIE, SESSION_MAX_AGE_MS } from "@/lib/auth";
+import { isAllowedToken, SESSION_COOKIE, SESSION_MAX_AGE_MS } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Neplatný token." }, { status: 401 });
   }
 
-  if (!isAllowedEmail(decoded.email)) {
+  if (!isAllowedToken(decoded)) {
     return NextResponse.json(
       { error: "Tento účet nemá přístup do administrace." },
       { status: 403 }
@@ -39,7 +39,18 @@ export async function POST(req: NextRequest) {
   return res;
 }
 
-export async function DELETE() {
+export async function DELETE(req: NextRequest) {
+  // Odhlášení zneplatní i samotnou session (ne jen smaže cookie), aby ukradená
+  // cookie nešla dál použít; ověření session probíhá s checkRevoked.
+  const cookie = req.cookies.get(SESSION_COOKIE)?.value;
+  if (cookie) {
+    try {
+      const decoded = await adminAuth.verifySessionCookie(cookie);
+      await adminAuth.revokeRefreshTokens(decoded.sub);
+    } catch {
+      // neplatná nebo prošlá session – stačí smazat cookie
+    }
+  }
   const res = NextResponse.json({ ok: true });
   res.cookies.set(SESSION_COOKIE, "", { maxAge: 0, path: "/" });
   return res;

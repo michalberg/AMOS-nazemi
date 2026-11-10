@@ -37,7 +37,7 @@ export async function GET(
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#E8F4F5",
+          background: ORGANIZATION.colors.surface,
           padding: "64px",
           fontFamily: "DejaVu",
         }}
@@ -52,7 +52,7 @@ export async function GET(
               fontWeight: 700,
               letterSpacing: 2,
               textTransform: "uppercase",
-              color: "#0077B6",
+              color: ORGANIZATION.colors.accent,
             }}
           >
             {EVENT_TYPE_LABELS[event.eventType]}
@@ -62,18 +62,18 @@ export async function GET(
               fontSize: 62,
               fontWeight: 700,
               lineHeight: 1.1,
-              color: "#003049",
+              color: ORGANIZATION.colors.dark,
               marginTop: 12,
             }}
           >
             {event.name}
           </div>
-          <div style={{ display: "flex", fontSize: 32, color: "#343A40", marginTop: 24 }}>
+          <div style={{ display: "flex", fontSize: 32, color: ORGANIZATION.colors.ink, marginTop: 24 }}>
             {formatEventDate(event)}
           </div>
         </div>
 
-        <div style={{ display: "flex", fontSize: 24, color: "#6C757D" }}>
+        <div style={{ display: "flex", fontSize: 24, color: ORGANIZATION.colors.muted }}>
           {new URL(ORGANIZATION.website).host} · Účast zdarma
         </div>
       </div>

@@ -56,6 +56,7 @@ export default function PeriodForm({
           type="date"
           name="od"
           defaultValue={from ?? ""}
+          max={today}
           className="rounded-lg border border-black/15 px-3 py-2 text-sm text-ink"
         />
       </label>
@@ -65,6 +66,7 @@ export default function PeriodForm({
           type="date"
           name="do"
           defaultValue={to}
+          max={today}
           required
           className="rounded-lg border border-black/15 px-3 py-2 text-sm text-ink"
         />

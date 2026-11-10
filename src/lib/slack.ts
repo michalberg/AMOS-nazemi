@@ -14,3 +14,9 @@ export async function notifySlack(text: string): Promise<void> {
     console.error("Slack notifikace selhala:", err);
   }
 }
+
+// Slack mrkdwn: <…> jsou odkazy a zmínky (<!channel>), proto se text
+// z formulářů (jména, e-maily, poznámky) musí escapovat.
+export function slackEscape(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}

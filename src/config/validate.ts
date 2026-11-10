@@ -77,6 +77,12 @@ export function validateConfig(): string[] {
   if (!ORGANIZATION.logo.src.startsWith("/") || ORGANIZATION.logo.src !== `/${ORGANIZATION.logo.file}`) {
     problems.push("ORGANIZATION.logo: src musí být '/' + file (soubor v adresáři public/).");
   }
+  if (!ORGANIZATION.logoIcon.src.startsWith("/")) {
+    problems.push("ORGANIZATION.logoIcon: src musí začínat '/' (soubor v adresáři public/).");
+  }
+  for (const [name, value] of Object.entries(ORGANIZATION.colors)) {
+    if (!/^#[0-9a-fA-F]{6}$/.test(value)) problems.push(`ORGANIZATION.colors.${name} musí být barva ve tvaru #RRGGBB.`);
+  }
   for (const [name, url] of [
     ["baseUrl", ORGANIZATION.baseUrl],
     ["website", ORGANIZATION.website],

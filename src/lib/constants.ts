@@ -99,7 +99,7 @@ export const WEBINAR_RECORDINGS_URL = ORGANIZATION.webinarRecordingsUrl;
 
 export function defaultConfirmationEmail(isWebinar = false): string {
   const recording = isWebinar && WEBINAR_RECORDINGS_URL
-    ? `\n\nZáznam webináře bude po jeho skončení k dispozici na našem YouTube kanálu: ${WEBINAR_RECORDINGS_URL}`
+    ? `\n\n${ORGANIZATION.texts.webinarRecordings} ${WEBINAR_RECORDINGS_URL}`
     : "";
   return `Děkujeme za vaše přihlášení na akci ${EVENT_NAME_TOKEN}. Podrobné informace o přístupu na akci zašleme před začátkem akce.${recording}
 

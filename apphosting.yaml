@@ -1,5 +1,11 @@
 # Konfigurace Firebase App Hosting (Cloud Run)
 # https://firebase.google.com/docs/app-hosting/configure
+#
+# POZOR: hodnoty níže jsou ostré hodnoty Fakt o klimatu. Jiná organizace je
+# musí přepsat všechny (Firebase projekt, domény, e-maily), jinak budou
+# zkušební e-maily a upozornění chodit do Fakt o klimatu. Řádky secretů,
+# které nepoužíváte (Ecomail, Slack), smažte – každý uvedený secret musí
+# existovat, jinak build selže. Viz README, oddíl „Nasazení pro jinou organizaci“.
 
 runConfig:
   minInstances: 0

@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import { ORGANIZATION } from "./src/config/organizace";
 
 const config: Config = {
   content: [
@@ -8,14 +9,8 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      colors: {
-        // Vizuální styl Fakta o klimatu
-        ink: "#343A40", // hlavní text (tmavěšedá)
-        muted: "#6C757D", // sekundární text (šedá)
-        accent: "#0077B6", // akcentová – nadpisy, zvýraznění
-        dark: "#003049", // tmavé pozadí, karty
-        surface: "#E8F4F5", // světlé pozadí stránek
-      },
+      // Barvy vizuálního stylu organizace – src/config/organizace.ts
+      colors: { ...ORGANIZATION.colors },
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
       },

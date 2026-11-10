@@ -6,6 +6,11 @@ export interface EcomailSubscriber {
   lastName: string;
 }
 
+/** Newsletter je zapnutý, jen když je nastavený Ecomail (jinak se souhlas na formulářích nenabízí). */
+export function newsletterEnabled(): boolean {
+  return !!(process.env.ECOMAIL_API_KEY && process.env.ECOMAIL_LIST_ID);
+}
+
 /**
  * Přidá odběratele do seznamu Ecomail.
  * Vrací true při úspěchu. Chyby loguje a vrací false (nesmí shodit přihlášení).
@@ -30,14 +35,15 @@ export async function subscribeToEcomail(sub: EcomailSubscriber): Promise<boolea
         body: JSON.stringify({
           subscriber_data: {
             email: sub.email,
-            name: sub.firstName,
-            surname: sub.lastName,
+            // Prázdné jméno neposíláme, aby nepřepsalo jméno existujícího odběratele.
+            ...(sub.firstName ? { name: sub.firstName } : {}),
+            ...(sub.lastName ? { surname: sub.lastName } : {}),
           },
           trigger_autoresponders: true,
           update_existing: true,
-          // Člověk teď aktivně zaškrtl souhlas → pokud byl dříve odhlášený,
-          // znovu ho přihlásíme (respektujeme jeho nový souhlas).
-          resubscribe: true,
+          // Kdo se dřív z newsletteru odhlásil, toho znovu nepřihlašujeme:
+          // formulář může vyplnit kdokoli s cizí adresou (bez double opt-in).
+          resubscribe: false,
         }),
       }
     );

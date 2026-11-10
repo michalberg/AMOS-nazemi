@@ -1,5 +1,6 @@
 "use server";
 
+import { fillFreedPlaces } from "@/lib/substitutes";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
@@ -149,6 +150,8 @@ export async function updateEventAction(
   }
 
   await updateEvent(id, toEventData(parsed.data));
+  // Po zvýšení kapacity nebo vypnutí „jen náhradníci“ postoupí čekající náhradníci.
+  await fillFreedPlaces(id);
   revalidatePath("/admin");
   revalidatePath(`/admin/akce/${id}`);
   redirect(`/admin/akce/${id}`);
@@ -261,6 +264,9 @@ export async function changeStatusAction(
 ): Promise<void> {
   await requireAdmin();
   await changeStatus(regId, newStatus);
+  // Místo uvolněné zrušením účasti před akcí dostane první náhradník (u akcí
+  // jen pro náhradníky ne). Při ručním přesunu mezi stavy se fronta neřeší.
+  if (newStatus === "cancelled") await fillFreedPlaces(eventId);
   revalidatePath(`/admin/akce/${eventId}`);
 }
 
@@ -276,7 +282,8 @@ export async function updateRegistrationAction(
   }
 ): Promise<void> {
   await requireAdmin();
-  await updateRegistration(regId, data);
+  // Uložením úpravy admin potvrzuje i věkovou kategorii (u lidí z reportu docházky).
+  await updateRegistration(regId, { ...data, ageUnverified: false });
   revalidatePath(`/admin/akce/${eventId}`);
 }
 

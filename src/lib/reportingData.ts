@@ -43,7 +43,9 @@ export function parsePeriod(
     const current = zorPeriods().find((p) => today >= p.from && today <= p.to);
     return { from: current?.from ?? null, to: today };
   }
-  const to = params.do && ISO.test(params.do) ? params.do : today;
+  // Konec období nejdéle dnes: k budoucímu datu by se započítali přihlášení
+  // na akce, které ještě neproběhly.
+  const to = params.do && ISO.test(params.do) && params.do < today ? params.do : today;
   const from = params.od && ISO.test(params.od) && params.od <= to ? params.od : null;
   return { from, to };
 }

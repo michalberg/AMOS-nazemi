@@ -23,7 +23,7 @@ export default async function AdminEventsPage() {
 
       {events.length === 0 ? (
         <p className="mt-8 rounded-lg bg-white p-6 text-muted">
-          Zatím nemáte žádné akce. Začněte tlačítkem „Nová akce".
+          Zatím nemáte žádné akce. Začněte tlačítkem „Nová akce“.
         </p>
       ) : (
         <div className="mt-6 overflow-hidden rounded-xl bg-white shadow-sm">

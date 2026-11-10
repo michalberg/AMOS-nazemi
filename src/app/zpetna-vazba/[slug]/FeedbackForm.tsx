@@ -59,7 +59,7 @@ function ScaleField({
   );
 }
 
-export default function FeedbackForm({ slug }: { slug: string }) {
+export default function FeedbackForm({ slug, newsletter }: { slug: string; newsletter: boolean }) {
   const [state, formAction] = useFormState(submitFeedback, initial);
   const errorRef = useRef<HTMLDivElement>(null);
 
@@ -121,6 +121,8 @@ export default function FeedbackForm({ slug }: { slug: string }) {
         </div>
       </section>
 
+      {/* Oddíl 2 slouží jen k přihlášení k newsletteru – bez Ecomailu se nezobrazuje. */}
+      {newsletter ? (
       <section className="rounded-xl bg-white p-6 shadow-sm">
         <h2 className="text-lg font-bold text-dark">Oddíl 2: Chcete s námi zůstat v kontaktu?</h2>
         <p className="text-sm text-muted">Nepovinné – tato část už není anonymní.</p>
@@ -152,6 +154,7 @@ export default function FeedbackForm({ slug }: { slug: string }) {
           </label>
         </div>
       </section>
+      ) : null}
 
       <SubmitButton />
     </form>

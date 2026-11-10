@@ -5,7 +5,16 @@ import { cancelRegistration } from "./actions";
 
 export default function CancelButton({ token }: { token: string }) {
   const [done, setDone] = useState(false);
+  const [started, setStarted] = useState(false);
   const [pending, startTransition] = useTransition();
+
+  if (started) {
+    return (
+      <p className="rounded-lg bg-surface p-4 text-ink">
+        Akce už začala, účast proto už nejde zrušit.
+      </p>
+    );
+  }
 
   if (done) {
     return (
@@ -21,6 +30,7 @@ export default function CancelButton({ token }: { token: string }) {
         startTransition(async () => {
           const res = await cancelRegistration(token);
           if (res.ok) setDone(true);
+          else if (res.started) setStarted(true);
         })
       }
       disabled={pending}

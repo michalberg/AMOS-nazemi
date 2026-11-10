@@ -23,13 +23,30 @@ function isAllowedEmail(email: string | undefined): boolean {
   return allow.some((a) => (a.includes("@") ? lower === a : lower.endsWith(`@${a}`)));
 }
 
+/**
+ * Admin musí být přihlášený přes Google s ověřeným e-mailem z povolené domény.
+ * Kontrola poskytovatele brání tomu, aby si někdo při zapnutém přihlašování
+ * heslem založil účet s neověřenou adresou na povolené doméně.
+ */
+export function isAllowedToken(decoded: {
+  email?: string;
+  email_verified?: boolean;
+  firebase?: { sign_in_provider?: string };
+}): boolean {
+  return (
+    decoded.email_verified === true &&
+    decoded.firebase?.sign_in_provider === "google.com" &&
+    isAllowedEmail(decoded.email)
+  );
+}
+
 /** Vrátí přihlášeného admina nebo null. Ověřuje session cookie přes Admin SDK. */
 export async function getSessionUser(): Promise<AdminUser | null> {
   const cookie = cookies().get(SESSION_COOKIE)?.value;
   if (!cookie) return null;
   try {
     const decoded = await adminAuth.verifySessionCookie(cookie, true);
-    if (!isAllowedEmail(decoded.email)) return null;
+    if (!isAllowedToken(decoded)) return null;
     return { uid: decoded.uid, email: decoded.email!, name: decoded.name };
   } catch {
     return null;

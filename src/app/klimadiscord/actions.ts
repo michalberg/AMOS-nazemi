@@ -5,8 +5,8 @@ import { z } from "zod";
 import { ORGANIZATION } from "@/config/organizace";
 import { communitySignupOutput } from "@/lib/zpp";
 import { createCommunityMember } from "@/lib/communityMembers";
-import { checkRateLimit } from "@/lib/rateLimit";
-import { notifySlack } from "@/lib/slack";
+import { checkFormRateLimits } from "@/lib/rateLimit";
+import { notifySlack, slackEscape } from "@/lib/slack";
 import { subscribeToEcomail } from "@/lib/ecomail";
 import { sendEmail } from "@/lib/email";
 import { ageCategorySchema } from "@/lib/validation";
@@ -30,11 +30,6 @@ const signupSchema = z.object({
   newsletterConsent: z.boolean(),
 });
 
-// Slack mrkdwn: <…> jsou odkazy a zmínky (<!channel>) – z uživatelského vstupu je escapovat.
-function slackEscape(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
 function str(v: FormDataEntryValue | null): string | undefined {
   const s = typeof v === "string" ? v.trim() : "";
   return s ? s.slice(0, 200) : undefined;
@@ -52,8 +47,15 @@ export async function submitCommunitySignup(
   if (String(formData.get("website") ?? "").trim() !== "") {
     return inviteUrl ? redirect(inviteUrl) : { ok: true };
   }
-  // Velkorysý limit – registrovat se může celá třída nebo skupina za jednou IP.
-  if (!(await checkRateLimit("community-signup", { max: 40, windowMs: 15 * 60 * 1000 }))) {
+  // Velkorysý limit podle IP – registrovat se může celá třída nebo skupina za
+  // jednou IP; k tomu celkový limit a limit na e-mail (posílá se na něj pozvánka).
+  if (
+    !(await checkFormRateLimits(
+      "community-signup",
+      { perIp: 40, global: 100, perEmail: 5 },
+      String(formData.get("email") ?? "")
+    ))
+  ) {
     return { ok: false, error: "Příliš mnoho pokusů. Zkuste to prosím za chvíli." };
   }
 

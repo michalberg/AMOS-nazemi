@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { newsletterEnabled } from "@/lib/ecomail";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import OpjakPublicity from "@/components/OpjakPublicity";
@@ -33,7 +34,11 @@ export default function CommunitySignupPage() {
         <h1 className="text-3xl font-bold text-accent">{signup.title}</h1>
         <p className="mt-3 text-ink">{signup.intro}</p>
         <div className="mt-8 rounded-xl bg-white p-6 shadow-sm">
-          <CommunitySignupForm title={signup.title} hasInvite={!!signup.inviteUrl} />
+          <CommunitySignupForm
+            title={signup.title}
+            hasInvite={!!signup.inviteUrl}
+            newsletter={newsletterEnabled()}
+          />
         </div>
         <OpjakPublicity />
       </main>

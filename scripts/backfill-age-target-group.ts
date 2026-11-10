@@ -1,13 +1,15 @@
 /**
+ * HISTORICKÁ MIGRACE – pro nové nasazení není potřeba (nové akce a výstupy
+ * pole ageTargetGroup mají od založení).
+ *
  * Jednorázový backfill SDP OPJAK_RgŠ29 (cílová věková skupina) u existujících
  * akcí a výstupů, kterým ještě chybí pole ageTargetGroup.
  *
  * U akcí: odvodí se z reálného věkového složení účastníků (aktivní registrace,
  * status "participant"). Pokud jedna věková kategorie tvoří >= AGE_MAJORITY_THRESHOLD
  * účastníků, použije se odpovídající hodnota (Mládež/Produktivní věk/Senioři),
- * jinak "Všechny kategorie věku". Akce bez účastníků dostanou hodnotu dle
- * DEFAULT_AGE_TARGET_GROUP (src/lib/constants.ts) – typicky "Všechny kategorie
- * věku", u workshopů mapování stakeholderů "Produktivní věk" (dle žádosti).
+ * jinak "Všechny kategorie věku". Akce bez účastníků dostanou výchozí hodnotu
+ * výstupu (defaultAgeTargetGroup v src/config/projekt.ts).
  *
  * U výstupů (podcast/video/grafický explainer) účastníci nejsou k dispozici –
  * vždy "Všechny kategorie věku".

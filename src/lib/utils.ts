@@ -87,6 +87,17 @@ export function parseEventDateTime(s: string): Date {
   return new Date(s);
 }
 
+// Okamžik začátku akce (pražský čas).
+export function eventStartAt(event: Pick<EventDoc, "date" | "startTime">): Date {
+  const [h, m] = event.startTime.split(":").map((x) => parseInt(x, 10));
+  const [y, mo, d] = event.date.split("-").map((x) => parseInt(x, 10));
+  return pragueWallClock(y, mo, d, h || 0, m || 0);
+}
+
+export function hasEventStarted(event: Pick<EventDoc, "date" | "startTime">, now: Date = new Date()): boolean {
+  return now.getTime() >= eventStartAt(event).getTime();
+}
+
 // Okamžik, kdy se registrace uzavírá.
 // Buď explicitní registrationDeadline, jinak den akce v startTime − 1 hodina.
 export function registrationCloseAt(event: EventDoc): Date {

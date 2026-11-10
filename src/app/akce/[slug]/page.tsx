@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { newsletterEnabled } from "@/lib/ecomail";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import OpjakPublicity from "@/components/OpjakPublicity";
@@ -160,6 +161,7 @@ export default async function EventPage({
             full={full}
             deadlineText={deadlineText}
             isOpjak={event.isOpjak !== false}
+            newsletter={newsletterEnabled()}
             eventName={event.name}
             eventDate={event.date}
             startTime={event.startTime}

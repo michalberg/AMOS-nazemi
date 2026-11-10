@@ -34,6 +34,15 @@ const reachFieldSchema = z
     return result.data;
   });
 
+// URL jen s protokolem http(s) – zod .url() propustí i javascript: a podobné,
+// a odkazy se zobrazují na veřejných stránkách.
+const httpUrl = (msg: string) =>
+  z
+    .string()
+    .trim()
+    .url(msg)
+    .refine((u) => /^https?:\/\//i.test(u), msg);
+
 export const ageCategorySchema = z.union([
   z.literal(1),
   z.literal(2),
@@ -92,8 +101,8 @@ export const eventSchema = z.object({
   isOpjak: z.boolean(),
   descriptionHtml: z.string(),
   lecturers: z.string().optional(),
-  moreInfoUrl: z.string().url("Neplatná URL.").optional().or(z.literal("")),
-  recordingUrl: z.string().url("Neplatná URL.").optional().or(z.literal("")),
+  moreInfoUrl: httpUrl("Neplatná URL.").optional().or(z.literal("")),
+  recordingUrl: httpUrl("Neplatná URL.").optional().or(z.literal("")),
   seriesRun: z.coerce.number().int().min(1).optional(),
   signedCount: z.coerce
     .number({ invalid_type_error: "Zadejte počet podpisů číslem." })
@@ -105,7 +114,7 @@ export const eventSchema = z.object({
   registrationClosed: z.boolean(),
   substitutesOnly: z.boolean(),
   registrationDeadline: z.string().optional().or(z.literal("")),
-  ogImageUrl: z.string().url("Neplatná URL.").optional().or(z.literal("")),
+  ogImageUrl: httpUrl("Neplatná URL.").optional().or(z.literal("")),
   confirmationEmailText: z.string().min(1),
   substituteEmailText: z.string().min(1),
 });
@@ -127,7 +136,7 @@ export const outputItemSchema = z.object({
     ),
   title: z.string().trim().min(1, "Vyplňte název."),
   description: z.string().trim().min(1, "Vyplňte popis."),
-  url: z.string().trim().url("Zadejte platnou URL."),
+  url: httpUrl("Zadejte platnou URL."),
   author: z.string().trim().min(1, "Vyplňte autora/autory."),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Neplatné datum."),
   ageTargetGroup: ageTargetGroupSchema,

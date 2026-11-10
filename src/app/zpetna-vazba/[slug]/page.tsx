@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { newsletterEnabled } from "@/lib/ecomail";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import OpjakPublicity from "@/components/OpjakPublicity";
@@ -37,7 +38,7 @@ export default async function FeedbackPage({
         <p className="mt-1 text-muted">{formatEventDate(event)}</p>
 
         <div className="mt-8">
-          <FeedbackForm slug={event.slug} />
+          <FeedbackForm slug={event.slug} newsletter={newsletterEnabled()} />
         </div>
 
         {event.isOpjak !== false ? <OpjakPublicity /> : null}

@@ -25,9 +25,19 @@ export const ORGANIZATION = {
   // Odkaz na zdrojový kód na úvodní stránce (null = nezobrazovat).
   sourceCodeUrl: "https://github.com/faktaoklimatu/prihlasovaci-system" as string | null,
 
-  // Loga v adresáři public/ (plné logo do hlavičky a dokumentů, ikona pro QR).
+  // Loga v adresáři public/ (plné logo do hlavičky a dokumentů, ikona pro QR
+  // kód a jako ikona webu v prohlížeči).
   logo: { src: "/logo-fakta.png", file: "logo-fakta.png", alt: "Fakta o klimatu" },
   logoIcon: { src: "/logo-icon.png", alt: "Fakta o klimatu" },
+
+  // Barvy vizuálního stylu – web (Tailwind), náhledový obrázek akce a e-maily.
+  colors: {
+    ink: "#343A40", // hlavní text
+    muted: "#6C757D", // sekundární text
+    accent: "#0077B6", // nadpisy, tlačítka, odkazy
+    dark: "#003049", // tmavé plochy
+    surface: "#E8F4F5", // světlé pozadí
+  },
 
   // Kanál se záznamy webinářů – zmínka v potvrzovacím e-mailu (null = bez zmínky).
   webinarRecordingsUrl: "https://www.youtube.com/@faktaoklimatu/videos" as string | null,
@@ -41,6 +51,8 @@ export const ORGANIZATION = {
     adminLoginHint: "Přihlaste se firemním účtem Fakta o klimatu.",
     feedbackRecommendQuestion:
       "Doporučil/a byste tento seminář (nebo další obdobně koncipované akce od Fakta o klimatu) svým kontaktům, kolegům či známým?",
+    // Věta před odkazem webinarRecordingsUrl v potvrzovacím e-mailu webináře.
+    webinarRecordings: "Záznam webináře bude po jeho skončení k dispozici na našem YouTube kanálu:",
     // Souhlas s newsletterem v přihlášce (newsletter se posílá přes Ecomail).
     newsletterConsent:
       "Chci se přihlásit k newsletteru Fakt o klimatu. Dvakrát měsíčně novinky z klimatu a dekarbonizace opřené o vědu a ověřená data – a pozvánky na další akce. Přihlaste si ho a neuniknou vám.",

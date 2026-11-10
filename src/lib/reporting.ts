@@ -42,12 +42,22 @@ export function pragueDate(ms: number): string {
 
 // ---------- osoby ----------
 
-// Klíč pro párování téže osoby napříč akcemi: podle e-mailu, nebo (bez
-// e-mailu, typicky prezenční listina z offline akce) podle jména a příjmení.
+// Klíč pro párování téže osoby napříč akcemi: e-mail a jméno, bez e-mailu
+// (typicky prezenční listina z offline akce) jen jméno. Jméno je v klíči
+// i u e-mailu, protože jednu adresu může sdílet víc lidí (pár, rodina) –
+// každý se pak počítá zvlášť. Stejnou osobu pod dvěma e-maily nebo s jinak
+// zapsaným jménem hlásí Kontrola ZoR.
 export function personKey(r: Pick<RegistrationDoc, "email" | "firstName" | "lastName">): string {
   const email = r.email.trim().toLowerCase();
-  if (email) return `email:${email}`;
-  return `name:${nameKey(`${r.firstName} ${r.lastName}`)}`;
+  const name = nameKey(`${r.firstName} ${r.lastName}`);
+  if (email) return `email:${email}|${name}`;
+  return `name:${name}`;
+}
+
+// Datum účasti na akci pro 525 105: stejné jako datum započtení akce do
+// 510 172 (u vícedenní akce konec), aby osoby i akce patřily do téhož období.
+function participationDate(e: EventDoc): string | null {
+  return eventCountDate(e);
 }
 
 // Účastníci (status participant) po akcích – jen akce OP JAK.
@@ -258,6 +268,7 @@ export interface PersonRow {
   lastName: string;
   email: string;
   ageCategory: AgeCategory;
+  ageUnverified?: boolean; // věk jen odhadnutý (účastník z reportu docházky)
   firstDate: string; // první účast v projektu
   firstOutputCode: string; // číslo výstupu ZPP, na kterém se účast dokládá
   outputIds: string[]; // výstupy ZPP, kterých se osoba účastnila
@@ -290,9 +301,11 @@ export function buildPersons(data: ReportingData, asOf: string): { persons: Pers
   // Registrace seřazené podle data akce → první výskyt = první účast.
   const regs = data.registrations
     .filter((r) => r.status === "participant")
-    .map((r) => ({ r, e: eventById.get(r.eventId) }))
-    .filter((x): x is { r: RegistrationDoc; e: EventDoc } => !!x.e && x.e.date <= asOf)
-    .sort((a, b) => a.e.date.localeCompare(b.e.date) || a.e.startTime.localeCompare(b.e.startTime));
+    .map((r) => {
+      const e = eventById.get(r.eventId);
+      return { r, e, date: e ? participationDate(e) : null };
+    })
+    .filter((x): x is { r: RegistrationDoc; e: EventDoc; date: string } => !!x.e && !!x.date && x.date <= asOf);
 
   // Členové komunity registrovaní formulářem (pokud se dle konfigurace
   // počítají do 525 105) – účast k datu registrace.
@@ -302,11 +315,11 @@ export function buildPersons(data: ReportingData, asOf: string): { persons: Pers
     outputId: string;
     eventId?: string;
     name: string;
-    person: Pick<RegistrationDoc, "firstName" | "lastName" | "email" | "ageCategory">;
+    person: Pick<RegistrationDoc, "firstName" | "lastName" | "email" | "ageCategory" | "ageUnverified">;
   };
-  const items: Participation[] = regs.map(({ r, e }) => ({
-    date: e.date,
-    sort: `${e.date} ${e.startTime}`,
+  const items: Participation[] = regs.map(({ r, e, date }) => ({
+    date,
+    sort: `${date} ${e.startTime}`,
     outputId: e.eventType,
     eventId: e.id,
     name: e.name,
@@ -326,6 +339,11 @@ export function buildPersons(data: ReportingData, asOf: string): { persons: Pers
     const key = personKey(it.person);
     const existing = byPerson.get(key);
     if (existing) {
+      // Věk z pozdější přihlášky má přednost před odhadem z reportu docházky.
+      if (existing.ageUnverified && !it.person.ageUnverified) {
+        existing.ageCategory = it.person.ageCategory;
+        existing.ageUnverified = false;
+      }
       if (!existing.outputIds.includes(it.outputId)) existing.outputIds.push(it.outputId);
       if (it.eventId ? !existing.eventIds.includes(it.eventId) : !existing.eventNames.includes(it.name)) {
         if (it.eventId) existing.eventIds.push(it.eventId);
@@ -340,6 +358,7 @@ export function buildPersons(data: ReportingData, asOf: string): { persons: Pers
       lastName: r.lastName,
       email: r.email,
       ageCategory: r.ageCategory,
+      ageUnverified: r.ageUnverified === true,
       firstDate: it.date,
       firstOutputCode: getOutput(it.outputId)?.code ?? "",
       outputIds: [it.outputId],

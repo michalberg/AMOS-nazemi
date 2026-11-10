@@ -1,10 +1,11 @@
 import "server-only";
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 import { notifySlack } from "./slack";
+import { ORGANIZATION } from "@/config/organizace";
 
-let transporter: nodemailer.Transporter | null = null;
+let transporter: Transporter | null = null;
 
-function getTransporter(): nodemailer.Transporter {
+function getTransporter(): Transporter {
   if (transporter) return transporter;
   const port = parseInt(process.env.SMTP_PORT ?? "465", 10);
   transporter = nodemailer.createTransport({
@@ -146,5 +147,5 @@ export function textToHtml(text: string): string {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
   const body = escaped.replace(/\n/g, "<br />");
-  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#343A40;line-height:1.5">${body}</div>`;
+  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:${ORGANIZATION.colors.ink};line-height:1.5">${body}</div>`;
 }

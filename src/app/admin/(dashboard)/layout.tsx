@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
+import { OUTPUT_SERIES_TYPES } from "@/lib/types";
 import LogoutButton from "./LogoutButton";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,8 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const user = await requireAdmin();
+  // Sekce Výstupy jen u projektů, které mají obsahové výstupy (díly bez účastníků).
+  const hasContentOutputs = OUTPUT_SERIES_TYPES.length > 0;
 
   return (
     <div className="min-h-screen">
@@ -22,11 +25,13 @@ export default async function DashboardLayout({
             <Link href="/admin" className="text-accent hover:underline">
               Akce
             </Link>
+            {hasContentOutputs ? (
+              <Link href="/admin/vystupy" className="text-accent hover:underline">
+                Výstupy
+              </Link>
+            ) : null}
             <Link href="/admin/indikatory" className="text-accent hover:underline">
               Indikátory
-            </Link>
-            <Link href="/admin/vystupy" className="text-accent hover:underline">
-              Výstupy
             </Link>
             <Link href="/admin/plneni" className="text-accent hover:underline">
               Plnění

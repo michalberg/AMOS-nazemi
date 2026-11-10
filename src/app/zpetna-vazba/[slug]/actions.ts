@@ -4,7 +4,7 @@ import { getEventBySlug } from "@/lib/events";
 import { createFeedback } from "@/lib/feedback";
 import { subscribeToEcomail } from "@/lib/ecomail";
 import { feedbackSchema } from "@/lib/validation";
-import { checkRateLimit } from "@/lib/rateLimit";
+import { checkFormRateLimits } from "@/lib/rateLimit";
 
 export interface FeedbackState {
   ok: boolean;
@@ -21,7 +21,8 @@ export async function submitFeedback(
     return { ok: true };
   }
 
-  if (!(await checkRateLimit("feedback", { max: 10, windowMs: 15 * 60 * 1000 }))) {
+  // Dotazník vyplňuje celý sál přes QR kód, často z jedné Wi-Fi (jedna IP).
+  if (!(await checkFormRateLimits("feedback", { perIp: 100, global: 300 }))) {
     return { ok: false, error: "Příliš mnoho pokusů. Zkuste to prosím za chvíli." };
   }
 

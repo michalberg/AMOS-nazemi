@@ -60,7 +60,7 @@ export default async function EventDetailPage({
           <h1 className="text-2xl font-bold text-dark">{event.name}</h1>
           {event.substitutesOnly ? (
             <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
-              Režim „pouze náhradníci" je zapnutý
+              Režim „pouze náhradníci“ je zapnutý
             </span>
           ) : null}
           <p className="mt-1 text-muted">

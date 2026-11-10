@@ -61,20 +61,22 @@ function parseCsvLine(line: string): string[] {
   return out.map((c) => c.trim());
 }
 
-// Zoom čas: "23.06.2026 02:41:35 PM" → minuty od půlnoci daného dne.
+// Zoom čas: "23.06.2026 02:41:35 PM", "06/23/2026 14:41:35" nebo
+// "2026-06-23 14:41" (podle jazyka účtu Zoom) → minuty od půlnoci daného dne.
+// Datum se nepoužívá, takže na pořadí dne a měsíce nezáleží.
 // Pracujeme jen s lokálním časem reportu (vše ve stejné zóně), takže nám stačí
 // minuty v rámci dne pro porovnání a slučování intervalů.
 function parseZoomTime(s: string): number | null {
   const m = s
     .trim()
-    .match(/(\d{1,2})\.(\d{1,2})\.(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)?/i);
+    .match(/(\d{1,4})[./-]\s*(\d{1,2})[./-]\s*(\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i);
   if (!m) return null;
   let hour = parseInt(m[4], 10);
   const min = parseInt(m[5], 10);
   const ampm = m[7]?.toUpperCase();
   if (ampm === "PM" && hour !== 12) hour += 12;
   if (ampm === "AM" && hour === 12) hour = 0;
-  return hour * 60 + min + parseInt(m[6], 10) / 60;
+  return hour * 60 + min + (m[6] ? parseInt(m[6], 10) : 0) / 60;
 }
 
 function parseCountFrom(countFrom?: string): number | null {

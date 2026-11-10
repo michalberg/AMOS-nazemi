@@ -2,7 +2,7 @@ import "server-only";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "./firebaseAdmin";
 import type { AgeCategory, BulkRow, RegistrationDoc, RegistrationStatus, Utm } from "./types";
-import { randomToken } from "./utils";
+import { eventStartAt, randomToken } from "./utils";
 
 const EVENTS = "events";
 const REGS = "registrations";
@@ -12,6 +12,10 @@ function mapReg(id: string, data: FirebaseFirestore.DocumentData): RegistrationD
 }
 
 export interface NewRegistrationInput {
+  // Když čekají náhradníci, nový zájemce se zařadí za ně, i když je volné místo
+  // (to pak dostane nejstarší náhradník přes promoteSubstitutes). Hromadný import
+  // z adminu frontu neřeší.
+  respectQueue?: boolean;
   eventId: string;
   firstName: string;
   lastName: string;
@@ -47,8 +51,16 @@ export async function createRegistration(
     const capacity: number = event.capacity ?? 0;
     const substitutesOnly: boolean = event.substitutesOnly ?? false;
 
+    let queueWaiting = false;
+    if (input.respectQueue) {
+      const waiting = await tx.get(
+        adminDb.collection(REGS).where("eventId", "==", input.eventId).where("status", "==", "substitute").limit(1)
+      );
+      queueWaiting = !waiting.empty;
+    }
+
     const resolvedStatus: "participant" | "substitute" =
-      !substitutesOnly && participantCount < capacity ? "participant" : "substitute";
+      !substitutesOnly && !queueWaiting && participantCount < capacity ? "participant" : "substitute";
 
     const reg: Omit<RegistrationDoc, "id"> = {
       eventId: input.eventId,
@@ -145,6 +157,34 @@ export async function changeStatus(
 }
 
 /**
+ * Přesune nejstarší náhradníky na volná místa (podle kapacity) a vrátí je, aby
+ * jim volající poslal e-mail. Nic nedělá u akcí jen pro náhradníky (ruční výběr)
+ * a u akcí, které už začaly.
+ */
+export async function promoteSubstitutes(eventId: string, now: number = Date.now()): Promise<RegistrationDoc[]> {
+  const eventRef = adminDb.collection(EVENTS).doc(eventId);
+  return adminDb.runTransaction(async (tx) => {
+    const eventSnap = await tx.get(eventRef);
+    if (!eventSnap.exists) return [];
+    const event = eventSnap.data()!;
+    if (event.substitutesOnly) return [];
+    if (now >= eventStartAt({ date: event.date, startTime: event.startTime }).getTime()) return [];
+    const free = (event.capacity ?? 0) - (event.participantCount ?? 0);
+    if (free <= 0) return [];
+    const subsSnap = await tx.get(
+      adminDb.collection(REGS).where("eventId", "==", eventId).where("status", "==", "substitute")
+    );
+    const subs = subsSnap.docs
+      .map((d) => mapReg(d.id, d.data()))
+      .sort((a, b) => a.createdAt - b.createdAt)
+      .slice(0, free);
+    for (const r of subs) tx.update(adminDb.collection(REGS).doc(r.id), { status: "participant" });
+    if (subs.length) tx.update(eventRef, { participantCount: FieldValue.increment(subs.length) });
+    return subs.map((r) => ({ ...r, status: "participant" as const }));
+  });
+}
+
+/**
  * Hromadně zapíše docházku z reportu: nastaví status (participant / no-show)
  * a reálnou délku účasti, a konzistentně dopočítá participantCount akce.
  * Jednotlivé přihlášky se aktualizují v transakci kvůli korektnímu čítači.
@@ -200,7 +240,10 @@ export async function addRegistrationWithAttendance(
         lastName: row.lastName,
         email: row.email,
         aboutYou: "",
+        // Report docházky věk neobsahuje: výchozí kategorie s příznakem, aby ji
+        // admin před ZoR opravil (Kontrola ZoR na to upozorní).
         ageCategory: 2,
+        ageUnverified: true,
         newsletterConsent: false,
         status: row.status,
         utm: { source: "zoom-import" },

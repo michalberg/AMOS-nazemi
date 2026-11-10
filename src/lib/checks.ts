@@ -167,6 +167,16 @@ export function buildChecks(
         detail: "Podle RoPD bodu 20.2 musí příjemce na vyžádání poskytnout kontakty cílové skupiny pro evaluaci. U akcí bez online registrace použijte prázdnou prezenční listinu s e-mailem.",
       });
     }
+
+    const ageUnverified = regs.filter((r) => r.ageUnverified).length;
+    if (ageUnverified > 0) {
+      issues.push({
+        ...base,
+        severity: "varovani",
+        title: `${ageUnverified} účastníků s neověřenou věkovou kategorií`,
+        detail: "Účastníci doplnění z reportu docházky mají věk jen odhadnutý (30–64 let). Věková kategorie jde do Přehledu účastníků 525 105 – opravte ji v detailu akce.",
+      });
+    }
   }
 
   // ---------- díly obsahových výstupů ----------
@@ -358,6 +368,28 @@ export function buildChecks(
         emails.length > 0
           ? "Pokud jde o jednu osobu, sjednoťte e-mail níže – v indikátoru 525 105 se pak počítá jednou. Pokud jde o různé osoby, nic neměňte, Přehled účastníků k nim doplní poznámku."
           : "Pokud jde o jednu osobu, sjednoťte zápis jména v akci. Pokud jde o různé osoby, nic neměňte.",
+      duplicates: group.sort((a, b) => a.date.localeCompare(b.date)),
+    });
+  }
+
+  // Stejný e-mail u různých jmen – v 525 105 se počítají jako různé osoby
+  // (sdílená adresa páru či rodiny). Pokud jde o jednu osobu s jinak zapsaným
+  // jménem, je potřeba jméno sjednotit.
+  const byEmail = new Map<string, DuplicateRecord[]>();
+  for (const rec of records) {
+    if (!rec.email) continue;
+    byEmail.set(rec.email, [...(byEmail.get(rec.email) ?? []), rec]);
+  }
+  for (const [email, group] of Array.from(byEmail.entries())) {
+    const names = new Set(group.map((r) => nameKey(`${r.firstName} ${r.lastName}`)));
+    if (names.size < 2) continue;
+    issues.push({
+      severity: "varovani",
+      area: "Osoby",
+      subject: email,
+      title: `Stejný e-mail u ${names.size} různých jmen`,
+      detail:
+        "Pokud e-mail sdílí víc lidí (pár, rodina), je vše v pořádku a každý se počítá zvlášť. Pokud jde o jednu osobu s různě zapsaným jménem, opravte jméno v akci – jinak se v 525 105 počítá víckrát.",
       duplicates: group.sort((a, b) => a.date.localeCompare(b.date)),
     });
   }
