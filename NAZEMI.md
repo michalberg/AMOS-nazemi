@@ -289,8 +289,10 @@ Sekce Výstupy se jmenuje Online výstupy (výstupy s účastníky jsou v Akcíc
 nový záznam je „díl“ a data v tabulce jsou v českém formátu.
 
 **Popisky ve formuláři akce** (`src/components/admin/EventForm.tsx`). Pole pro
-slug se jmenuje „Adresa přihlášky v AMOS“, aby se nepletlo s načtením ze
-stránky akce. U „Akce již naplněna“ je vysvětleno použití pro akce bez vlastní
+slug se jmenuje „Adresa přihlášky“, nemá hvězdičku a popis ukazuje celou
+výslednou adresu s tím, že se vyplní sama podle názvu a měnit ji není
+potřeba (dřív působil jako povinné pole k vyplnění a pletl se s načtením ze
+stránky akce). Hláška o obsazeném slugu mluví o adrese přihlášky. U „Akce již naplněna“ je vysvětleno použití pro akce bez vlastní
 registrace (festival, škola) s doplněním účastníků z prezenční listiny,
 obrázek pro sdílení má srozumitelný název a popis.
 

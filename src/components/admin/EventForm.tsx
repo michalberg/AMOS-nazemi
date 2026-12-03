@@ -25,6 +25,7 @@ import {
   outputDisplayName,
 } from "@/lib/zpp";
 import { slugify } from "@/lib/utils";
+import { ORGANIZATION } from "@/config/organizace";
 
 type Action = (prev: EventFormState, fd: FormData) => Promise<EventFormState>;
 
@@ -208,7 +209,11 @@ export default function EventForm({
               })}
             </select>
           </Field>
-          <Field label="Adresa přihlášky v AMOS *" error={state.fieldErrors?.slug} hint="Konec adresy stránky s přihláškou (/akce/…), vytvoří se z názvu. Bez diakritiky a mezer.">
+          <Field
+            label="Adresa přihlášky"
+            error={state.fieldErrors?.slug}
+            hint={`Vyplní se sama podle názvu: ${ORGANIZATION.baseUrl.replace(/^https?:\/\//, "")}/akce/${slug || "…"}. Měnit ji není potřeba, jen pokud chcete kratší adresu (bez diakritiky a mezer).`}
+          >
             <input
               name="slug"
               value={slug}
