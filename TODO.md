@@ -64,9 +64,7 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
     - ruční vyplňování jako teď,
     - propojení přes rozhraní Mety: správce stránky jednou propojí AMOS se
       stránkou, pak se údaje včetně dosahu načítají samy (Instagram musí být
-      firemní nebo tvůrčí účet propojený se stránkou),
-    - jednou za období stáhnout přehled příspěvků z Meta Business Suite
-      a nahrát ho do AMOS (potřebujeme ukázkový export).
+      firemní nebo tvůrčí účet propojený se stránkou).
 
 ### Organizační a právní
 
