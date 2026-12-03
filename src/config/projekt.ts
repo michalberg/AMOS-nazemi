@@ -4,17 +4,17 @@
 // četnosti (= příspěvek do indikátoru 510 172 Počet osvětových akcí), počty
 // dílčích akcí/dílů v sérii, rozsah, forma a mapování na SDP.
 //
-// Zdroj pro tento projekt: soubory_grantu/16419_Zakladni_parametry_projektu.pdf
-// (tabulky Výstupy podaktivity 4.1 a Výstupy aktivity 4) a podaná žádost
-// (popis indikátoru 525 105). Pravidla počítání viz SPpŽP výzvy 02_24_038,
-// kap. 7.8 (indikátory) a 7.8.5 (SDP):
-//  - Samostatné akce, které na sebe nenavazují, se do 510 172 počítají každá
-//    zvlášť (runs = počet akcí, unitsPerRun = 1).
-//  - Série (více akcí stejného tématu i druhu, podcast, web, profil na soc.
-//    síti) se počítá jako 1 akce bez ohledu na počet dílů (unitsPerRun > 1).
-//    ŘO ji uzná až po jejím dokončení (připomínky k 1. ZoR), proto se série
-//    v AMOS ručně „uzavírá" na stránce Plnění výstupů.
-//  - Součet runs všech výstupů = cílová hodnota 510 172.
+// Zdroj pro tento projekt (NaZemi, z. s., CZ.02.02.05/00/24_038/0016531,
+// aktivita 4.2): 16531_Zakladni_parametry_projektu.pdf (tabulky Výstupy
+// podaktivity 4.2 a Výstupy aktivity 4), Rozhodnutí o poskytnutí dotace
+// (termíny), žádost o podporu (SDP) a Podrobný popis realizace aktivit
+// (počty účastníků, struktura programů).
+//
+// Pravidla počítání: součet runs všech výstupů = cílová hodnota 510 172 (191).
+// ZPP NaZemi uvádí u online výstupů četnost po jednotlivých kusech
+// (25 zpravodajů, 50 příspěvků, 5 textů, 30 stránek), proto je každý kus
+// samostatný běh (runs = počet, unitsPerRun = 1). V AMOS se u obsahového
+// výstupu každý běh uzavírá ručně na stránce Plnění výstupů.
 //
 // Klíče `id` jsou uložené ve Firestore (EventDoc.eventType,
 // OutputItemDoc.seriesType) – existující id neměňte, jen přidávejte nová.
@@ -24,11 +24,13 @@ import type { AgeTargetGroup, SdpChannel, SdpEventKind, SdpTopic } from "@/lib/t
 // ---------- Projekt ----------
 
 export const PROJECT = {
-  name: "Dekarbonizujeme Česko: od kvalitních informací ke kvalitní diskusi",
-  regNumber: "CZ.02.02.05/00/24_038/0016419",
+  name: "Transformací k udržitelnosti",
+  regNumber: "CZ.02.02.05/00/24_038/0016531",
   // Stránka projektu na webu příjemce (povinná publicita).
-  infoUrl: "https://faktaoklimatu.cz/opjak",
+  // TODO: doplnit konkrétní stránku projektu na nazemi.cz.
+  infoUrl: "https://nazemi.cz",
   // Povinná publicita – obrázek s logy EU a MŠMT a text o spolufinancování.
+  // TODO: nahradit vlastním souborem NaZemi; zatím obecný obrázek z webu FoK.
   publicityImageUrl: "https://faktaoklimatu.cz/assets-local/opjak/eu-msmt-publicita.jpg",
   publicityText: "Tento projekt je spolufinancován Evropskou unií.",
 } as const;
@@ -87,309 +89,257 @@ export interface ZppOutputConfig {
 }
 
 export const ZPP_OUTPUTS = [
-  // ---------- Téma 4.1.2 – regulatorní prostředí a legislativa ----------
+  // ---------- Téma 4.2.1 – fakty podložené informace, informovanost ----------
   {
-    id: "graficky-explainer",
-    code: "4.1.2.1",
-    themes: ["4.1.2"],
-    methods: "Storytelling, vizualizace, infografiky, sensemaking, fact-checking, rozklad problému na části, tvorba informační hierarchie",
-    label: "Série grafických explainerů",
-    shortLabel: "Grafický explainer",
+    id: "participativni-prednaska",
+    code: "4.2.1.1",
+    themes: ["4.2.1"],
+    methods: "Výklad, diskuze, debata, práce s textem, skupinová práce, tvorba akčního plánu, reflexe, think-pair-share, kruh, strom problému, systémový ledovec, mapování stakeholderů, individuální psaní, hlasování, tři horizonty",
+    label: "Participativní přednášky a semináře",
+    shortLabel: "Přednáška / seminář",
+    kind: "akce",
+    form: "prezencni",
+    runs: 35,
+    unitsPerRun: 1,
+    unitLabel: "přednáška",
+    // ZPP: 2 hodiny; Podrobný popis uvádí 60–180 min podle formátu.
+    scope: "2 hodiny",
+    durationMinutes: { min: 120 },
+    topics: ["fakty-o-klimaticke-zmene"],
+    sdpKind: "workshopy",
+    defaultAgeTargetGroup: "produktivni-vek",
+  },
+  {
+    id: "newsletter",
+    code: "4.2.1.2",
+    themes: ["4.2.1"],
+    methods: "Různé varianty reflexe – jedna věta pro sebe, teploměr souhlasu, mikrozávazek, kde to vidím kolem sebe, jak bych to mohl u sebe aplikovat, kde jsem na škále. Minitest. Anketa.",
+    label: "E-mailové zpravodaje (newslettery)",
+    shortLabel: "Zpravodaj",
     kind: "obsah",
     form: "online",
-    runs: 1,
-    unitsPerRun: 10,
-    unitLabel: "explainer",
-    scope: "10 grafických explainerů (cca 2–5 normostran, infografiky, popisky, zdroje)",
-    topics: ["regulatorni-prostredi"],
+    runs: 25,
+    unitsPerRun: 1,
+    unitLabel: "zpravodaj",
+    scope: "1 mailing list, 25 zpravodajů",
+    topics: ["fakty-o-klimaticke-zmene"],
+    sdpKind: "jine",
+    sdpKindOther: "E-mailové zpravodaje (newslettery)",
+    channel: "email-newslettery",
+    urlHint: "Odkaz na webovou verzi zpravodaje",
+    reachPlatforms: ["Ecomail"],
+    defaultAgeTargetGroup: "produktivni-vek",
+  },
+  {
+    id: "kampan-socialni-site",
+    code: "4.2.1.3",
+    themes: ["4.2.1"],
+    methods: "Různé varianty reflexe – jedna věta pro sebe, teploměr souhlasu, mikrozávazek, kde to vidím kolem sebe, jak bych to mohl u sebe aplikovat, kde jsem na škále. Minitest. Anketa.",
+    label: "Kampaň na sociálních sítích",
+    shortLabel: "Příspěvek na sociálních sítích",
+    kind: "obsah",
+    form: "online",
+    runs: 50,
+    unitsPerRun: 1,
+    unitLabel: "příspěvek",
+    scope: "2 profily na sociálních sítích, 50 příspěvků",
+    topics: ["fakty-o-klimaticke-zmene"],
+    // Žádost uvádí u RgŠ28 Profily na sociálních sítích i Webové kampaně;
+    // ZPP výstup nazývá kampaní. K ověření s NaZemi.
+    sdpKind: "profily-socialni-site",
+    // Profily na Facebooku a Instagramu (nazemi_brno); RgŠ30 jde jen jedna
+    // hodnota na výstup, zvolen Instagram. K ověření s NaZemi.
+    channel: "instagram",
+    urlHint: "Odkaz na příspěvek (Instagram / Facebook)",
+    reachPlatforms: ["Instagram", "Facebook"],
+    defaultAgeTargetGroup: "mladez",
+  },
+  {
+    id: "popularne-naucny-text",
+    code: "4.2.1.4",
+    themes: ["4.2.1"],
+    methods: "Různé varianty reflexe – jedna věta pro sebe, teploměr souhlasu, mikrozávazek, kde to vidím kolem sebe, jak bych to mohl u sebe aplikovat, kde jsem na škále. Minitest. Anketa.",
+    label: "Publikace populárně naučných textů",
+    shortLabel: "Populárně naučný text",
+    kind: "obsah",
+    form: "online",
+    runs: 5,
+    unitsPerRun: 1,
+    unitLabel: "text",
+    scope: "1 web, 5 textů",
+    topics: ["fakty-o-klimaticke-zmene"],
+    sdpKind: "weby-webove-zalozky",
+    channel: "blogy",
+    urlHint: "Odkaz na publikovaný text",
+    reachPlatforms: ["Google Analytics"],
+    defaultAgeTargetGroup: "produktivni-vek",
+  },
+  {
+    id: "webova-knihovna",
+    code: "4.2.1.5",
+    themes: ["4.2.1"],
+    methods: "Různé varianty reflexe – jedna věta pro sebe, teploměr souhlasu, mikrozávazek, kde to vidím kolem sebe, jak bych to mohl u sebe aplikovat, kde jsem na škále. Minitest. Anketa.",
+    label: "Webová knihovna",
+    shortLabel: "Stránka webové knihovny",
+    kind: "obsah",
+    form: "online",
+    runs: 30,
+    unitsPerRun: 1,
+    unitLabel: "stránka",
+    scope: "1 web, 30 informačních stránek",
+    topics: ["fakty-o-klimaticke-zmene"],
     sdpKind: "weby-webove-zalozky",
     channel: "web-informace",
-    urlHint: "Web: https://faktaoklimatu.cz/explainery/…",
+    urlHint: "Web: https://nazemi.cz/…",
     reachPlatforms: ["Google Analytics"],
-    metadata: { parser: "fakta-explainer" },
-    defaultAgeTargetGroup: "vsechny-kategorie",
-  },
-  {
-    id: "video-explainer",
-    code: "4.1.2.2",
-    themes: ["4.1.2"],
-    methods: "Storytelling, vizuální komunikace, animace, natáčení, střih, sensemaking",
-    label: "Série video explainerů",
-    shortLabel: "Video explainer",
-    kind: "obsah",
-    form: "online",
-    runs: 1,
-    unitsPerRun: 10,
-    unitLabel: "video",
-    scope: "10 video explainerů o délce cca 5–10 minut",
-    durationMinutes: { min: 5, max: 10 },
-    topics: ["regulatorni-prostredi"],
-    // V žádosti je u RgŠ28 jen jedna varianta "Jiné - upřesněte" (použitá pro
-    // hackathony), proto nejbližší zvolená varianta číselníku.
-    sdpKind: "vzdelavaci-audiovizualni-projekce",
-    channel: "youtube",
-    urlHint: "YouTube: https://www.youtube.com/watch?v=…",
-    reachPlatforms: ["YouTube"],
-    defaultAgeTargetGroup: "vsechny-kategorie",
-  },
-  {
-    id: "webinar-explaineru",
-    code: "4.1.2.3",
-    themes: ["4.1.2"],
-    methods: "Prezentace, diskusní metody, Q&A s experty a tvůrci obsahu, evokační a reflexní aktivity, propojování s online komunitou",
-    label: "Série webinářů k explainerům",
-    shortLabel: "Webinář k explainerům",
-    kind: "akce",
-    form: "online",
-    runs: 1,
-    unitsPerRun: 10,
-    unitLabel: "webinář",
-    scope: "10 webinářů o délce 1,5 hodiny",
-    durationMinutes: { min: 90 },
-    topics: ["regulatorni-prostredi"],
-    sdpKind: "webinare",
-    defaultAgeTargetGroup: "vsechny-kategorie",
-    participantsTarget: 100,
-    recordingUrl: true,
-  },
-  {
-    id: "discord",
-    code: "4.1.2.4",
-    themes: ["4.1.2"],
-    methods: "Peer-to-peer učení, moderované diskuse, AMA sessions s experty, ankety o klimatických politikách, tvorba komunity",
-    label: "Discord komunita",
-    shortLabel: "Discord komunita",
-    kind: "komunita",
-    form: "online",
-    runs: 1,
-    unitsPerRun: 1,
-    unitLabel: "server",
-    scope: "1 discord server, členění do mnoha tematických kanálů",
-    topics: ["regulatorni-prostredi"],
-    // SPpŽP: profil na soc. síti = 1 osvětová akce; varianta zvolená v žádosti.
-    sdpKind: "profily-socialni-site",
-    channel: "jine",
-    channelOther: "Discord komunita",
-    communitySignup: {
-      title: "Klimadiscord",
-      intro:
-        "Online komunita pro diskusi o klimatické a energetické politice. Před vstupem na Discord server prosíme o krátkou registraci – údaje potřebujeme pro vykazování projektu, který komunitu financuje.",
-      // TODO: doplnit pozvánku na Discord server (https://discord.gg/…)
-      inviteUrl: null,
-      countIn525105: true,
-    },
-    defaultAgeTargetGroup: "mladez",
-    participantsTarget: 200,
-    memberTarget: 200,
-  },
-  {
-    id: "workshop-mapovani-akteru",
-    code: "4.1.2.5",
-    themes: ["4.1.2"],
-    methods: "Interaktivní mapování, skupinové diskuse, síťová analýza, networking, expertní mentoring",
-    label: "Workshopy mapování stakeholderů",
-    shortLabel: "Workshop mapování aktérů",
-    kind: "akce",
-    form: "prezencni",
-    runs: 6,
-    unitsPerRun: 1,
-    unitLabel: "workshop",
-    scope: "4 hodiny",
-    durationMinutes: { min: 240 },
-    topics: ["regulatorni-prostredi"],
-    sdpKind: "workshopy",
-    // Jediná zdokumentovaná výjimka z "všech kategorií" – cíleno na produktivní věk.
     defaultAgeTargetGroup: "produktivni-vek",
-    participantsTarget: 72,
   },
+
+  // ---------- Téma 4.2.2 – praktické kompetence pro udržitelné jednání ----------
   {
-    id: "hackathon",
-    code: "4.1.2.6",
-    themes: ["4.1.2"],
-    methods: "Projektové učení, týmová spolupráce, mentoring, prezentační metody, networking, práce s otevřenými daty",
-    label: "Hackathony",
-    shortLabel: "Hackathon",
+    id: "generace-symbiocen",
+    code: "4.2.2.1",
+    themes: ["4.2.2"],
+    methods: "Zážitková pedagogika, diskuze, sebereflexe, skupinová práce, kritické čtení textu, open space, nástroje systémového myšlení, akční plánování, exkurze, imaginativní cvičení, mentoring",
+    label: "Generace symbiocén (vzdělávací program pro mládež)",
+    shortLabel: "Generace symbiocén",
     kind: "akce",
     form: "prezencni",
-    runs: 4,
+    runs: 2,
+    // Celý běh (5 víkendovek po 3 dnech) = jedna akce v AMOS, do 510 172 se
+    // započítá k datu konce.
     unitsPerRun: 1,
-    unitLabel: "hackathon",
-    scope: "4 hodiny",
-    durationMinutes: { min: 240 },
-    topics: ["regulatorni-prostredi"],
+    multiDay: true,
+    unitLabel: "běh programu",
+    scope: "15 dnů vzdělávání (5 víkendovek čt–ne)",
+    topics: ["prakticke-kompetence"],
     sdpKind: "jine",
-    sdpKindOther: "Hackathony",
-    defaultAgeTargetGroup: "vsechny-kategorie",
+    sdpKindOther: "Vzdělávací programy pro mladé",
+    defaultAgeTargetGroup: "mladez",
+    participantsTarget: 40,
+  },
+  {
+    id: "akademie-transformace",
+    code: "4.2.2.2",
+    themes: ["4.2.2"],
+    methods: "Diskuze, sebereflexe, skupinová práce, kritické čtení textu, open space, nástroje systémového myšlení, akční plánování, exkurze, imaginativní cvičení, mentoring",
+    label: "Akademie transformace (vzdělávací program pro dospělé)",
+    shortLabel: "Akademie transformace",
+    kind: "akce",
+    form: "prezencni",
+    runs: 2,
+    // Celý běh (2 víkendy + 4 jednodenní setkání) = jedna akce v AMOS.
+    unitsPerRun: 1,
+    multiDay: true,
+    unitLabel: "běh programu",
+    scope: "8 dnů vzdělávání",
+    topics: ["prakticke-kompetence"],
+    sdpKind: "vzdelavaci-programy-pro-dospele",
+    defaultAgeTargetGroup: "produktivni-vek",
     participantsTarget: 40,
   },
 
-  // ---------- Téma 4.1.3 – dekarbonizace a spravedlivá transformace ----------
+  // ---------- Téma 4.2.3 – aktivní účast na regionální a místní úrovni ----------
   {
-    id: "webova-platforma",
-    code: "4.1.3.1",
-    themes: ["4.1.3"],
-    methods: "Vizualizace, infografiky, datové mapy, storytelling a sensemaking, case studies z českého prostředí, rozvíjející texty, propojování s dalšími aktivitami, interaktivní prvky",
-    label: "Webová platforma Dekarbonizujeme Česko",
-    shortLabel: "Webová platforma",
-    kind: "obsah",
-    form: "online",
+    id: "inspiracni-forum",
+    code: "4.2.3.1",
+    themes: ["4.2.3"],
+    methods: "Diskuze, živá knihovna, open space, řízená imaginace, skupinová práce, sebereflexe, prezentace, workshop, kritické čtení textu, akční plánování",
+    label: "Inspirační fórum",
+    shortLabel: "Inspirační fórum",
+    kind: "akce",
+    form: "prezencni",
     runs: 1,
-    // Celá platforma = 1 osvětová akce (SPpŽP: jeden web = jedna akce bez
-    // ohledu na počet záložek). Eviduje se jako jeden výstup (URL platformy).
     unitsPerRun: 1,
-    unitLabel: "platforma",
-    scope: "Min. 50 webových záložek tříděných do 8 sekcí",
-    topics: ["dekarbonizace"],
-    sdpKind: "weby-webove-zalozky",
-    channel: "web-informace",
-    urlHint: "Web platformy: https://…",
-    reachPlatforms: ["Google Analytics"],
+    multiDay: true,
+    unitLabel: "fórum",
+    scope: "3 dny vzdělávání",
+    topics: ["aktivni-ucast-regionalni"],
+    sdpKind: "konference",
     defaultAgeTargetGroup: "vsechny-kategorie",
+    participantsTarget: 80,
   },
   {
-    id: "webinar-dekarbonizace",
-    code: "4.1.3.2",
-    themes: ["4.1.3"],
-    methods: "Prezentace expertů, Q&A sekce, breakout rooms, diskusní metody s reflexí vlastních předpokladů a kritickým přehodnocením postojů k dekarbonizaci, peer-to-peer učení",
-    label: "Série webinářů k dekarbonizaci a spravedlivé transformaci",
-    shortLabel: "Webinář k dekarbonizaci",
-    kind: "akce",
-    form: "online",
-    runs: 2,
-    unitsPerRun: 6,
-    unitLabel: "webinář",
-    scope: "6 webinářů o délce 2 hodiny",
-    durationMinutes: { min: 120 },
-    topics: ["dekarbonizace"],
-    sdpKind: "webinare",
-    defaultAgeTargetGroup: "vsechny-kategorie",
-    participantsTarget: 120,
-    recordingUrl: true,
-  },
-  {
-    id: "workshop-scenarioveho-planovani",
-    code: "4.1.3.3",
-    themes: ["4.1.3"],
-    methods: "Facilitované diskuse, brainstorming, visioning, situační metody, týmové řešení problémů, expertní diskuse, networking",
-    label: "Workshopy scénářového plánování",
-    shortLabel: "Workshop scénářového plánování",
+    id: "aktivizacni-exkurze",
+    code: "4.2.3.2",
+    themes: ["4.2.3"],
+    methods: "Exkurze, diskuze, skupinová práce, networking, sebereflexe, prezentace, akční kroky, ProAction café",
+    label: "Aktivizační exkurze",
+    shortLabel: "Aktivizační exkurze",
     kind: "akce",
     form: "prezencni",
-    runs: 5,
+    runs: 10,
     unitsPerRun: 1,
-    unitLabel: "workshop",
-    scope: "6 hodin",
-    durationMinutes: { min: 360 },
-    topics: ["dekarbonizace"],
-    sdpKind: "workshopy",
-    defaultAgeTargetGroup: "vsechny-kategorie",
-    participantsTarget: 60,
-  },
-  {
-    id: "world-cafe-workshop",
-    code: "4.1.3.4",
-    themes: ["4.1.3"],
-    methods: "Facilitované diskuse, brainstorming, týmové řešení problémů, expertní diskuse, networking",
-    label: "World café sessions",
-    shortLabel: "World café workshop",
-    kind: "akce",
-    // ZPP uvádí online, realizuje se prezenčně – změna v ISKP podána/podává se.
-    form: "prezencni",
-    runs: 5,
-    unitsPerRun: 1,
-    unitLabel: "setkání",
+    unitLabel: "exkurze",
     scope: "3 hodiny",
     durationMinutes: { min: 180 },
-    topics: ["dekarbonizace"],
+    topics: ["aktivni-ucast-regionalni"],
     sdpKind: "workshopy",
     defaultAgeTargetGroup: "vsechny-kategorie",
-    participantsTarget: 125,
+    participantsTarget: 50,
   },
 
-  // ---------- Výstupy aktivity 4 (napříč tématy) ----------
+  // ---------- Téma 4.2.4 – diskuze o boji proti klimatickým změnám ----------
   {
-    id: "podcast",
-    code: "4.1.0.1",
-    themes: ["4.1.2", "4.1.3"],
-    methods: "Rozhovory s experty, narativní vysvětlování, výzvy ke generování vlastního obsahu posluchači",
-    label: "Podcastová série",
-    shortLabel: "Díl podcastu",
+    id: "pobyty-venku",
+    code: "4.2.4.1",
+    themes: ["4.2.4"],
+    methods: "Výklad, Deep Time Walk, pozorování, smyslové poznávání, pocitové mapy, tvůrčí psaní, práce s textem, plánování budoucností, reflexe, řízená imaginace",
+    label: "Pobyty venku s dospělými",
+    shortLabel: "Pobyt venku",
+    kind: "akce",
+    form: "prezencni",
+    runs: 20,
+    unitsPerRun: 1,
+    unitLabel: "workshop",
+    scope: "3 hodiny",
+    durationMinutes: { min: 180 },
+    topics: ["diskuze-klima"],
+    sdpKind: "workshopy",
+    defaultAgeTargetGroup: "produktivni-vek",
+  },
+  {
+    id: "participativni-setkani",
+    code: "4.2.4.2",
+    themes: ["4.2.4"],
+    methods: "Open Space Technology, World Café, Pro Action Café, Fishbowl",
+    label: "Participativní setkání",
+    shortLabel: "Participativní setkání",
+    kind: "akce",
+    form: "prezencni",
+    runs: 10,
+    unitsPerRun: 1,
+    unitLabel: "setkání",
+    scope: "4 hodiny",
+    durationMinutes: { min: 240 },
+    topics: ["diskuze-klima"],
+    sdpKind: "diskuzni-fora",
+    defaultAgeTargetGroup: "vsechny-kategorie",
+    participantsTarget: 500,
+  },
+
+  // ---------- Výstupy aktivity 4 ----------
+  {
+    // ZPP ho vede v tabulce Výstupy aktivity 4 s četností 1 a započítává ho
+    // do 510 172 (190 + 1 = 191).
+    id: "metodika-greencomp",
+    code: "4.2.0.1",
+    themes: ["4.2"],
+    methods: "Psaný text, graficky atraktivní, ve formě publikace",
+    label: "Otestovaná metodika rozvíjení kompetencí udržitelnosti dle GreenComp",
+    shortLabel: "Metodika GreenComp",
     kind: "obsah",
-    form: "online",
+    form: "hybridni",
     runs: 1,
-    unitsPerRun: 25,
-    unitLabel: "díl",
-    scope: "25 dílů podcastu, každý 30–60 minut",
-    durationMinutes: { min: 30, max: 60 },
-    topics: ["regulatorni-prostredi", "dekarbonizace"],
-    sdpKind: "podcasty",
-    channel: "podcasty-platformy",
-    urlHint: "Podcast: https://2050podcast.cz/epizody/…",
-    reachPlatforms: ["Spotify for Creators", "Apple Podcasts Connect"],
-    // Délka dílu se načítá z RSS feedu podcastu (itunes:duration).
-    metadata: { parser: "2050-podcast", rssUrl: "https://anchor.fm/s/1039e0eb8/podcast/rss" },
-    defaultAgeTargetGroup: "vsechny-kategorie",
-  },
-  {
-    id: "zive-nahravani-podcastu",
-    code: "4.1.0.2",
-    themes: ["4.1.2", "4.1.3"],
-    methods: "Rozhovory s experty, Q&A, narativní vysvětlování, živé nahrávání, crowdsourcing",
-    label: "Podcastová série naživo",
-    shortLabel: "Živé nahrávání podcastu",
-    kind: "akce",
-    form: "prezencni",
-    runs: 1,
-    unitsPerRun: 5,
-    unitLabel: "živé nahrávání",
-    scope: "5 dílů podcastu s živým nahráváním, každý 45–90 minut",
-    durationMinutes: { min: 45, max: 90 },
-    topics: ["regulatorni-prostredi", "dekarbonizace"],
-    sdpKind: "podcasty",
-    defaultAgeTargetGroup: "vsechny-kategorie",
-    participantsTarget: 100,
-    recordingUrl: true,
-  },
-  {
-    id: "kratkodoby-kurz",
-    code: "4.1.0.3",
-    themes: ["4.1.5", "4.1.3"],
-    methods: "Přednášky a diskuse, týmová práce, projektové učení, evokační a reflexní aktivity, peer to peer učení, plánování přenosu poznatků do praxe",
-    label: "Kurz ochrany klimatu",
-    shortLabel: "Kurz ochrany klimatu",
-    kind: "akce",
-    form: "prezencni",
-    runs: 2,
-    // Celý dvoudenní kurz = jedna akce v AMOS = 1 akce v 510 172 (k datu konce).
     unitsPerRun: 1,
-    multiDay: true,
-    unitLabel: "kurz",
-    scope: "dvoudenní kurz (14 hodin vzdělávání)",
-    topics: ["prakticke-kompetence", "dekarbonizace"],
-    sdpKind: "vzdelavaci-programy-pro-dospele",
+    unitLabel: "publikace",
+    scope: "1 publikace, vytištěná i umístěná na webové stránce",
+    topics: ["prakticke-kompetence"],
+    sdpKind: "sdileni-dobre-praxe",
+    channel: "web-informace",
+    urlHint: "Odkaz na publikaci na nazemi.cz",
+    reachPlatforms: ["Google Analytics"],
     defaultAgeTargetGroup: "vsechny-kategorie",
-    participantsTarget: 40,
-  },
-  {
-    id: "dlouhodoby-kurz",
-    code: "4.1.0.4",
-    themes: ["4.1.5", "4.1.2", "4.1.3"],
-    methods: "Přednášky a diskuse s experty, týmová práce, projektové učení, peer to peer učení, evokační a reflexní aktivity, testování přenosu poznatků do praxe",
-    label: "Akademie ochrany klimatu",
-    shortLabel: "Akademie ochrany klimatu",
-    kind: "akce",
-    form: "prezencni",
-    runs: 2,
-    // Celý běh Akademie (10 setkání) = jedna akce v AMOS (přihlašuje se na celý
-    // kurz). Do 510 172 se započítá k datu konce, tj. až skončí.
-    unitsPerRun: 1,
-    multiDay: true,
-    unitLabel: "běh kurzu",
-    scope: "dlouhodobý kurz o 10 setkáních (130 hodin vzdělávání)",
-    topics: ["prakticke-kompetence", "regulatorni-prostredi", "dekarbonizace"],
-    sdpKind: "vzdelavaci-programy-pro-dospele",
-    defaultAgeTargetGroup: "vsechny-kategorie",
-    participantsTarget: 40,
   },
 ] as const satisfies readonly ZppOutputConfig[];
 
@@ -411,11 +361,10 @@ export interface IndicatorConfig {
 }
 
 export const INDICATORS: readonly IndicatorConfig[] = [
-  { role: "organizace", code: "510 105", name: "Počet podporovaných organizací v CŽU", target: 2, unit: "organizace", note: "Příjemce a partner projektu. Naplněno vydáním právního aktu, vykázáno v 1. ZoR." },
-  { role: "akce", code: "510 172", name: "Počet osvětových akcí", target: 33, unit: "akce" },
-  { role: "produkt", code: "521 005", name: "Počet vytvořených produktů CŽU", target: 1, unit: "produkt", note: "Soubor příkladů dobré praxe." },
-  // Cíl zahrnuje i členy online komunity (Discord), kteří se evidují jen počtem.
-  { role: "osoby", code: "525 105", name: "Počet osob ovlivněných intervencí CŽU", target: 897, unit: "osoby" },
+  { role: "organizace", code: "510 105", name: "Počet podporovaných organizací v CŽU", target: 1, unit: "organizace", note: "Příjemce (projekt je bez partnera)." },
+  { role: "akce", code: "510 172", name: "Počet osvětových akcí", target: 191, unit: "akce" },
+  { role: "produkt", code: "521 005", name: "Počet vytvořených produktů CŽU", target: 1, unit: "produkt", note: "Soubor 12 příkladů dobré praxe, zveřejnění na nazemi.cz." },
+  { role: "osoby", code: "525 105", name: "Počet osob ovlivněných intervencí CŽU", target: 1880, unit: "osoby" },
 ];
 
 export function indicator(role: IndicatorRole): IndicatorConfig {
@@ -427,12 +376,14 @@ export function indicator(role: IndicatorRole): IndicatorConfig {
 // Údaje o projektu pro přílohy ZoR (Soupiska 510 172, Přehled účastníků 525 105).
 export const PROJECT_REPORTING = {
   // Číslo KA v číselníku vzoru Soupisky (list "KA témata").
-  keyActivityCode: "KA_4_1",
-  // Přesné texty témat podaktivity z číselníku vzoru Soupisky.
+  keyActivityCode: "KA_4_2",
+  // Přesné texty témat podaktivity z číselníku vzoru Soupisky (včetně mezer na konci).
   themeLabels: {
-    "4.1.2": "4.1.2 Zvyšování povědomí o utváření regulatorního prostředí a zvyšování povědomí o přípravě a schvalování legislativy v oblasti klimatu a energetiky ",
-    "4.1.3": "4.1.3 Zvyšování povědomí o dekarbonizaci a spravedlivé transformaci ",
-    "4.1.5": "4.1.5 Aktivity zaměřené na praktické kompetence, dovednosti a schopnosti občanů pro udržitelné jednání ",
+    "4.2.1": "4.2.1 Akce zaměřené na zvýšení podílu občanů, kteří mají dostatečné a fakty podložené informace o klimatické změně, a zlepšení informovanosti občanů v otázkách udržitelného rozvoje ",
+    "4.2.2": "4.2.2 Aktivity zaměřené na rozvoj praktických znalostí, dovedností a schopností občanů pro udržitelné jednání ",
+    "4.2.3": "4.2.3 Podpora aktivní účasti občanů na řešení otázek spojených s udržitelným rozvojem na regionální a místní úrovni  ",
+    "4.2.4": "4.2.4 Podpora diskuze o boji proti klimatickým změnám a rozvoje znalostí, dovedností a schopností občanů ve vztahu k možnostem zmírňování jejich příčin a dopadů ",
+    "4.2": "4.2 Aktivity zaměřené na lepší informovanost a rozvoj kompetencí občanů v otázkách klimatické změny a udržitelného rozvoje ",
   } as Record<string, string>,
 } as const;
 
@@ -450,19 +401,18 @@ export interface ZorScheduleConfig {
 }
 
 export const ZOR_SCHEDULE: ZorScheduleConfig = {
-  projectStart: "2026-04-01",
+  // Rozhodnutí o poskytnutí dotace: fyzická realizace 1. 6. 2026 – 31. 12. 2028.
+  // TODO: ověřit s NaZemi konec 1. sledovaného období (firstPeriodEnd).
+  projectStart: "2026-06-01",
   periodMonths: 6,
   projectEnd: "2028-12-31",
-  // 1. ZoR projektu Fakt o klimatu končí 31. 8. 2026 (5 měsíců), další období
-  // pak vždy po 6 měsících do konce února a srpna.
-  firstPeriodEnd: "2026-08-31",
 };
 
 // Nabídka zdrojů dat pro dosah dílů (RgŠ30) – formulář je napovídá, aby se
 // zdroje v podkladech k ZoR jmenovaly jednotně.
 export const REACH_SOURCES = [
   "Google Analytics",
-  "YouTube",
-  "Spotify for Creators",
-  "Apple Podcasts Connect",
+  "Ecomail",
+  "Instagram",
+  "Facebook",
 ] as const;
