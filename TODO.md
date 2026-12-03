@@ -95,10 +95,30 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
 
 ### Technické
 
-18. **Správce domény nazemi.cz.** Kdo u vás spravuje doménu a e-maily? Po
-    rozhodnutí o odesílateli (16) a adrese (17) ho požádáme o založení
-    schránky a hesla aplikace pro odesílání (u Google Workspace) a o záznam
-    v DNS pro adresu AMOS.
+18. **Správce domény nazemi.cz.** Kdo u vás spravuje doménu, DNS a e-mailové
+    účty? Až bude rozhodnuto o odesílateli (16) a adrese AMOS (17), bude
+    potřeba, aby udělal tři věci:
+    - *Schránka pro odesílání.* AMOS posílá e-maily přes SMTP jako běžný
+      e-mailový klient, je nastavený na Google Workspace (smtp.gmail.com).
+      Pro odesílatele je potřeba skutečný uživatelský účet, ke kterému se
+      AMOS přihlásí. Buď nový účet (například akce@nazemi.cz, v Google
+      Workspace stojí licenci), nebo stávající účet, u kterého se adresa
+      odesílatele nastaví jako alias s povoleným odesíláním („Odesílat
+      poštu jako“).
+    - *Heslo aplikace.* Google nedovoluje přihlásit se přes SMTP běžným
+      heslem. Účet musí mít zapnuté dvoufázové ověření (v administraci
+      Workspace musí být povolené) a v nastavení účtu se vytvoří heslo
+      aplikace (16 znaků). To nám správce předá bezpečnou cestou a uloží se
+      jako tajná proměnná ve Firebase, v kódu ani v repozitáři nebude.
+      Pokud NaZemi nepoužívá Google Workspace, stačí od poskytovatele pošty
+      adresa SMTP serveru, port, přihlašovací jméno a heslo.
+    - *Záznamy v DNS.* Při přidání vlastní adresy (17) ve Firebase App
+      Hosting ukáže konzole záznamy, které je potřeba přidat k doméně
+      nazemi.cz u jejího poskytovatele DNS (typicky A a TXT, přesné
+      hodnoty pošleme). Ověří se jimi vlastnictví domény a vydá certifikát
+      HTTPS. Zároveň je dobré zkontrolovat, že doména má pro odesílání přes
+      Google nastavené SPF a DKIM, jinak mohou e-maily účastníkům padat do
+      spamu.
 19. **Účty.** Na čí účet Google Cloud poběží AMOS a placení provozu
     (Firebase) a na jaký účet na GitHubu převést zdrojový kód?
 
