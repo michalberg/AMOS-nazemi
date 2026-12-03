@@ -1,5 +1,9 @@
 # AMOS – administrační a přihlašovací systém OP JAK
 
+> **Instance pro NaZemi, z. s.** (projekt Transformací k udržitelnosti, aktivita 4.2).
+> Čím se liší od verze Fakt o klimatu, popisuje [NAZEMI.md](NAZEMI.md), otevřené
+> úkoly jsou v [TODO.md](TODO.md). Text níže je původní README Fakt o klimatu.
+
 AMOS je webová aplikace pro příjemce podpory z výzvy **OP JAK 02_24_038,
 aktivita 4.1** (osvětové a vzdělávací aktivity). Pokrývá celou cestu od vypsání
 akce a přihlašování účastníků přes prezenční listiny a evidenci obsahových
