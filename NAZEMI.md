@@ -79,10 +79,43 @@ nasazovat.
 
 ## Úpravy kódu proti verzi Fakt o klimatu
 
-Zatím žádné. Instance se od verze Fakt o klimatu liší jen konfigurací, logy
-a dokumentací, takže opravy z původního repozitáře jdou přebírat bez konfliktů
-v kódu. Každá budoucí úprava kódu se sem zapíše i s důvodem, a pokud se hodí
-i jiným organizacím, nabídne se do původního repozitáře.
+Obě dosavadní úpravy slouží lokálnímu vývoji proti Firebase emulátorům
+a v produkci se nijak neprojeví. Hodí se i verzi Fakt o klimatu, proto jsou
+vhodné k nabídnutí do původního repozitáře.
+
+**Přihlašování proti emulátoru** (`src/lib/firebaseClient.ts`). Je-li nastavena
+proměnná `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST`, prohlížečová část se
+připojí k emulátoru Authentication místo ke Google. Serverová část (Admin SDK)
+se na emulátory přepíná sama podle `FIREBASE_AUTH_EMULATOR_HOST`
+a `FIRESTORE_EMULATOR_HOST`, prohlížeč ale potřebuje adresu výslovně.
+
+**Firestore bez REST v emulátoru** (`src/lib/firebaseAdmin.ts`). Verze Fakt
+o klimatu zapíná `preferRest: true`, protože gRPC v některých prostředích
+selhává. S tímto nastavením ale klient emulátor ignoruje a hledá Google
+credentials. Při nastaveném `FIRESTORE_EMULATOR_HOST` se proto REST nepoužije;
+v produkci zůstává zapnutý jako dosud.
+
+Každá další úprava kódu se sem zapíše i s důvodem.
+
+## Lokální vývoj bez Google Cloudu
+
+Instanci jde ladit celou na vlastním počítači, bez Firebase projektu,
+fakturace a domény. Příkaz `npm run dev:local` (`scripts/dev-local.sh`) spustí
+Firebase emulátory Authentication a Firestore, Mailpit pro zachytávání
+e-mailů a vývojový server Next.js s proměnnými z `.env.emulator`. Ten soubor
+neobsahuje nic tajného: projekt `demo-amos-nazemi` je fiktivní (předpona
+`demo-` zaručuje, že se emulátory nepřipojí k žádnému skutečnému projektu)
+a e-maily končí v Mailpitu.
+
+Aplikace běží na http://localhost:3000, data a uživatelé emulátorů jsou vidět
+na http://localhost:4000 a zachycené e-maily na http://localhost:8025.
+Přihlášení do administrace otevře místo Google okno emulátoru, kde stačí
+zadat libovolnou adresu na doméně nazemi.cz nebo faktaoklimatu.cz.
+Data emulátorů se při ukončení (Ctrl+C) uloží do `.emulator-data/` (není
+v gitu) a při dalším spuštění se načtou; smazáním adresáře se začne načisto.
+
+Potřeba je Java 21 (`brew install openjdk@21`), Mailpit (`brew install mailpit`)
+a Firebase CLI. Konfigurace emulátorů (porty) je v `firebase.json`.
 
 ## Přebírání oprav z verze Fakt o klimatu
 
@@ -97,7 +130,8 @@ git merge upstream/main
 
 Konflikty se dají čekat jen v souborech, které se liší záměrně:
 `src/config/organizace.ts`, `src/config/projekt.ts`, `apphosting.yaml`,
-`.firebaserc` a úvod `README.md`. V konfiguraci se vždy ponechají hodnoty NaZemi
+`.firebaserc`, `firebase.json`, `package.json` (skript `dev:local`), úvod
+`README.md` a soubory s úpravami kódu uvedené výše. V konfiguraci se vždy ponechají hodnoty NaZemi
 a převezmou se jen nová pole nebo změněná struktura. Po sloučení je potřeba
 spustit `npm run build`: kontrola konfigurace upozorní, pokud nové pole chybí
 nebo nesedí součet četností s indikátorem 510 172.

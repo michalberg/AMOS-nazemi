@@ -34,3 +34,6 @@ serviceAccountKey.json
 
 # citlivé podklady k žádosti/grantu (smlouvy, rozhodnutí, screenshoty ISKP) – needs zůstat lokálně
 /soubory_grantu/
+
+# lokální emulátory
+.emulator-data/

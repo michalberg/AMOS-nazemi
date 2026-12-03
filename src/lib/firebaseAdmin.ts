@@ -34,9 +34,11 @@ function getDb(): Firestore {
   // - ignoreUndefinedProperties: prázdná volitelná pole se ignorují
   // - preferRest: použít REST místo gRPC (gRPC v některých prostředích selhává
   //   chybou UNAUTHENTICATED; REST funguje spolehlivě)
+  //   S emulátorem (FIRESTORE_EMULATOR_HOST) se REST nepoužije: klient by pak
+  //   emulátor ignoroval a hledal Google credentials.
   // settings() lze volat jen jednou; při hot-reloadu už může být inicializováno.
   try {
-    db.settings({ ignoreUndefinedProperties: true, preferRest: true });
+    db.settings({ ignoreUndefinedProperties: true, preferRest: !process.env.FIRESTORE_EMULATOR_HOST });
   } catch {
     // už inicializováno – ignorujeme
   }

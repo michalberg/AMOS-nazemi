@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "dev:local": "scripts/dev-local.sh"
   },
   "dependencies": {
     "firebase": "^13.2.0",

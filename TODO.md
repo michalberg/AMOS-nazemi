@@ -69,13 +69,29 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
 - [ ] Ochrana osobních údajů: ověřit, že zásady na nazemi.cz pokrývají tento
   účel zpracování (`gdprPolicyUrl`).
 
-## Infrastruktura (vývojová instance)
+## Lokální vývoj
 
+- [x] Lokální prostředí s Firebase emulátory a Mailpitem (`npm run dev:local`,
+  popis v NAZEMI.md). Ověřeno: veřejné stránky, přihlášení do administrace
+  přes emulátor včetně odmítnutí cizí domény.
+- [ ] Projít administraci s testovacími daty: založit akce pro jednotlivé
+  výstupy, přihlášky, prezenční listiny, díly obsahových výstupů, Plnění,
+  Indikátory, SDP a přílohy ZoR.
+- [ ] Ověřit e-maily v Mailpitu (potvrzení, odhlášení, zpětná vazba,
+  tlačítko Otestovat odesílání).
+
+## Infrastruktura (až po doladění lokálně)
+
+- [ ] Rozhodnout, kde bude Firebase projekt: v organizaci FoK (potřeba role
+  Project Creator na složce a Billing Account User na fakturačním účtu od
+  správce GCP ve FoK), nebo pod soukromým účtem s vlastní fakturací (snazší
+  předání NaZemi). Michal zatím nemá oprávnění zakládat projekty ve FoK.
 - [ ] Firebase projekt `amos-nazemi` (plán Blaze, region EU).
 - [ ] Firestore `(default)`, nasadit `firestore.rules`.
 - [ ] Authentication: zapnout poskytovatele Google (ručně v konzoli),
   autorizované domény.
-- [ ] Webová aplikace a `NEXT_PUBLIC_FIREBASE_*` do `apphosting.yaml`.
+- [ ] Webová aplikace a `NEXT_PUBLIC_FIREBASE_*` do `apphosting.yaml`;
+  přepsat v něm i ostatní hodnoty Fakt o klimatu a `.firebaserc`.
 - [ ] App Hosting backend, secrety, první nasazení.
 - [ ] Vlastní doména a DNS záznamy.
 
@@ -87,6 +103,8 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
   se musí ručně uzavřít na stránce Plnění výstupů, celkem 110×. Navrhovaná
   úprava: obsahový výstup s `unitsPerRun: 1` započítat k datu zveřejnění bez
   ručního uzavírání. Vhodné nabídnout i do repozitáře Fakt o klimatu.
+- [ ] Nabídnout úpravy pro emulátory (viz NAZEMI.md) do repozitáře Fakt
+  o klimatu.
 - [ ] Komentáře v kódu zmiňují `akce.faktaoklimatu.cz`
   (`src/app/[code]/page.tsx`, `src/app/akce/[slug]/qr/page.tsx`,
   `src/lib/events.ts`). Funkčně nevadí.
