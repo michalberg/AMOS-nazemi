@@ -211,6 +211,13 @@ akce i dílu sleduje typ výstupu (`key` podle typu) a předvyplní jeho
 `defaultAgeTargetGroup`. Chyba je i ve verzi Fakt o klimatu, oprava patří
 mezi úpravy k převzetí.
 
+**Výchozí texty e-mailů** (`src/lib/constants.ts`). Z potvrzení přihlášky je
+vypuštěná věta „Podrobné informace o přístupu na akci zašleme před začátkem
+akce“ a v e-mailu náhradníkům „ozveme se vám s informacemi o přístupu“ nahrazuje
+„dáme vám vědět e-mailem“. Texty pocházejí z webinářů Fakt o klimatu, NaZemi má
+akce prezenční. Týká se jen nově zakládaných akcí, u existujících zůstává text
+uložený u akce.
+
 **Horní menu administrace** (`src/app/admin/(dashboard)/AdminNav.tsx`, úprava
 `layout.tsx`, styly `.admin-nav` v `globals.css`). Odkazy menu jsou v nové
 klientské komponentě, která podle adresy označí aktuální sekci

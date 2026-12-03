@@ -110,13 +110,8 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
 - [x] E-maily v Mailpitu: potvrzení přihlášky, upozornění adminovi,
   zkušební e-mail, dotazník zpětné vazby; odkaz na odhlášení i formulář
   zpětné vazby fungují.
-- [ ] Výchozí text potvrzovacího e-mailu („Podrobné informace o přístupu na
-  akci zašleme před začátkem akce“) pochází z webinářů FoK. U prezenčních
-  akcí NaZemi zní divně; jde upravit u každé akce, případně změnit výchozí
-  text v `src/lib/constants.ts`. Probrat s NaZemi.
-
-## Infrastruktura (až po doladění lokálně)
-
+- [x] Výchozí potvrzovací e-mail bez věty o zaslání informací o přístupu,
+  e-mail náhradníkům bez „informací o přístupu“.
 - [ ] Rozhodnout, kde bude Firebase projekt: v organizaci FoK (potřeba role
   Project Creator na složce a Billing Account User na fakturačním účtu od
   správce GCP ve FoK), nebo pod soukromým účtem s vlastní fakturací (snazší

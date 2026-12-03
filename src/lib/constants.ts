@@ -97,11 +97,13 @@ export const ATTENDANCE_EMAIL_TEXT =
 // Kanál se záznamy webinářů – zmínka v potvrzovacím e-mailu u webinářů.
 export const WEBINAR_RECORDINGS_URL = ORGANIZATION.webinarRecordingsUrl;
 
+// NaZemi: bez věty o zaslání informací o přístupu (pochází z webinářů FoK,
+// u prezenčních akcí nedává smysl).
 export function defaultConfirmationEmail(isWebinar = false): string {
   const recording = isWebinar && WEBINAR_RECORDINGS_URL
     ? `\n\n${ORGANIZATION.texts.webinarRecordings} ${WEBINAR_RECORDINGS_URL}`
     : "";
-  return `Děkujeme za vaše přihlášení na akci ${EVENT_NAME_TOKEN}. Podrobné informace o přístupu na akci zašleme před začátkem akce.${recording}
+  return `Děkujeme za vaše přihlášení na akci ${EVENT_NAME_TOKEN}.${recording}
 
 Pokud se nebudete moci zúčastnit, dejte nám prosím co nejdříve vědět – odhlásit se můžete jedním kliknutím na odkaz na konci tohoto e-mailu, ať můžeme uvolnit místo náhradníkům.
 
@@ -112,7 +114,7 @@ ${ORGANIZATION.texts.emailSignature}`;
 }
 
 export function defaultSubstituteEmail(): string {
-  return `Děkujeme za vaše přihlášení na akci ${EVENT_NAME_TOKEN}. Kapacita akce je momentálně naplněná, evidujeme vás proto jako náhradníka/náhradnici. Pokud se místo uvolní, ozveme se vám s informacemi o přístupu.
+  return `Děkujeme za vaše přihlášení na akci ${EVENT_NAME_TOKEN}. Kapacita akce je momentálně naplněná, evidujeme vás proto jako náhradníka/náhradnici. Pokud se místo uvolní, dáme vám vědět e-mailem.
 
 Pokud byste o účast přestali mít zájem, odhlaste se prosím odkazem na konci tohoto e-mailu.
 
