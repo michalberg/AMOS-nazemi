@@ -125,13 +125,15 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
     pro webovou aplikaci, databáze Firestore v regionu EU, přihlašování přes
     Google (Firebase Authentication) a Secret Manager pro hesla. Projekt by
     měl patřit NaZemi, protože obsahuje osobní údaje účastníků, za které
-    NaZemi odpovídá jako správce, a platí se z něj provoz. Potřebujeme vědět,
+    NaZemi odpovídá jako správce, a je k němu připojený fakturační účet. Při
+    běžném používání se provoz vejde do bezplatných limitů, tarif s platbou
+    podle využití je ale pro App Hosting povinný. Potřebujeme vědět,
     pod jakým účtem Google (ideálně účet organizace, ne soukromý) a s jakým
     fakturačním účtem bude projekt veden. Možnosti:
     - *NaZemi projekt založí:* ve Firebase konzoli vytvoří projekt, přepne
-      ho na tarif Blaze (platba podle využití, App Hosting bez něj nejde)
-      s vlastním fakturačním účtem a doporučeně nastaví rozpočet
-      s upozorněním e-mailem. Michalovi přidá v IAM roli Owner (stačila by
+      ho na tarif Blaze s vlastním fakturačním účtem (platební karta) a pro
+      jistotu nastaví rozpočet s upozorněním e-mailem, kdyby provoz
+      bezplatné limity někdy překročil. Michalovi přidá v IAM roli Owner (stačila by
       i kombinace Editor, Firebase Admin a Secret Manager Admin, Owner je
       jednodušší). Zbytek nastavení udělá Michal.
     - *Michal projekt založí a předá:* testovací instance poběží pod jeho
