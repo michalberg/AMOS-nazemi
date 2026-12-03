@@ -119,10 +119,29 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
       HTTPS. Zároveň je dobré zkontrolovat, že doména má pro odesílání přes
       Google nastavené SPF a DKIM, jinak mohou e-maily účastníkům padat do
       spamu.
-19. **Účet Google Cloud.** Na čí účet poběží AMOS a placení provozu
-    (Firebase)? Zdrojový kód zůstane na GitHubu u Michala Berga, odkud se
-    AMOS nasazuje; Michal proto potřebuje v projektu NaZemi roli, která
-    dovolí propojit repozitář a nasazovat (Owner nebo Editor).
+19. **Účet Google Cloud.** AMOS běží na Firebase (Google Cloud): App Hosting
+    pro webovou aplikaci, databáze Firestore v regionu EU, přihlašování přes
+    Google (Firebase Authentication) a Secret Manager pro hesla. Projekt by
+    měl patřit NaZemi, protože obsahuje osobní údaje účastníků, za které
+    NaZemi odpovídá jako správce, a platí se z něj provoz. Potřebujeme vědět,
+    pod jakým účtem Google (ideálně účet organizace, ne soukromý) a s jakým
+    fakturačním účtem bude projekt veden. Možnosti:
+    - *NaZemi projekt založí:* ve Firebase konzoli vytvoří projekt, přepne
+      ho na tarif Blaze (platba podle využití, App Hosting bez něj nejde)
+      s vlastním fakturačním účtem a doporučeně nastaví rozpočet
+      s upozorněním e-mailem. Michalovi přidá v IAM roli Owner (stačila by
+      i kombinace Editor, Firebase Admin a Secret Manager Admin, Owner je
+      jednodušší). Zbytek nastavení udělá Michal.
+    - *Michal projekt založí a předá:* testovací instance poběží pod jeho
+      fakturací, při předání NaZemi dostane roli Owner a projekt se přepne
+      na její fakturační účet. Data i nastavení zůstanou, nic se
+      nepřenáší.
+
+    Zdrojový kód zůstává na GitHubu u Michala. App Hosting se s repozitářem
+    propojí přes aplikaci Firebase na GitHubu (autorizuje ji Michal svým
+    účtem) a každá změna v hlavní větvi se nasadí automaticky. NaZemi
+    proto účet na GitHubu nepotřebuje, Michal ale musí mít v projektu
+    zmíněnou roli i po předání.
 
 ## Úpravy podle odpovědí NaZemi
 
