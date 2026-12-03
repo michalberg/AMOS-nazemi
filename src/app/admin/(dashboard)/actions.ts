@@ -249,6 +249,10 @@ export async function fetchOutputMetadataAction(
   await requireAdmin();
   try {
     const data = await fetchOutputMetadata(url, seriesType);
+    // NaZemi: bez této kontroly tlačítko při prázdném výsledku nijak nereagovalo.
+    if (!data.title && !data.description && !data.date && !data.author) {
+      return { ok: false, error: "Na stránce se nepodařilo najít název, popis ani datum. Vyplňte je ručně." };
+    }
     return { ok: true, ...data };
   } catch (err) {
     return {

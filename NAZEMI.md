@@ -165,7 +165,9 @@ Tyto sítě vracejí nepřihlášeným automatickým požadavkům chybu, takže 
 pro načtení dat dřív končilo hláškou „HTTP 400“. Teď se u nich stránka vůbec
 nestahuje a admin dostane srozumitelnou hlášku, že údaje má vyplnit ručně.
 Automatické načítání by šlo jen přes Graph API Mety s přístupovým tokenem
-(viz TODO.md).
+(viz TODO.md). Navíc když stránka nevrátí název, popis, datum ani autora
+(`fetchOutputMetadataAction` v `src/app/admin/(dashboard)/actions.ts`),
+zobrazí se hláška místo dřívějšího ticha.
 
 Každá další úprava kódu se sem zapíše i s důvodem.
 
