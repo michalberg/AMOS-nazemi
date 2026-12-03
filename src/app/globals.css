@@ -9,3 +9,17 @@
 body {
   @apply bg-surface text-ink antialiased;
 }
+
+/* Textové odkazy: barva link a výrazné podtržení v barvě linkDecoration
+   (src/config/organizace.ts). Platí pro odkazy se třídou text-accent, které
+   nejsou tlačítkem (pozadí ani rámeček) a nejsou v hlavičce (navigace). */
+a.text-accent:not([class*="bg-"]):not([class*="border"]):not(header a) {
+  color: theme("colors.link");
+  text-decoration-line: underline;
+  text-decoration-color: theme("colors.linkDecoration");
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+a.text-accent:not([class*="bg-"]):not([class*="border"]):not(header a):hover {
+  text-decoration-color: theme("colors.link");
+}

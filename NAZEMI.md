@@ -67,6 +67,11 @@ a tmavé plochy. Běžný text je téměř černý (`#1E1B19`), sekundární tma
 proměnná `--color-sky`). První verze s hnědým textem na krémovém pozadí
 (`#FFFAF3`) byla v administraci špatně čitelná; současné barvy mají kontrast
 17:1 u textu, 8:1 u sekundárního textu a 9:1 u hnědé.
+
+Textové odkazy jsou zelené: text tmavou variantou zelené z webu NaZemi
+(`link`, `#2F6B0F`, kontrast 6,5:1) a výrazné podtržení jejich původní zelenou
+(`linkDecoration`, `#90D750`). Pastelová zelená a oranžová z jejich webu mají
+na bílém pozadí kontrast jen 1,7:1, proto se jako barva textu nehodí.
 Písmo zůstává Inter, které používá i web NaZemi.
 
 Logolink povinné publicity (EU a MŠMT) je stejný pro všechny příjemce OP JAK
@@ -120,6 +125,17 @@ dotazníku zní „Byl pro Vás čas strávený na této akci dobrou investicí?
 „…na tomto semináři…“, protože NaZemi pořádá i procházky, exkurze, fórum
 a dlouhodobé programy. Odpovědi se ukládají pod klíčem otázky (`q1`), takže
 změna textu sebraná data neovlivní.
+
+**Zvýrazněné textové odkazy** (`src/app/globals.css`, barvy `link`
+a `linkDecoration` v `ORGANIZATION.colors`). Ve verzi Fakt o klimatu mají
+textové odkazy stejnou barvu jako nadpisy a tlačítka a podtrhnou se až po
+najetí myší, takže se v textu ztrácejí. Jedno pravidlo v globálním CSS dává
+odkazům se třídou `text-accent` vlastní barvu a trvalé podtržení. Netýká se
+tlačítek (třídy s pozadím nebo rámečkem) ani navigace v hlavičce. Řešení
+v CSS místo úprav tříd ve zhruba 40 odkazech drží rozdíl proti verzi Fakt
+o klimatu v jednom souboru. Kdyby se úprava přebírala do verze Fakt
+o klimatu, je potřeba doplnit `link` a `linkDecoration` i do jejich
+konfigurace barev, jinak build skončí chybou.
 
 Každá další úprava kódu se sem zapíše i s důvodem.
 

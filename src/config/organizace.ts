@@ -43,6 +43,10 @@ export const ORGANIZATION = {
     accent: "#534741", // nadpisy, tlačítka, odkazy (barva loga)
     dark: "#534741", // tmavé plochy
     surface: "#F3FFFF", // světlé pozadí (--color-sky z webu nazemi.cz)
+    // Textové odkazy (src/app/globals.css): tmavá varianta zelené z webu
+    // NaZemi pro text (kontrast 6,5:1) a původní zelená #90D750 pro podtržení.
+    link: "#2F6B0F",
+    linkDecoration: "#90D750",
   },
 
 

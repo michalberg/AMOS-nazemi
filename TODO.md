@@ -107,7 +107,8 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
   ve formuláři nové akce). Ověřeno na https://nazemi.cz/kalendar/toulky-prosinec.
 - [x] První otázka zpětné vazby obecně „na této akci“ místo „na tomto semináři“.
 - [ ] Nabídnout úpravy kódu z NAZEMI.md do repozitáře Fakt o klimatu
-  (emulátory, načítání akcí z URL, text otázky zpětné vazby).
+  (emulátory, načítání akcí z URL, text otázky zpětné vazby, zvýrazněné
+  odkazy).
 - [ ] Načítání akcí z URL: odkazy z kalendáře s parametrem `?site=flowmakers`
   (akce Flowmakers) vracejí bez parametru 404 – ověřit, jestli je NaZemi bude
   do AMOS zadávat.
