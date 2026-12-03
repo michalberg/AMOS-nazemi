@@ -23,3 +23,53 @@ a.text-accent:not([class*="bg-"]):not([class*="border"]):not(header a) {
 a.text-accent:not([class*="bg-"]):not([class*="border"]):not(header a):hover {
   text-decoration-color: theme("colors.link");
 }
+
+/* ---------- Vizuál podle webu nazemi.cz ----------
+   Mátové pozadí i v hlavičce, hnědé linky místo stínů, ostré rohy karet,
+   tlačítka ve tvaru pilulky. Barvy z ORGANIZATION.colors. */
+header {
+  background-color: theme("colors.surface") !important;
+  border-bottom: 2px solid theme("colors.dark") !important;
+}
+/* karty: hnědá linka, bez stínu a zaoblení */
+.rounded-xl.bg-white,
+fieldset.rounded-xl {
+  border: 1.5px solid theme("colors.dark");
+  border-radius: 0;
+  box-shadow: none;
+}
+.rounded-lg.bg-white {
+  border: 1.5px solid theme("colors.dark");
+  border-radius: 0;
+}
+/* nadpis oddílu formuláře jako štítek */
+fieldset.rounded-xl > legend {
+  border: 1.5px solid theme("colors.dark");
+  border-radius: 9999px;
+  background-color: theme("colors.surface");
+  padding: 0.125rem 0.75rem;
+  font-size: 0.75rem;
+}
+/* vnitřní plochy v kartách */
+:is(.bg-white, fieldset) :is(.bg-surface, [class*="bg-surface/"]) {
+  background-color: theme("colors.panel");
+}
+/* tlačítka: plná i obrysová ve tvaru pilulky */
+:is(a, button)[class*="bg-accent"]:not([class*="bg-accent/"]),
+:is(a, button).rounded-lg[class*="border-accent"] {
+  border-radius: 9999px;
+}
+:is(a, button).rounded-lg[class*="border-accent"] {
+  border-width: 1.5px;
+  border-color: theme("colors.dark");
+}
+/* nadpisy: méně tučné, těsnější jako na webu */
+h1 {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}

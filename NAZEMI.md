@@ -137,6 +137,17 @@ o klimatu v jednom souboru. Kdyby se úprava přebírala do verze Fakt
 o klimatu, je potřeba doplnit `link` a `linkDecoration` i do jejich
 konfigurace barev, jinak build skončí chybou.
 
+**Vizuál podle webu NaZemi** (`src/app/globals.css`, barva `panel`
+v `ORGANIZATION.colors`). Samotné barvy nestačily, AMOS měl jiný vizuální
+jazyk než web NaZemi (bílé zaoblené karty se stíny). Pravidla na konci
+globálního CSS dávají hlavičce mátové pozadí a hnědou linku, kartám hnědou
+linku bez stínu a se ostrými rohy, nadpisům oddílů formuláře podobu štítku,
+tlačítkům tvar pilulky a nadpisům menší tučnost. Vnitřní plochy v bílých
+kartách mají teplý světlý odstín `panel` (`#F2EFEC`), protože mátová by
+s bílou splývala. Pravidla navazují na existující třídy Tailwindu, takže se
+nemění žádná komponenta. Veřejná stránka akce zatím zůstává se zaoblenou
+kartou.
+
 Každá další úprava kódu se sem zapíše i s důvodem.
 
 ## Lokální vývoj bez Google Cloudu

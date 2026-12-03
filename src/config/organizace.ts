@@ -47,6 +47,9 @@ export const ORGANIZATION = {
     // NaZemi pro text (kontrast 6,5:1) a původní zelená #90D750 pro podtržení.
     link: "#2F6B0F",
     linkDecoration: "#90D750",
+    // Vnitřní plochy uvnitř bílých karet (src/app/globals.css): teplý světlý
+    // odstín hnědé, aby se od bílé odlišily (mátová by s bílou splývala).
+    panel: "#F2EFEC",
   },
 
 
