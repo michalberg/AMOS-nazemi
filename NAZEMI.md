@@ -170,7 +170,7 @@ konfiguraci Fakt o klimatu se nic nemění. Týká se i metodiky GreenComp
 
 **Tlačítka na stránce Podklady pro SDP** (`src/app/admin/(dashboard)/sdp/page.tsx`).
 Plné tlačítko má Dokument k ZoR, Stáhnout CSV je obrysové, protože pro
-NaZemi je hlavní výstupem dokument.
+NaZemi je hlavním výstupem dokument.
 
 **Horní menu administrace** (`src/app/admin/(dashboard)/AdminNav.tsx`, úprava
 `layout.tsx`, styly `.admin-nav` v `globals.css`). Odkazy menu jsou v nové
