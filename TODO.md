@@ -62,23 +62,21 @@ Ke každé otázce je uvedeno, co je v AMOS nastaveno teď.
     účet propojený se stránkou), nebo import CSV exportu z Meta Business
     Suite jednou za období (potřeba ukázkový export). Nebo zůstat u ručního
     vyplňování?
-12. **Akce Flowmakers.** Odkazy z kalendáře s parametrem `?site=flowmakers` se
-    nedají načíst. Budete tyto akce zadávat do AMOS?
 
 **Údaje pro ostrý provoz**
 
-13. **Stránka projektu na nazemi.cz** (odkaz v patičce stránek a e-mailů).
+12. **Stránka projektu na nazemi.cz** (odkaz v patičce stránek a e-mailů).
     Teď vede na úvodní stránku webu.
-14. **Newsletter.** Používáte Ecomail? Pokud ano, ID seznamu a API klíč, jinak
+13. **Newsletter.** Používáte Ecomail? Pokud ano, ID seznamu a API klíč, jinak
     se souhlas s newsletterem na formulářích nenabízí.
-15. **Doména** pro AMOS (je v odkazech v e-mailech a v QR kódech).
-16. **E-maily:** kontaktní adresa v e-mailech účastníkům, adresa pro
+14. **Doména** pro AMOS (je v odkazech v e-mailech a v QR kódech).
+15. **E-maily:** kontaktní adresa v e-mailech účastníkům, adresa pro
     upozornění na nové přihlášky, schránka pro odesílání (SMTP) a adresy pro
     zkušební e-maily.
-17. **Přístup do administrace:** celá doména nazemi.cz, nebo výčet adres?
-18. **Účty:** pod čím poběží Firebase projekt a fakturace (Google Cloud účet
+16. **Přístup do administrace:** celá doména nazemi.cz, nebo výčet adres?
+17. **Účty:** pod čím poběží Firebase projekt a fakturace (Google Cloud účet
     NaZemi) a kam převést repozitář na GitHubu.
-19. **Ochrana osobních údajů:** pokrývají zásady na nazemi.cz evidenci
+18. **Ochrana osobních údajů:** pokrývají zásady na nazemi.cz evidenci
     účastníků pro OP JAK? Na jakou stránku má vést odkaz?
 
 ## Úpravy podle odpovědí NaZemi
@@ -93,8 +91,7 @@ Ke každé otázce je uvedeno, co je v AMOS nastaveno teď.
 - [ ] Nápověda k metrice dosahu u pole dosahu podle výstupu (10), doplnit do
   konfigurace výstupů.
 - [ ] Načítání z Facebooku a Instagramu podle zvolené varianty (11).
-- [ ] Načítání akcí Flowmakers (12), pokud je budou zadávat.
-- [ ] `PROJECT.infoUrl` (13), `ECOMAIL_LIST_ID` a secret `ECOMAIL_API_KEY` (14).
+- [ ] `PROJECT.infoUrl` (12), `ECOMAIL_LIST_ID` a secret `ECOMAIL_API_KEY` (13).
 - [ ] Upravit poznámky pro NaZemi v NAZEMI.md podle odpovědí (5, 8, 9).
 
 ## Testovací instance na webu
@@ -117,19 +114,19 @@ Ke každé otázce je uvedeno, co je v AMOS nastaveno teď.
 
 Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
 
-- [ ] Doména (15): `ORGANIZATION.baseUrl` (`src/config/organizace.ts`)
+- [ ] Doména (14): `ORGANIZATION.baseUrl` (`src/config/organizace.ts`)
   a `NEXT_PUBLIC_BASE_URL` (`apphosting.yaml`), před prvními skutečnými
   přihláškami.
-- [ ] E-maily (16): `contactEmail`, `adminNotifyEmail`, `ADMIN_NOTIFY_EMAIL`,
+- [ ] E-maily (15): `contactEmail`, `adminNotifyEmail`, `ADMIN_NOTIFY_EMAIL`,
   `EMAIL_TEST_RECIPIENTS`, `SMTP_USER`, `SMTP_FROM` a secret `SMTP_PASS`.
   Kontaktní adresa se ukládá do textu e-mailů při založení akce, proto ji
   přepnout dřív, než se založí první skutečné akce.
-- [ ] Přístup do administrace (17): `adminAllowedDomain`
+- [ ] Přístup do administrace (16): `adminAllowedDomain`
   a `ADMIN_ALLOWED_DOMAIN`.
-- [ ] Firebase projekt a GitHub repozitář (18): předat NaZemi (Owner a jejich
+- [ ] Firebase projekt a GitHub repozitář (17): předat NaZemi (Owner a jejich
   fakturační účet), nebo založit nový projekt na jejich účtu a přenést data;
   upravit `.firebaserc`, `NEXT_PUBLIC_FIREBASE_*` a `sourceCodeUrl`.
-- [ ] `gdprPolicyUrl` (19).
+- [ ] `gdprPolicyUrl` (18).
 - [ ] **Vypnout testovací data**, až NaZemi testovací instanci vyzkouší:
   smazat je tlačítkem v administraci, nastavit `DEMO_DATA_ENABLED`
   v `apphosting.yaml` na `"false"` a nasadit. Panel a `src/lib/demoData.ts`
