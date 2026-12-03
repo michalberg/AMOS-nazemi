@@ -79,9 +79,13 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
     účtem Google.
 14. **Stránka projektu na nazemi.cz**, na kterou mají vést odkazy ze stránek
     akcí a e-mailů. Teď vedou na úvodní stránku webu.
-15. **Newsletter.** Chcete na přihláškách nabízet souhlas s odběrem
-    newsletteru? AMOS umí přihlášené zapsat jen do Ecomailu. Pokud ho
-    používáte, potřebujeme ID seznamu a API klíč.
+15. **Newsletter.** NaZemi má čtyři newslettery, některé v Mailchimpu. AMOS
+    umí souhlas s newsletterem zapsat jen do jednoho seznamu v Ecomailu,
+    zápis do Mailchimpu by se dal doplnit. Možnosti:
+    - souhlas s newsletterem na přihláškách nenabízet (nejjednodušší, stačí
+      vypnout v nastavení),
+    - nabízet jeden newsletter, do kterého se zapíší přihlášení ze všech akcí,
+    - u každé akce vybrat, do kterého newsletteru se přihlášení zapíší.
 
 ### Technické
 
@@ -104,7 +108,10 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
   a v kódu se nic nemění.
 - [ ] Nápověda u pole dosahu podle výstupu (9), doplnit do konfigurace výstupů.
 - [ ] Načítání z Facebooku a Instagramu podle zvolené varianty (10).
-- [ ] `PROJECT.infoUrl` (14), Ecomail podle odpovědi (15).
+- [ ] `PROJECT.infoUrl` (14).
+- [ ] Newsletter (15): pokud ho chtějí nabízet, doplnit zápis do Mailchimpu
+  (jeden seznam, nebo volba seznamu u akce); jinak jen odstranit Ecomail
+  z `apphosting.yaml`.
 - [ ] Upravit Poznámky pro NaZemi v NAZEMI.md podle odpovědí (5, 8).
 
 ## Testovací instance na webu
@@ -122,7 +129,8 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
   - `ADMIN_ALLOWED_DOMAIN` je `faktaoklimatu.cz`, testeři z NaZemi by se
     nepřihlásili; doplnit jejich adresy (13), seznam se odděluje čárkou,
   - `ECOMAIL_LIST_ID` je seznam Fakt o klimatu, souhlas s newsletterem by
-    zapisoval lidi do newsletteru FoK; do odpovědi (15) proměnnou odstranit,
+    zapisoval lidi do newsletteru FoK; proměnnou i secret `ECOMAIL_API_KEY`
+    odstranit,
   - odesílatel e-mailů je „Fakta o klimatu“ se schránkou Michala
     (`SMTP_USER`, `SMTP_FROM`) a zkušební e-maily chodí na adresu ve FoK
     (`EMAIL_TEST_RECIPIENTS`); do odpovědi (17) aspoň změnit jméno
