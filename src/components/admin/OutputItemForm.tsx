@@ -207,9 +207,12 @@ export default function OutputItemForm({
           label="Cílová věková skupina (SDP OPJAK_RgŠ29) *"
           error={state.fieldErrors?.ageTargetGroup}
         >
+          {/* Předvyplní se výchozí skupina výstupu jako u akce; key obnoví
+              výchozí hodnotu po změně typu výstupu u nového dílu. */}
           <select
+            key={item ? item.id : seriesType}
             name="ageTargetGroup"
-            defaultValue={item?.ageTargetGroup ?? ""}
+            defaultValue={item?.ageTargetGroup ?? getOutput(seriesType)?.defaultAgeTargetGroup ?? ""}
             required
             className={inputClass}
           >

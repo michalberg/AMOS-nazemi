@@ -101,11 +101,19 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
 - [x] Lokální prostředí s Firebase emulátory a Mailpitem (`npm run dev:local`,
   popis v NAZEMI.md). Ověřeno: veřejné stránky, přihlášení do administrace
   přes emulátor včetně odmítnutí cizí domény.
-- [ ] Projít administraci s testovacími daty: založit akce pro jednotlivé
-  výstupy, přihlášky, prezenční listiny, díly obsahových výstupů, Plnění,
-  Indikátory, SDP a přílohy ZoR.
-- [ ] Ověřit e-maily v Mailpitu (potvrzení, odhlášení, zpětná vazba,
-  tlačítko Otestovat odesílání).
+- [x] Projít administraci s testovacími daty (3. 12. 2026): akce za všechny
+  druhy výstupů, hromadné přidání účastníků, počty podpisů, díly obsahu
+  s dosahem; Plnění, Indikátory (510 172, 525 105 s opakovanou účastí), SDP,
+  dokument k ZoR, Kontrola ZoR a obě přílohy ZoR odpovídají zadaným datům.
+  Nalezeno a opraveno: výchozí věková skupina ve formuláři akce a dílu,
+  rozsah obsahových výstupů v soupisce.
+- [x] E-maily v Mailpitu: potvrzení přihlášky, upozornění adminovi,
+  zkušební e-mail, dotazník zpětné vazby; odkaz na odhlášení i formulář
+  zpětné vazby fungují.
+- [ ] Výchozí text potvrzovacího e-mailu („Podrobné informace o přístupu na
+  akci zašleme před začátkem akce“) pochází z webinářů FoK. U prezenčních
+  akcí NaZemi zní divně; jde upravit u každé akce, případně změnit výchozí
+  text v `src/lib/constants.ts`. Probrat s NaZemi.
 
 ## Infrastruktura (až po doladění lokálně)
 
@@ -135,7 +143,8 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
 - [ ] Po dokončení kontroly převzít obecné úpravy do repozitáře Fakt o
   klimatu: lokální vývoj s emulátory a Mailpitem, obecnější otázka zpětné
   vazby, hláška při prázdném načtení dat dílu, zvýraznění aktuální sekce
-  v menu administrace (bez barev NaZemi). Nepřebírat: hlášky u Facebooku
+  v menu administrace (bez barev NaZemi), předvyplnění výchozí věkové
+  skupiny podle typu ve formuláři akce i dílu. Nepřebírat: hlášky u Facebooku
   a Instagramu (FoK je nepoužívá), automatické započítání samostatných dílů
   (FoK má obsah jen jako série), vizuál a načítání z kalendáře NaZemi.
 - [ ] Načítání akcí z URL: odkazy z kalendáře s parametrem `?site=flowmakers`

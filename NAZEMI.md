@@ -42,7 +42,9 @@ sociálních sítích, populárně naučných textů a stránek webové knihovny
 po kusech (25, 50, 5 a 30), takže každý kus je samostatná osvětová akce. Proto
 mají tyto výstupy `runs` rovné počtu kusů a `unitsPerRun: 1`. Každý kus se do
 510 172 započítá sám k datu zveřejnění, bez ručního uzavírání (viz Úpravy kódu).
-Mezi zdroji dosahu je kromě Ecomailu i Mailchimp, protože Podrobný popis
+Pole `scope` (sloupec Rozsah v soupisce 510 172) obsahuje přesné znění sloupce
+Rozsah ze ZPP, bez četnosti (například „1 mailing list“, ne „1 mailing list,
+25 zpravodajů“), protože ŘO soupisku se ZPP porovnává. Mezi zdroji dosahu je kromě Ecomailu i Mailchimp, protože Podrobný popis
 uvádí oba nástroje.
 
 Generace symbiocén, Akademie transformace a Inspirační fórum jsou vícedenní
@@ -199,6 +201,15 @@ konfiguraci Fakt o klimatu se nic nemění. Týká se i metodiky GreenComp
 **Tlačítka na stránce Podklady pro SDP** (`src/app/admin/(dashboard)/sdp/page.tsx`).
 Plné tlačítko má Dokument k ZoR, Stáhnout CSV je obrysové, protože pro
 NaZemi je hlavním výstupem dokument.
+
+**Výchozí věková skupina ve formulářích** (`src/components/admin/EventForm.tsx`,
+`src/components/admin/OutputItemForm.tsx`). Formulář nové akce předvyplnil
+věkovou skupinu (RgŠ29) podle prvního typu v seznamu a po změně typu ji
+neaktualizoval, takže třeba Generace symbiocén dostala „Produktivní věk“
+místo „Mládež“. Formulář dílu ji nepředvyplňoval vůbec. Výběr teď u nové
+akce i dílu sleduje typ výstupu (`key` podle typu) a předvyplní jeho
+`defaultAgeTargetGroup`. Chyba je i ve verzi Fakt o klimatu, oprava patří
+mezi úpravy k převzetí.
 
 **Horní menu administrace** (`src/app/admin/(dashboard)/AdminNav.tsx`, úprava
 `layout.tsx`, styly `.admin-nav` v `globals.css`). Odkazy menu jsou v nové

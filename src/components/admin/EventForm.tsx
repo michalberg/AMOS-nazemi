@@ -346,7 +346,10 @@ export default function EventForm({
           error={state.fieldErrors?.ageTargetGroup}
           hint="Na jakou věkovou skupinu je akce zaměřená – nezávisle na věku jednotlivých účastníků."
         >
+          {/* key: u nové akce se po změně typu předvyplní výchozí skupina
+              nového výstupu (jinak by zůstala skupina prvního typu v seznamu). */}
           <select
+            key={event ? event.id : eventType}
             name="ageTargetGroup"
             defaultValue={event?.ageTargetGroup ?? output?.defaultAgeTargetGroup ?? ""}
             required
