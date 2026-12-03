@@ -30,8 +30,8 @@ export const PROJECT = {
   // TODO: doplnit konkrétní stránku projektu na nazemi.cz.
   infoUrl: "https://nazemi.cz",
   // Povinná publicita – obrázek s logy EU a MŠMT a text o spolufinancování.
-  // TODO: nahradit vlastním souborem NaZemi; zatím obecný obrázek z webu FoK.
-  publicityImageUrl: "https://faktaoklimatu.cz/assets-local/opjak/eu-msmt-publicita.jpg",
+  // Logolink OP JAK (EU + MŠMT) je pro všechny příjemce stejný; soubor v public/.
+  publicityImageUrl: "/eu-msmt-publicita.jpg",
   publicityText: "Tento projekt je spolufinancován Evropskou unií.",
 } as const;
 
