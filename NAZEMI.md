@@ -145,8 +145,15 @@ linku bez stínu a se ostrými rohy, nadpisům oddílů formuláře podobu ští
 tlačítkům tvar pilulky a nadpisům menší tučnost. Vnitřní plochy v bílých
 kartách mají teplý světlý odstín `panel` (`#F2EFEC`), protože mátová by
 s bílou splývala. Pravidla navazují na existující třídy Tailwindu, takže se
-nemění žádná komponenta. Veřejná stránka akce zatím zůstává se zaoblenou
-kartou.
+nemění žádná komponenta. Stejná pravidla platí i pro veřejné stránky
+(úvodní stránka, formulář přihlášky, zpětná vazba, odhlášení).
+
+**Úvodní blok stránky akce** (`src/app/akce/[slug]/page.tsx`). Jediná úprava
+vzhledu, která mění strukturu stránky: místo nadpisu a bílé karty s údaji má
+stránka akce tmavě hnědý blok s druhem akce, názvem, termínem, místem
+a lektory, jako stránky akcí na webu NaZemi. Popis akce následuje pod ním
+volně jako text, bez karty. Komponenta `MetaItem` nahrazena `HeroItem`. Při
+přebírání oprav z verze Fakt o klimatu se v tomto souboru dají čekat konflikty.
 
 Každá další úprava kódu se sem zapíše i s důvodem.
 

@@ -106,35 +106,35 @@ export default async function EventPage({
     <>
       <Header />
       <main className="mx-auto max-w-content px-5 py-8">
-        <span className="inline-block rounded-full bg-accent/10 px-3 py-1 text-xs font-bold uppercase tracking-wide text-accent">
-          {EVENT_TYPE_LABELS[event.eventType]}
-        </span>
-        <h1 className="mt-3 text-3xl font-bold leading-tight text-dark sm:text-4xl">
-          {event.name}
-        </h1>
+        {/* Úvodní blok podle webu NaZemi: tmavá plocha s druhem akce, názvem,
+            termínem a místem. */}
+        <section className="bg-dark p-6 text-surface sm:p-8">
+          <span className="inline-block rounded-full border border-surface/50 px-3 py-1 text-xs font-medium">
+            {EVENT_TYPE_LABELS[event.eventType]}
+          </span>
+          <h1 className="mt-4 text-3xl font-semibold leading-tight sm:text-4xl">{event.name}</h1>
+          <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+            <HeroItem icon={<CalendarIcon />} label="Kdy">
+              {formatEventDate(event)}
+            </HeroItem>
+            <HeroItem icon={<PinIcon />} label="Kde">
+              {event.isOnline
+                ? `Online${event.location ? ` – ${event.location}` : ""}`
+                : event.location}
+            </HeroItem>
+            {event.lecturers ? (
+              <HeroItem icon={<UserIcon />} label="Lektoruje">
+                {event.lecturers}
+              </HeroItem>
+            ) : null}
+          </dl>
+        </section>
 
-        <dl className="mt-6 grid gap-px overflow-hidden rounded-xl bg-black/5 shadow-sm sm:grid-cols-2">
-          <MetaItem icon={<CalendarIcon />} label="Kdy">
-            {formatEventDate(event)}
-          </MetaItem>
-          <MetaItem icon={<PinIcon />} label="Kde">
-            {event.isOnline
-              ? `Online${event.location ? ` – ${event.location}` : ""}`
-              : event.location}
-          </MetaItem>
-          {event.lecturers ? (
-            <MetaItem icon={<UserIcon />} label="Lektoruje" wide>
-              {event.lecturers}
-            </MetaItem>
-          ) : null}
-          {event.descriptionHtml ? (
-            <MetaItem icon={<DocIcon />} label="O akci" wide>
-              <span className="block whitespace-pre-line font-normal leading-relaxed">
-                {decodeEntities(event.descriptionHtml)}
-              </span>
-            </MetaItem>
-          ) : null}
-        </dl>
+        {event.descriptionHtml ? (
+          <section className="mt-8 whitespace-pre-line leading-relaxed text-ink">
+            {decodeEntities(event.descriptionHtml)}
+          </section>
+        ) : null}
 
         {!full && !closed ? (
           <CapacityIndicator capacity={event.capacity} taken={event.participantCount} />
@@ -180,23 +180,21 @@ export default async function EventPage({
   );
 }
 
-function MetaItem({
+function HeroItem({
   icon,
   label,
-  wide = false,
   children,
 }: {
   icon: React.ReactNode;
   label: string;
-  wide?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div className={`flex items-start gap-3 bg-white p-4 ${wide ? "sm:col-span-2" : ""}`}>
-      <span className="mt-0.5 shrink-0 text-accent">{icon}</span>
+    <div className="flex items-start gap-2">
+      <span className="mt-1 shrink-0 opacity-70">{icon}</span>
       <div>
-        <dt className="text-xs font-medium uppercase tracking-wide text-muted">{label}</dt>
-        <dd className="mt-0.5 font-medium text-ink">{children}</dd>
+        <dt className="sr-only">{label}</dt>
+        <dd className="text-lg font-medium leading-snug">{children}</dd>
       </div>
     </div>
   );

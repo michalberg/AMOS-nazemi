@@ -56,7 +56,7 @@ fieldset.rounded-xl > legend {
 }
 /* tlačítka: plná i obrysová ve tvaru pilulky */
 /* plná tlačítka: stejně silný okraj jako obrysová, aby měla stejnou výšku */
-:is(a, button).bg-accent,
+:is(a, button, span).bg-accent.rounded-lg,
 :is(a, button).rounded-lg[class*="border-accent"] {
   border-radius: 9999px;
 }
@@ -80,4 +80,16 @@ h3 {
 /* tlačítko pro výběr souboru */
 input[type="file"]::file-selector-button {
   border-radius: 9999px;
+}
+/* ukazatel kapacity a karty akcí na úvodní stránce */
+.rounded-xl.border {
+  border-radius: 0;
+  border-width: 1.5px;
+}
+.rounded-lg.bg-white.shadow-sm,
+.rounded-lg.bg-white.shadow-sm:hover {
+  box-shadow: none;
+}
+.rounded-lg.bg-white.shadow-sm:hover {
+  background-color: theme("colors.panel");
 }
