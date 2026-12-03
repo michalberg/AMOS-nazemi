@@ -108,6 +108,8 @@ export const ZPP_OUTPUTS = [
     topics: ["fakty-o-klimaticke-zmene"],
     sdpKind: "workshopy",
     defaultAgeTargetGroup: "produktivni-vek",
+    // Žádost, popis produktu: „Participativní přednášky a semináře (1000 lidí)“.
+    participantsTarget: 1000,
   },
   {
     id: "newsletter",

@@ -1,0 +1,92 @@
+# AMOS pro NaZemi – otevřené úkoly
+
+Instance AMOS pro projekt NaZemi, z. s. **Transformací k udržitelnosti**
+(CZ.02.02.05/00/24_038/0016531, aktivita 4.2). Vychází z AMOS od Fakt o klimatu
+(https://github.com/faktaoklimatu/prihlasovaci-system, licence CC BY 4.0).
+
+Soubor eviduje, co je potřeba ověřit, doplnit nebo přepnout, než se instance
+předá NaZemi. Je oddělený od README, aby změny README šly přebírat z repozitáře
+Fakt o klimatu bez konfliktů. Hotové položky se odškrtnou, nebo smažou, pokud
+už nejsou zajímavé.
+
+## Ověřit s NaZemi
+
+- [ ] **Konec 1. sledovaného období ZoR.** Není v žádosti, ZPP ani Rozhodnutí,
+  je v harmonogramu zpráv o realizaci v ISKP21+. Doplnit `firstPeriodEnd`
+  v `ZOR_SCHEDULE` (`src/config/projekt.ts`). Zatím se počítá po 6 měsících od
+  1. 6. 2026, takže 1. období končí 30. 11. 2026.
+- [ ] **RgŠ28 u kampaně na sociálních sítích (4.2.1.3).** Žádost uvádí
+  „Profily na sociálních sítích“ i „Webové kampaně, kvízy, ankety“, ale
+  bez přiřazení k výstupům. Zatím je nastavena varianta Profily.
+- [ ] **RgŠ30 u kampaně (4.2.1.3).** V žádosti jsou Facebook i Instagram,
+  AMOS umožňuje jeden kanál na výstup. Zatím je nastaven Instagram.
+- [ ] **RgŠ28 u ostatních výstupů.** Ani ty nemá žádost přiřazené k výstupům,
+  zvolil jsem nejbližší variantu ze seznamu v žádosti:
+  - přednášky a semináře (4.2.1.1): Workshopy,
+  - aktivizační exkurze (4.2.3.2): Workshopy,
+  - pobyty venku (4.2.4.1): Workshopy,
+  - participativní setkání (4.2.4.2): Diskuzní fóra,
+  - populárně naučné texty (4.2.1.4): Weby, webové záložky,
+  - metodika (4.2.0.1): Sdílení dobré praxe.
+- [ ] **Výchozí věková skupina (RgŠ29)** u jednotlivých výstupů. Volena podle
+  Podrobného popisu; u akce ji admin může změnit.
+- [ ] **Délka přednášek a seminářů (4.2.1.1).** ZPP uvádí 2 hodiny, Podrobný
+  popis 60–180 minut. AMOS hlídá minimum 120 minut, tedy podle ZPP.
+- [ ] **Metodika GreenComp (4.2.0.1).** ZPP ji vede v tabulce Výstupy aktivity 4
+  a započítává do 510 172 (190 + 1 = 191). Číslo výstupu `4.2.0.1` jsem zvolil
+  sám, v ZPP je jen „4.2“. Ověřit, jak ji vykazovat.
+- [ ] **Rozpad cíle 525 105 (1880 osob)** podle výstupů. Doplněno, kde ho
+  dokumenty uvádějí: přednášky 1000, GS 40, AT 40, fórum 80, exkurze 50,
+  participativní setkání 500, celkem 1710. U pobytů venku dokumenty uvádějí jen
+  10–20 osob na workshop, zbývajících 170 tedy nejspíš připadá na ně.
+
+## Doplnit
+
+- [ ] **Stránka projektu na nazemi.cz** – `PROJECT.infoUrl` v `src/config/projekt.ts`
+  (zatím úvodní stránka webu).
+- [ ] **Ecomail**, pokud ho NaZemi používá pro newsletter: `ECOMAIL_LIST_ID`
+  a secret `ECOMAIL_API_KEY`. Bez něj se souhlas s newsletterem na formulářích
+  nenabízí.
+
+## Přepnout při předání NaZemi
+
+Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
+
+- [ ] Doména: `ORGANIZATION.baseUrl` (`src/config/organizace.ts`)
+  a `NEXT_PUBLIC_BASE_URL` (`apphosting.yaml`). Adresa je v odkazech v e-mailech
+  a v QR kódech, proto ji přepnout před prvními skutečnými přihláškami.
+- [ ] Přístup do administrace: `adminAllowedDomain` a `ADMIN_ALLOWED_DOMAIN`
+  (doména nazemi.cz, nebo výčet adres).
+- [ ] Kontaktní a notifikační e-mail: `contactEmail`, `adminNotifyEmail`,
+  `ADMIN_NOTIFY_EMAIL`, `EMAIL_TEST_RECIPIENTS`.
+- [ ] Odesílání e-mailů: `SMTP_USER`, `SMTP_FROM` a secret `SMTP_PASS`
+  (schránka NaZemi).
+- [ ] Firebase projekt: předat NaZemi (Owner + jejich fakturační účet), nebo
+  založit nový na jejich účtu a přenést data. Upravit `.firebaserc`
+  a `NEXT_PUBLIC_FIREBASE_*` v `apphosting.yaml`.
+- [ ] GitHub repozitář převést na účet NaZemi (*Settings → Transfer ownership*)
+  a upravit `sourceCodeUrl`.
+- [ ] Ochrana osobních údajů: ověřit, že zásady na nazemi.cz pokrývají tento
+  účel zpracování (`gdprPolicyUrl`).
+
+## Infrastruktura (vývojová instance)
+
+- [ ] Firebase projekt `amos-nazemi` (plán Blaze, region EU).
+- [ ] Firestore `(default)`, nasadit `firestore.rules`.
+- [ ] Authentication: zapnout poskytovatele Google (ručně v konzoli),
+  autorizované domény.
+- [ ] Webová aplikace a `NEXT_PUBLIC_FIREBASE_*` do `apphosting.yaml`.
+- [ ] App Hosting backend, secrety, první nasazení.
+- [ ] Vlastní doména a DNS záznamy.
+
+## Úpravy kódu
+
+- [ ] **Automatické započítání obsahových výstupů po kusech.** U NaZemi je
+  každý zpravodaj, příspěvek, text a webová stránka samostatná osvětová akce
+  (runs = počet, unitsPerRun = 1). AMOS je teď bere jako série a každý kus
+  se musí ručně uzavřít na stránce Plnění výstupů, celkem 110×. Navrhovaná
+  úprava: obsahový výstup s `unitsPerRun: 1` započítat k datu zveřejnění bez
+  ručního uzavírání. Vhodné nabídnout i do repozitáře Fakt o klimatu.
+- [ ] Komentáře v kódu zmiňují `akce.faktaoklimatu.cz`
+  (`src/app/[code]/page.tsx`, `src/app/akce/[slug]/qr/page.tsx`,
+  `src/lib/events.ts`). Funkčně nevadí.
