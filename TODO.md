@@ -74,12 +74,15 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
     účel? Na jakou stránku má odkaz vést?
 12. **Kontaktní e-maily.** Jaká adresa má být v e-mailech účastníkům pro
     dotazy a na jakou adresu mají chodit upozornění na nové přihlášky?
-13. **Přístup do administrace.** Kdo z NaZemi bude AMOS používat? Přístup lze
+13. **Odesílatel e-mailů.** Ze které adresy mají chodit e-maily účastníkům
+    (například akce@nazemi.cz) a pod jakým jménem odesílatele? Může to být
+    nová schránka, nebo některá stávající.
+14. **Přístup do administrace.** Kdo z NaZemi bude AMOS používat? Přístup lze
     povolit celé doméně nazemi.cz, nebo jen vybraným adresám. Přihlašuje se
     účtem Google.
-14. **Stránka projektu na nazemi.cz**, na kterou mají vést odkazy ze stránek
+15. **Stránka projektu na nazemi.cz**, na kterou mají vést odkazy ze stránek
     akcí a e-mailů. Teď vedou na úvodní stránku webu.
-15. **Newsletter.** NaZemi má čtyři newslettery, některé v Mailchimpu. AMOS
+16. **Newsletter.** NaZemi má čtyři newslettery, některé v Mailchimpu. AMOS
     nyní umí přihlásit jen do jednoho newsletteru v Ecomailu, přihlašování
     do Mailchimpu by se dalo doplnit. Možnosti:
     - souhlas s newsletterem na přihláškách nenabízet (nejjednodušší, stačí
@@ -88,16 +91,13 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
     - nabídnout na přihlášce až čtyři newslettery a účastník si zaškrtne,
       které chce odebírat.
 
-16. **Odesílatel e-mailů.** Ze které adresy mají chodit e-maily účastníkům
-    (například akce@nazemi.cz) a pod jakým jménem odesílatele? Může to být
-    nová schránka, nebo některá stávající.
 17. **Adresa AMOS na webu**, například akce.nazemi.cz. Je v odkazech
     v e-mailech a v QR kódech, proto by se po spuštění neměla měnit.
 
 ### Technické
 
 18. **Správce domény nazemi.cz.** Kdo u vás spravuje doménu, DNS a e-mailové
-    účty? Až bude rozhodnuto o odesílateli (16) a adrese AMOS (17), bude
+    účty? Až bude rozhodnuto o odesílateli (13) a adrese AMOS (17), bude
     potřeba, aby udělal tři věci:
     - *Schránka pro odesílání.* AMOS posílá e-maily přes SMTP jako běžný
       e-mailový klient, je nastavený na Google Workspace (smtp.gmail.com).
@@ -155,8 +155,8 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
   a v kódu se nic nemění.
 - [ ] Nápověda u pole dosahu podle výstupu (9), doplnit do konfigurace výstupů.
 - [ ] Načítání z Facebooku a Instagramu podle zvolené varianty (10).
-- [ ] `PROJECT.infoUrl` (14).
-- [ ] Newsletter (15): pokud ho chtějí nabízet, doplnit přihlašování do
+- [ ] `PROJECT.infoUrl` (15).
+- [ ] Newsletter (16): pokud ho chtějí nabízet, doplnit přihlašování do
   Mailchimpu (jeden newsletter napevno, nebo výběr až ze čtyř na přihlášce);
   jinak jen odstranit Ecomail z `apphosting.yaml`.
 - [ ] Upravit Poznámky pro NaZemi v NAZEMI.md podle odpovědí (5, 8).
@@ -174,13 +174,13 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
 - [ ] Před prvním nasazením přepsat v `apphosting.yaml` hodnoty Fakt o klimatu,
   které by na testovací instanci vadily:
   - `ADMIN_ALLOWED_DOMAIN` je `faktaoklimatu.cz`, testeři z NaZemi by se
-    nepřihlásili; doplnit jejich adresy (13), seznam se odděluje čárkou,
+    nepřihlásili; doplnit jejich adresy (14), seznam se odděluje čárkou,
   - `ECOMAIL_LIST_ID` je seznam Fakt o klimatu, souhlas s newsletterem by
     zapisoval lidi do newsletteru FoK; proměnnou i secret `ECOMAIL_API_KEY`
     odstranit,
   - odesílatel e-mailů je „Fakta o klimatu“ se schránkou Michala
     (`SMTP_USER`, `SMTP_FROM`) a zkušební e-maily chodí na adresu ve FoK
-    (`EMAIL_TEST_RECIPIENTS`); do odpovědi (16) aspoň změnit jméno
+    (`EMAIL_TEST_RECIPIENTS`); do odpovědi (13) aspoň změnit jméno
     odesílatele na NaZemi a příjemce zkušebních e-mailů.
 - [ ] Nasadit přes App Hosting, nastavit secrety (`SMTP_PASS`), ověřit
   přihlášení a odeslání e-mailu. Testovací data jsou zapnutá
@@ -196,10 +196,10 @@ do odkazů, QR kódů a textů e-mailů při založení akce.
 - [ ] Adresa (17, 18): `ORGANIZATION.baseUrl` (`src/config/organizace.ts`)
   a `NEXT_PUBLIC_BASE_URL` (`apphosting.yaml`), vlastní doména v App Hostingu
   a záznam v DNS.
-- [ ] E-maily (12, 16, 18): `contactEmail` a `adminNotifyEmail`
+- [ ] E-maily (12, 13, 18): `contactEmail` a `adminNotifyEmail`
   (`src/config/organizace.ts`), `ADMIN_NOTIFY_EMAIL`, `EMAIL_TEST_RECIPIENTS`,
   `SMTP_USER`, `SMTP_FROM` a secret `SMTP_PASS` (`apphosting.yaml`).
-- [ ] Přístup do administrace (13): `adminAllowedDomain`
+- [ ] Přístup do administrace (14): `adminAllowedDomain`
   a `ADMIN_ALLOWED_DOMAIN`.
 - [ ] Zásady ochrany osobních údajů (11): `gdprPolicyUrl`.
 - [ ] Účet Google Cloud (19): předat Firebase projekt NaZemi (role Owner a jejich
