@@ -218,6 +218,12 @@ akce“ a v e-mailu náhradníkům „ozveme se vám s informacemi o přístupu�
 akce prezenční. Týká se jen nově zakládaných akcí, u existujících zůstává text
 uložený u akce.
 
+**Upozornění na účastníky bez kontaktu** (`src/lib/checks.ts`). Kontrola ZoR
+dřív upozorňovala na každého účastníka bez e-mailu (RoPD bod 20.2, kontakty pro
+evaluaci). ŘO ale potvrdil, že kontakt nemusí mít úplně každý, takže upozornění
+se zobrazí, až když kontakt chybí u více než poloviny účastníků akce. Hranici
+jde změnit na jednom místě v `checks.ts`.
+
 **Horní menu administrace** (`src/app/admin/(dashboard)/AdminNav.tsx`, úprava
 `layout.tsx`, styly `.admin-nav` v `globals.css`). Odkazy menu jsou v nové
 klientské komponentě, která podle adresy označí aktuální sekci

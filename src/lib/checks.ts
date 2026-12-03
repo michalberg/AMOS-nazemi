@@ -158,13 +158,15 @@ export function buildChecks(
       });
     }
 
+    // NaZemi: ŘO potvrdil, že kontakt nemusí mít úplně každý účastník.
+    // Upozorňujeme až tehdy, když chybí u více než poloviny účastníků akce.
     const noEmail = regs.filter((r) => !r.email.trim()).length;
-    if (noEmail > 0) {
+    if (noEmail * 2 > regs.length) {
       issues.push({
         ...base,
         severity: "varovani",
-        title: `${noEmail} účastníků bez kontaktu`,
-        detail: "Podle RoPD bodu 20.2 musí příjemce na vyžádání poskytnout kontakty cílové skupiny pro evaluaci. U akcí bez online registrace použijte prázdnou prezenční listinu s e-mailem.",
+        title: `${noEmail} z ${regs.length} účastníků bez kontaktu`,
+        detail: "Podle RoPD bodu 20.2 musí příjemce na vyžádání poskytnout kontakty cílové skupiny pro evaluaci. Podle ŘO nemusí kontakt mít každý účastník, ale u většiny by měl být. U akcí bez online registrace použijte prázdnou prezenční listinu s e-mailem.",
       });
     }
 

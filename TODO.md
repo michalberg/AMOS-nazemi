@@ -139,7 +139,8 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
   klimatu: lokální vývoj s emulátory a Mailpitem, obecnější otázka zpětné
   vazby, hláška při prázdném načtení dat dílu, zvýraznění aktuální sekce
   v menu administrace (bez barev NaZemi), předvyplnění výchozí věkové
-  skupiny podle typu ve formuláři akce i dílu. Nepřebírat: hlášky u Facebooku
+  skupiny podle typu ve formuláři akce i dílu, mírnější upozornění na
+  účastníky bez kontaktu. Nepřebírat: hlášky u Facebooku
   a Instagramu (FoK je nepoužívá), automatické započítání samostatných dílů
   (FoK má obsah jen jako série), vizuál a načítání z kalendáře NaZemi.
 - [ ] Načítání akcí z URL: odkazy z kalendáře s parametrem `?site=flowmakers`
