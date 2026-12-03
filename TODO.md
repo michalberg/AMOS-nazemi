@@ -216,19 +216,14 @@ do odkazů, QR kódů a textů e-mailů při založení akce.
 
 ## Převzetí do verze Fakt o klimatu
 
-- [ ] Převzít obecné úpravy do repozitáře Fakt o klimatu. Push do něj je
-  z tohoto klonu zakázaný, převzetí jde přes samostatnou větev a pull request
-  v jejich repozitáři. Převzít: lokální vývoj s emulátory a Mailpitem,
-  obecnější otázka zpětné vazby, hláška při prázdném načtení dat dílu,
-  zvýraznění aktuální sekce v menu administrace (bez barev NaZemi),
-  předvyplnění výchozí věkové skupiny ve formuláři akce i dílu, mírnější
-  upozornění na účastníky bez kontaktu, výchozí právě skončené období ZoR,
-  texty jen k funkcím projektu (`PROJECT_HAS_*`), popisky formuláře akce,
-  načtení obrázku pro sdílení ze stránky akce.
-  Nepřebírat: názvy v menu (Online výstupy, díly), úvodní věty stránek
-  a stránku Nápověda, tlačítko s testovacími daty, hlášky u Facebooku
-  a Instagramu, automatické započítání samostatných dílů (FoK má obsah jen
-  jako série), vizuál a načítání z kalendáře NaZemi.
+- [ ] Zkontrolovat a sloučit pull request
+  https://github.com/faktaoklimatu/prihlasovaci-system/pull/2 (větev
+  `fok-obecne-upravy`): lokální vývoj s emulátory a Mailpitem, výchozí právě
+  skončené období ZoR, mírnější upozornění na účastníky bez kontaktu, menu se
+  zvýrazněnou sekcí, předvyplnění věkové skupiny, popisky formuláře akce,
+  texty jen k funkcím projektu, obecnější otázka zpětné vazby a hláška při
+  prázdném načtení dat dílu. Načtení obrázku pro sdílení v něm není, protože
+  verze FoK nemá načítání akce ze stránky.
 
 ## Později
 
