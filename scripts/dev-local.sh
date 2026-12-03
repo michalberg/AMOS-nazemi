@@ -30,23 +30,34 @@ set -a
 source .env.emulator
 set +a
 
-pids=()
+# Procesy běží na pozadí a skript na ně čeká, aby signál obsloužil hned.
+# Emulátory běží ve vlastní skupině procesů: Ctrl+C z terminálu by jinak
+# zasáhl i Firestore emulátor (Java) dřív, než se data uloží do
+# .emulator-data/. Skript jim při ukončení pošle jediný SIGINT a počká na
+# uložení dat; druhý signál by je ukončil bez uložení.
+others=()
+firebase_pid=""
 cleanup() {
-  for pid in ${pids[@]+"${pids[@]}"}; do kill "$pid" 2>/dev/null || true; done
+  trap - EXIT INT TERM
+  for pid in ${others[@]+"${others[@]}"}; do kill -TERM "$pid" 2>/dev/null || true; done
+  if [ -n "$firebase_pid" ]; then
+    kill -INT "$firebase_pid" 2>/dev/null || true
+  fi
   wait 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
 
 mailpit --smtp-auth-accept-any --smtp-auth-allow-insecure >/tmp/amos-mailpit.log 2>&1 &
-pids+=($!)
+others+=($!)
 
 import_args=()
 if [ -f .emulator-data/firebase-export-metadata.json ]; then
   import_args=(--import .emulator-data)
 fi
-firebase emulators:start --project "$GCLOUD_PROJECT" \
+perl -e 'setpgrp(0, 0); exec @ARGV or die $!' -- \
+  firebase emulators:start --project "$GCLOUD_PROJECT" \
   ${import_args[@]+"${import_args[@]}"} --export-on-exit .emulator-data &
-pids+=($!)
+firebase_pid=$!
 
 # Počkat, až Firestore emulátor odpovídá.
 for _ in $(seq 1 60); do
@@ -54,4 +65,6 @@ for _ in $(seq 1 60); do
   sleep 1
 done
 
-npx next dev
+npx next dev &
+others+=($!)
+wait "$!"

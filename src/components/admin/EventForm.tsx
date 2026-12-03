@@ -421,8 +421,8 @@ export default function EventForm({
             <span className="text-sm text-ink">
               <span className="font-medium">Akce již naplněna</span>
               <span className="mt-0.5 block text-xs text-muted">
-                Úplně uzavře registraci – nelze se přihlásit ani jako náhradník a akce se nenabízí na
-                webu. Přebíjí volbu „Pouze náhradníci“. Použijte i u akcí bez vlastní registrace
+                Úplně uzavře registraci – nelze se přihlásit ani jako náhradník, stránka akce
+                ukáže, že je naplněná. Přebíjí volbu „Pouze náhradníci“. Použijte i u akcí bez vlastní registrace
                 (festival, škola, akce jiného pořadatele): účastníky pak doplníte po akci
                 z prezenční listiny.
               </span>

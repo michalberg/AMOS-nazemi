@@ -317,6 +317,16 @@ texty akcí se nemění). Na stránce SDP je u Dokumentu k ZoR doplněno, že sl
 k přiložení k ZoR. Nápověda zmiňuje QR kód s odkazem na dotazník zpětné vazby
 pro projekci na akci.
 
+**Ukončení lokálního vývoje** (`scripts/dev-local.sh`). Emulátory běží ve
+vlastní skupině procesů a při ukončení skriptu (Ctrl+C i SIGTERM) dostanou
+jediný SIGINT, takže data spolehlivě uloží do `.emulator-data/`. Dřív Ctrl+C
+zasáhl i Firestore emulátor dřív, než se data uložila, nebo emulátory dostaly
+dva signály a skončily bez uložení. Oprava je i ve větvi pro Fakta o klimatu.
+
+**Oprava textu u „Akce již naplněna“** (`EventForm.tsx`, Nápověda). Text
+tvrdil, že se akce nenabízí na webu. Ve skutečnosti zůstane v seznamu akcí
+jako naplněná, jen se na ni nedá přihlásit.
+
 Každá další úprava kódu se sem zapíše i s důvodem.
 
 ## Lokální vývoj bez Google Cloudu

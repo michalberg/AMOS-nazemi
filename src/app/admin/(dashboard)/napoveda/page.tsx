@@ -55,8 +55,8 @@ export default function HelpPage() {
         </p>
         <p>
           U akce, kam se lidé nepřihlašují přes AMOS (festival, škola, akce jiného pořadatele),
-          zaškrtněte „Akce již naplněna“. Akce se pak nenabízí na webu a účastníky doplníte po akci
-          z prezenční listiny.
+          zaškrtněte „Akce již naplněna“. Přihlásit se pak nejde (akce zůstane v seznamu na webu
+          jako naplněná) a účastníky doplníte po akci z prezenční listiny.
         </p>
       </Section>
 
