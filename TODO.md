@@ -119,8 +119,10 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
       HTTPS. Zároveň je dobré zkontrolovat, že doména má pro odesílání přes
       Google nastavené SPF a DKIM, jinak mohou e-maily účastníkům padat do
       spamu.
-19. **Účty.** Na čí účet Google Cloud poběží AMOS a placení provozu
-    (Firebase) a na jaký účet na GitHubu převést zdrojový kód?
+19. **Účet Google Cloud.** Na čí účet poběží AMOS a placení provozu
+    (Firebase)? Zdrojový kód zůstane na GitHubu u Michala Berga, odkud se
+    AMOS nasazuje; Michal proto potřebuje v projektu NaZemi roli, která
+    dovolí propojit repozitář a nasazovat (Owner nebo Editor).
 
 ## Úpravy podle odpovědí NaZemi
 
@@ -180,9 +182,10 @@ do odkazů, QR kódů a textů e-mailů při založení akce.
 - [ ] Přístup do administrace (13): `adminAllowedDomain`
   a `ADMIN_ALLOWED_DOMAIN`.
 - [ ] Zásady ochrany osobních údajů (11): `gdprPolicyUrl`.
-- [ ] Účty (19): předat Firebase projekt NaZemi (role Owner a jejich fakturační
-  účet), nebo založit nový na jejich účtu a přenést data; převést repozitář na
-  GitHubu a upravit `sourceCodeUrl`.
+- [ ] Účet Google Cloud (19): předat Firebase projekt NaZemi (role Owner a jejich
+  fakturační účet, Michal si ponechá roli pro nasazování), nebo založit nový
+  na jejich účtu, propojit ho s repozitářem na GitHubu a přenést data.
+  Repozitář zůstává u Michala a nasazuje se z něj.
 - [ ] Vypnout testovací data, až NaZemi testovací instanci vyzkouší: smazat je
   tlačítkem v administraci, nastavit `DEMO_DATA_ENABLED` na `"false"`
   a nasadit. Panel a `src/lib/demoData.ts` pak lze odstranit, pokud nebudou
