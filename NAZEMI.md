@@ -60,10 +60,13 @@ Fakt o klimatu se nepoužijí.
 ## Organizace a vizuál
 
 Údaje o organizaci jsou v `src/config/organizace.ts`. Logo a ikona v `public/`
-jsou převzaté z webu nazemi.cz (`logo-nazemi.svg` převedené do PNG), barvy
-z jeho stylu: hnědá barva loga `#534741` pro text, nadpisy, tlačítka, odkazy
-a tmavé plochy a světlé pozadí `#FFFAF3`. Písmo zůstává Inter, které používá
-i web NaZemi.
+jsou převzaté z webu nazemi.cz (`logo-nazemi.svg` převedené do PNG). Hnědá
+barva loga `#534741` slouží jako barva značky pro nadpisy, tlačítka, odkazy
+a tmavé plochy. Běžný text je téměř černý (`#1E1B19`), sekundární tmavě šedý
+(`#55504C`) a pozadí neutrální světlé (`#F5F3F0`). První verze s hnědým textem
+na krémovém pozadí (`#FFFAF3`) byla v administraci špatně čitelná; současné
+barvy mají kontrast 15:1 u textu, 7:1 u sekundárního textu a 8:1 u hnědé.
+Písmo zůstává Inter, které používá i web NaZemi.
 
 Logolink povinné publicity (EU a MŠMT) je stejný pro všechny příjemce OP JAK
 a je uložený jako `public/eu-msmt-publicita.jpg`, aby se nenačítal z cizího webu.

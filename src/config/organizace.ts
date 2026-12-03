@@ -34,14 +34,17 @@ export const ORGANIZATION = {
   logoIcon: { src: "/logo-icon-nazemi.png", alt: "NaZemi" },
 
   // Barvy vizuálního stylu – web (Tailwind), náhledový obrázek akce a e-maily.
-  // Převzato z webu nazemi.cz (barva loga a CSS proměnné --color-ground, --color-sky).
+  // Hnědá barva loga NaZemi (#534741) je barva značky pro nadpisy, tlačítka
+  // a odkazy. Text je téměř černý a sekundární text tmavě šedý, aby měl
+  // dostatečný kontrast (WCAG: text 15:1, sekundární 7:1, hnědá 8:1 na pozadí).
   colors: {
-    ink: "#534741", // hlavní text (barva loga)
-    muted: "#7A6F69", // sekundární text
+    ink: "#1E1B19", // hlavní text
+    muted: "#55504C", // sekundární text
     accent: "#534741", // nadpisy, tlačítka, odkazy (barva loga)
     dark: "#534741", // tmavé plochy
-    surface: "#FFFAF3", // světlé pozadí
+    surface: "#F5F3F0", // světlé pozadí
   },
+
 
   // Kanál se záznamy webinářů – zmínka v potvrzovacím e-mailu (null = bez zmínky).
   // NaZemi v projektu webináře nemá.
