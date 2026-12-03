@@ -87,14 +87,19 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
     - nabízet jeden newsletter, do kterého se zapíší přihlášení ze všech akcí,
     - u každé akce vybrat, do kterého newsletteru se přihlášení zapíší.
 
+16. **Odesílatel e-mailů.** Ze které adresy mají chodit e-maily účastníkům
+    (například akce@nazemi.cz) a pod jakým jménem odesílatele? Může to být
+    nová schránka, nebo některá stávající.
+17. **Adresa AMOS na webu**, například akce.nazemi.cz. Je v odkazech
+    v e-mailech a v QR kódech, proto by se po spuštění neměla měnit.
+
 ### Technické
 
-16. **Adresa AMOS na webu.** Na jaké adrese má běžet (například
-    akce.nazemi.cz) a kdo u vás nastaví záznam v DNS? Adresa je v odkazech
-    v e-mailech a v QR kódech.
-17. **Schránka pro odesílání e-mailů.** Ze které adresy mají e-maily chodit
-    a kdo k ní vytvoří heslo aplikace (u Google Workspace)?
-18. **Účty.** Na čí účet Google Cloud poběží AMOS a placení provozu
+18. **Správce domény nazemi.cz.** Kdo u vás spravuje doménu a e-maily? Po
+    rozhodnutí o odesílateli (16) a adrese (17) ho požádáme o založení
+    schránky a hesla aplikace pro odesílání (u Google Workspace) a o záznam
+    v DNS pro adresu AMOS.
+19. **Účty.** Na čí účet Google Cloud poběží AMOS a placení provozu
     (Firebase) a na jaký účet na GitHubu převést zdrojový kód?
 
 ## Úpravy podle odpovědí NaZemi
@@ -118,7 +123,7 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
 
 - [ ] Rozhodnout, pod čím testovací instance poběží: v organizaci FoK v Google
   Cloudu (Michal potřebuje od správce GCP ve FoK roli Project Creator a přístup
-  k fakturačnímu účtu), nebo rovnou na účtu NaZemi (18), což by zjednodušilo
+  k fakturačnímu účtu), nebo rovnou na účtu NaZemi (19), což by zjednodušilo
   předání.
 - [ ] Založit Firebase projekt (plán Blaze, region EU), databázi Firestore
   s pravidly z `firestore.rules`, přihlášení přes Google (ručně v konzoli)
@@ -133,7 +138,7 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
     odstranit,
   - odesílatel e-mailů je „Fakta o klimatu“ se schránkou Michala
     (`SMTP_USER`, `SMTP_FROM`) a zkušební e-maily chodí na adresu ve FoK
-    (`EMAIL_TEST_RECIPIENTS`); do odpovědi (17) aspoň změnit jméno
+    (`EMAIL_TEST_RECIPIENTS`); do odpovědi (16) aspoň změnit jméno
     odesílatele na NaZemi a příjemce zkušebních e-mailů.
 - [ ] Nasadit přes App Hosting, nastavit secrety (`SMTP_PASS`), ověřit
   přihlášení a odeslání e-mailu. Testovací data jsou zapnutá
@@ -146,16 +151,16 @@ V konfiguraci jsou teď vývojové hodnoty Michala Berga (Fakta o klimatu).
 Přepnout před prvními skutečnými akcemi: adresa a kontaktní e-mail se ukládají
 do odkazů, QR kódů a textů e-mailů při založení akce.
 
-- [ ] Adresa (16): `ORGANIZATION.baseUrl` (`src/config/organizace.ts`)
+- [ ] Adresa (17, 18): `ORGANIZATION.baseUrl` (`src/config/organizace.ts`)
   a `NEXT_PUBLIC_BASE_URL` (`apphosting.yaml`), vlastní doména v App Hostingu
   a záznam v DNS.
-- [ ] E-maily (12, 17): `contactEmail` a `adminNotifyEmail`
+- [ ] E-maily (12, 16, 18): `contactEmail` a `adminNotifyEmail`
   (`src/config/organizace.ts`), `ADMIN_NOTIFY_EMAIL`, `EMAIL_TEST_RECIPIENTS`,
   `SMTP_USER`, `SMTP_FROM` a secret `SMTP_PASS` (`apphosting.yaml`).
 - [ ] Přístup do administrace (13): `adminAllowedDomain`
   a `ADMIN_ALLOWED_DOMAIN`.
 - [ ] Zásady ochrany osobních údajů (11): `gdprPolicyUrl`.
-- [ ] Účty (18): předat Firebase projekt NaZemi (role Owner a jejich fakturační
+- [ ] Účty (19): předat Firebase projekt NaZemi (role Owner a jejich fakturační
   účet), nebo založit nový na jejich účtu a přenést data; převést repozitář na
   GitHubu a upravit `sourceCodeUrl`.
 - [ ] Vypnout testovací data, až NaZemi testovací instanci vyzkouší: smazat je
