@@ -24,8 +24,10 @@ export function communitySignupOutput(): ZppOutputConfig | undefined {
 // Série = výstup tvořený více dílčími akcemi/díly, který se do 510 172 počítá
 // jako 1 akce až po ručním uzavření. Ručně se uzavírá i komunita (Discord) –
 // nemá jednotlivé akce, započítá se jako realizovaná k datu, které se zadá.
+// NaZemi: obsahový výstup s unitsPerRun = 1 (každý díl je samostatná akce)
+// se neuzavírá, každý díl se započítá k datu zveřejnění (viz buildPlneni).
 export function needsManualCompletion(o: ZppOutputConfig): boolean {
-  return o.unitsPerRun > 1 || o.kind !== "akce";
+  return o.unitsPerRun > 1 || o.kind === "komunita";
 }
 
 // Akce s více běhy série (např. 2 × 6 webinářů) – u akce se vybírá číslo běhu.

@@ -136,7 +136,9 @@ function OutputCard({
         </div>
       ) : (
         <p className="mt-3 text-xs text-muted">
-          {o.multiDay
+          {o.kind === "obsah"
+            ? `Samostatné díly – každý se do 510 172 započítá automaticky k datu zveřejnění.`
+            : o.multiDay
             ? "Vícedenní akce – každá se do 510 172 započítá automaticky k datu konce (po skončení)."
             : "Samostatné akce – každá se do 510 172 započítá automaticky k datu konání."}
         </p>

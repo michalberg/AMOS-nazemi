@@ -112,18 +112,17 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
 
 ## Úpravy kódu
 
-- [ ] **Automatické započítání obsahových výstupů po kusech.** U NaZemi je
-  každý zpravodaj, příspěvek, text a webová stránka samostatná osvětová akce
-  (runs = počet, unitsPerRun = 1). AMOS je teď bere jako série a každý kus
-  se musí ručně uzavřít na stránce Plnění výstupů, celkem 110×. Navrhovaná
-  úprava: obsahový výstup s `unitsPerRun: 1` započítat k datu zveřejnění bez
-  ručního uzavírání. Vhodné nabídnout i do repozitáře Fakt o klimatu.
+- [x] **Automatické započítání obsahových výstupů po kusech.** Obsahový
+  výstup s `unitsPerRun: 1` se započítá k datu zveřejnění bez ručního
+  uzavírání. Ověřeno se zkušebním zpravodajem na Plnění a SDP.
+- [x] Na stránce Podklady pro SDP je hlavní tlačítko Dokument k ZoR,
+  CSV je vedlejší.
 - [x] Načtení nové akce ze stránky kalendáře NaZemi (tlačítko „Načíst data“
   ve formuláři nové akce). Ověřeno na https://nazemi.cz/kalendar/toulky-prosinec.
 - [x] První otázka zpětné vazby obecně „na této akci“ místo „na tomto semináři“.
 - [ ] Nabídnout úpravy kódu z NAZEMI.md do repozitáře Fakt o klimatu
   (emulátory, načítání akcí z URL, text otázky zpětné vazby, zvýrazněné
-  odkazy).
+  odkazy, automatické započítání samostatných dílů obsahu).
 - [ ] Načítání akcí z URL: odkazy z kalendáře s parametrem `?site=flowmakers`
   (akce Flowmakers) vracejí bez parametru 404 – ověřit, jestli je NaZemi bude
   do AMOS zadávat.

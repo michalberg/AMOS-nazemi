@@ -13,8 +13,8 @@
 // Pravidla počítání: součet runs všech výstupů = cílová hodnota 510 172 (191).
 // ZPP NaZemi uvádí u online výstupů četnost po jednotlivých kusech
 // (25 zpravodajů, 50 příspěvků, 5 textů, 30 stránek), proto je každý kus
-// samostatný běh (runs = počet, unitsPerRun = 1). V AMOS se u obsahového
-// výstupu každý běh uzavírá ručně na stránce Plnění výstupů.
+// samostatný běh (runs = počet, unitsPerRun = 1). Takový díl se do 510 172
+// započítá automaticky k datu zveřejnění, bez ručního uzavírání.
 //
 // Klíče `id` jsou uložené ve Firestore (EventDoc.eventType,
 // OutputItemDoc.seriesType) – existující id neměňte, jen přidávejte nová.

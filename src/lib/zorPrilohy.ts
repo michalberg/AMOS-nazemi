@@ -8,7 +8,7 @@ import {
   SDP_EVENT_KIND_LABELS,
   type AgeCategory,
 } from "./types";
-import { eventDurationMinutes, formatMinutes, zorNumberForDate } from "./zpp";
+import { eventDurationMinutes, formatMinutes, needsManualCompletion, zorNumberForDate } from "./zpp";
 import { buildPersons, buildPlneni, type OsvetovaAkce, type ReportingData } from "./reporting";
 import { nameKey } from "./utils";
 import { ORGANIZATION } from "@/config/organizace";
@@ -166,7 +166,8 @@ function rozsah(a: OsvetovaAkce, data: ReportingData): string {
 
 function datumKonani(a: OsvetovaAkce): string {
   const first = a.firstDate ?? a.date;
-  if (a.units > 1 || a.output.kind !== "akce") return `${my(first)} - ${my(a.date)}`;
+  // NaZemi: samostatný díl obsahu (bez ručního uzavírání) má jedno datum.
+  if (a.units > 1 || (a.output.kind !== "akce" && needsManualCompletion(a.output))) return `${my(first)} - ${my(a.date)}`;
   if (a.output.multiDay && first !== a.date) return `${dmy(first)} - ${dmy(a.date)}`;
   return dmy(a.date);
 }

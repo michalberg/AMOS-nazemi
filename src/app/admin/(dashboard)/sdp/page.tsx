@@ -39,13 +39,13 @@ export default async function SdpPage({
         <div className="flex gap-2">
           <a
             href={`/admin/sdp/dokument?${q}`}
-            className="rounded-lg border border-accent px-4 py-2 text-sm font-bold text-accent hover:bg-accent/5"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white hover:bg-accent/90"
           >
             Dokument k ZoR
           </a>
           <a
             href={`/admin/sdp/csv?${q}`}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white hover:bg-accent/90"
+            className="rounded-lg border border-accent px-4 py-2 text-sm font-bold text-accent hover:bg-accent/5"
           >
             Stáhnout CSV
           </a>

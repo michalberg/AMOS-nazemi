@@ -155,6 +155,23 @@ a lektory, jako stránky akcí na webu NaZemi. Popis akce následuje pod ním
 volně jako text, bez karty. Komponenta `MetaItem` nahrazena `HeroItem`. Při
 přebírání oprav z verze Fakt o klimatu se v tomto souboru dají čekat konflikty.
 
+**Samostatné díly obsahu bez ručního uzavírání** (`src/lib/zpp.ts`
+`needsManualCompletion`, `src/lib/reporting.ts` `buildPlneni`,
+`src/lib/zorPrilohy.ts` `datumKonani`, text na stránce Plnění). Verze Fakt
+o klimatu bere každý obsahový výstup jako sérii, která se do 510 172 započítá
+až po ručním uzavření běhu. ZPP NaZemi ale počítá každý zpravodaj, příspěvek,
+text a webovou stránku jako samostatnou akci (`unitsPerRun: 1`), takže by se
+muselo ručně uzavírat 110 běhů. Obsahový výstup s `unitsPerRun: 1` se proto
+neuzavírá a každý díl se započítá k datu zveřejnění, s vlastním dosahem
+a věkovou skupinou (SDP), v soupisce 510 172 s jedním datem. Výstupy
+s `unitsPerRun > 1` a komunita se uzavírají ručně jako dřív, takže pro
+konfiguraci Fakt o klimatu se nic nemění. Týká se i metodiky GreenComp
+(4.2.0.1): započítá se, jakmile se zadá jako díl.
+
+**Tlačítka na stránce Podklady pro SDP** (`src/app/admin/(dashboard)/sdp/page.tsx`).
+Plné tlačítko má Dokument k ZoR, Stáhnout CSV je obrysové, protože pro
+NaZemi je hlavní výstupem dokument.
+
 **Horní menu administrace** (`src/app/admin/(dashboard)/AdminNav.tsx`, úprava
 `layout.tsx`, styly `.admin-nav` v `globals.css`). Odkazy menu jsou v nové
 klientské komponentě, která podle adresy označí aktuální sekci

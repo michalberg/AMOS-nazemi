@@ -226,6 +226,26 @@ export function buildPlneni(data: ReportingData, asOf: string): PlneniResult {
     } else {
       // Samostatné akce – každá akce se započítá k datu konání.
       for (const u of own) {
+        // NaZemi: samostatný díl obsahového výstupu (unitsPerRun = 1) se
+        // započítá k datu zveřejnění.
+        if (u.item) {
+          akceCount++;
+          akce.push({
+            key: `item:${u.item.id}`,
+            output,
+            title: u.item.title,
+            date: u.date,
+            firstDate: u.date,
+            lastDate: u.date,
+            units: 1,
+            eventIds: [],
+            itemIds: [u.item.id],
+            persons: 0,
+            reach: outputReachTotal(u.item),
+            ageGroup: u.item.ageTargetGroup ?? output.defaultAgeTargetGroup,
+          });
+          continue;
+        }
         if (!u.event) continue;
         akceCount++;
         akce.push({
