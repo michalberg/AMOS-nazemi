@@ -38,7 +38,7 @@ export const ORGANIZATION = {
   colors: {
     ink: "#534741", // hlavní text (barva loga)
     muted: "#7A6F69", // sekundární text
-    accent: "#44337E", // nadpisy, tlačítka, odkazy
+    accent: "#534741", // nadpisy, tlačítka, odkazy (barva loga)
     dark: "#534741", // tmavé plochy
     surface: "#FFFAF3", // světlé pozadí
   },
