@@ -63,9 +63,10 @@ Fakt o klimatu se nepoužijí.
 jsou převzaté z webu nazemi.cz (`logo-nazemi.svg` převedené do PNG). Hnědá
 barva loga `#534741` slouží jako barva značky pro nadpisy, tlačítka, odkazy
 a tmavé plochy. Běžný text je téměř černý (`#1E1B19`), sekundární tmavě šedý
-(`#55504C`) a pozadí neutrální světlé (`#F5F3F0`). První verze s hnědým textem
-na krémovém pozadí (`#FFFAF3`) byla v administraci špatně čitelná; současné
-barvy mají kontrast 15:1 u textu, 7:1 u sekundárního textu a 8:1 u hnědé.
+(`#55504C`) a pozadí světle mátové `#F3FFFF`, stejné jako na webu NaZemi (CSS
+proměnná `--color-sky`). První verze s hnědým textem na krémovém pozadí
+(`#FFFAF3`) byla v administraci špatně čitelná; současné barvy mají kontrast
+17:1 u textu, 8:1 u sekundárního textu a 9:1 u hnědé.
 Písmo zůstává Inter, které používá i web NaZemi.
 
 Logolink povinné publicity (EU a MŠMT) je stejný pro všechny příjemce OP JAK

@@ -36,13 +36,13 @@ export const ORGANIZATION = {
   // Barvy vizuálního stylu – web (Tailwind), náhledový obrázek akce a e-maily.
   // Hnědá barva loga NaZemi (#534741) je barva značky pro nadpisy, tlačítka
   // a odkazy. Text je téměř černý a sekundární text tmavě šedý, aby měl
-  // dostatečný kontrast (WCAG: text 15:1, sekundární 7:1, hnědá 8:1 na pozadí).
+  // dostatečný kontrast (WCAG: text 17:1, sekundární 8:1, hnědá 9:1 na pozadí).
   colors: {
     ink: "#1E1B19", // hlavní text
     muted: "#55504C", // sekundární text
     accent: "#534741", // nadpisy, tlačítka, odkazy (barva loga)
     dark: "#534741", // tmavé plochy
-    surface: "#F5F3F0", // světlé pozadí
+    surface: "#F3FFFF", // světlé pozadí (--color-sky z webu nazemi.cz)
   },
 
 
