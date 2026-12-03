@@ -12,7 +12,7 @@ export default function LoginPage() {
       <Header />
       <main className="mx-auto max-w-content px-5 py-16">
         <div className="mx-auto max-w-sm rounded-xl bg-white p-8 shadow-sm">
-          <h1 className="text-2xl font-bold text-dark">Administrace akcí</h1>
+          <h1 className="text-2xl font-bold text-dark">AMOS – administrace OPJAK</h1>
           <p className="mt-2 text-sm text-muted">
             {ORGANIZATION.texts.adminLoginHint}
           </p>

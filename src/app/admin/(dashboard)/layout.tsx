@@ -20,7 +20,7 @@ export default async function DashboardLayout({
       <header className="border-b border-black/10 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3">
           <Link href="/admin" className="font-bold text-dark">
-            Administrace akcí
+            AMOS – administrace OPJAK
           </Link>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <AdminNav hasContentOutputs={hasContentOutputs} />

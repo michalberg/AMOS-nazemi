@@ -237,6 +237,10 @@ zobrazí jen proti emulátoru nebo s `DEMO_DATA_ENABLED=true` a server to hlíd�
 i v akcích. Je určený pro vyzkoušení testovací instance NaZemi a po
 vyzkoušení se vypne (TODO.md).
 
+**Název administrace** (`src/app/admin/(dashboard)/layout.tsx`,
+`src/app/admin/login/page.tsx`): „AMOS – administrace OPJAK“ místo
+„Administrace akcí“.
+
 **Horní menu administrace** (`src/app/admin/(dashboard)/AdminNav.tsx`, úprava
 `layout.tsx`, styly `.admin-nav` v `globals.css`). Odkazy menu jsou v nové
 klientské komponentě, která podle adresy označí aktuální sekci
