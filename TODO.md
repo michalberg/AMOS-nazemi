@@ -30,40 +30,20 @@ už nejsou zajímavé.
   - metodika (4.2.0.1): Sdílení dobré praxe.
 - [ ] **Výchozí věková skupina (RgŠ29)** u jednotlivých výstupů. Volena podle
   Podrobného popisu; u akce ji admin může změnit.
-- [ ] **Délka přednášek a seminářů (4.2.1.1).** ZPP uvádí 2 hodiny, Podrobný
-  popis 60–180 minut. AMOS hlídá minimum 120 minut, tedy podle ZPP.
+- [ ] **Délka přednášek (4.2.1.1) a participativních setkání (4.2.4.2).**
+  Předat NaZemi poznámku v NAZEMI.md (Poznámky pro NaZemi): ŘO kontroluje
+  délku každé akce proti ZPP (2 h, resp. 4 h), Podrobný popis počítá
+  s kratšími formáty. Rozhodnout, jestli žádat o změnu parametru výstupu.
 - [ ] **Metodika GreenComp (4.2.0.1).** ZPP ji vede v tabulce Výstupy aktivity 4
   a započítává do 510 172 (190 + 1 = 191). Číslo výstupu `4.2.0.1` jsem zvolil
   sám, v ZPP je jen „4.2“. Ověřit, jak ji vykazovat.
-- [ ] **Generace symbiocén a Akademie transformace: jak dokládat docházku.**
-  Běh je v AMOS jedna vícedenní akce od prvního do posledního setkání
-  (GS 5 víkendovek čt–ne, AT 2 víkendy a 4 jednodenní setkání, k tomu
-  nejméně 3 setkání s mentory). Účastníci se registrují jednou, je jedna
-  prezenční listina a jeden počet podpisů. Ověřit, jestli ŘO chce listinu za
-  každé setkání nebo den. Pokud ano: buď tisknout prázdnou listinu za každé
-  setkání a archivovat mimo AMOS, nebo upravit AMOS (série vícedenních
-  setkání s jednou registrací na celý běh, docházka po setkáních). Totéž
-  v menším u třídenního Inspiračního fóra. Patří setkání s mentory do
-  programu jako akce, nebo se nevykazují?
-- [ ] **Délka akcí proti ZPP.** AMOS hlásí chybu u akce kratší než rozsah
-  v ZPP. Přednášky a semináře (4.2.1.1): ZPP 2 hodiny, Podrobný popis
-  počítá i s přednáškami 60–90 min. Participativní setkání (4.2.4.2): ZPP
-  4 hodiny, Podrobný popis „v průměru 4 hodiny“. ŘO porovnává každou akci
-  zvlášť, kratší akce tedy hrozí neuznáním. Probrat s NaZemi, případně
-  změna parametru výstupu.
-- [ ] **Akce na cizích akcích** (přednášky na festivalech a ve školách,
-  participativní setkání na festivalech s průměrně 50 lidmi). AMOS to umí:
-  akce s uzavřenou registrací (není na úvodní stránce), prázdná prezenční
-  listina, hromadné přidání účastníků i bez e-mailu, počet podpisů. Pro
-  525 105 je ale potřeba jméno a věková kategorie každého účastníka,
-  a AMOS upozorní na chybějící e-maily (RoPD 20.2). Ověřit, že NaZemi s tím
-  na festivalech počítá.
-- [ ] **Kampaň na sociálních sítích (4.2.1.3)** běží na dvou profilech
-  NaZemi a Generace symbiocén má vlastní Instagram. Ověřit, jestli příspěvky
-  z účtu GS patří do 50 příspěvků. Stejný příspěvek na Facebooku
-  i Instagramu se zadává jednou, s dosahem za obě sítě.
-- [ ] **Zpravodaje (4.2.1.2)** potřebují URL: odkaz na webovou verzi
-  z Ecomailu nebo Mailchimpu.
+- [ ] **Kampaň na sociálních sítích (4.2.1.3): co je jeden příspěvek.**
+  ZPP uvádí jen „2 profily na sociálních sítích, 50 příspěvků“, nikde není
+  dané, jestli se stejný příspěvek na Facebooku i Instagramu počítá jednou,
+  nebo dvakrát. Rozhodnout s NaZemi. Pokud jednou: díl má v AMOS jen jedno
+  pole pro URL, druhá adresa by šla do popisu, nebo by se doplnilo druhé pole.
+  Pokud dvakrát: dva díly, každý s vlastní URL a dosahem. Také ověřit, jestli
+  se počítají příspěvky z vlastního Instagramu Generace symbiocén.
 - [ ] **Webová knihovna (4.2.1.5):** jedna URL = jeden díl, opakovaná
   aktualizace téže stránky se tedy započítá jen jednou. Ověřit, že to
   odpovídá tomu, jak NaZemi počítá 30 stránek.

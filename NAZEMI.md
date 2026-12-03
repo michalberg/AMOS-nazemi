@@ -48,8 +48,34 @@ uvádí oba nástroje.
 Generace symbiocén, Akademie transformace a Inspirační fórum jsou vícedenní
 akce (`multiDay`). Jeden běh programu je v AMOS jedna akce a do 510 172 se
 započítá k datu svého konce, stejně jako Akademie ochrany klimatu u Fakt o
-klimatu. Jedna registrace a jedna prezenční listina na celý běh; jestli ŘO
-nechce docházku za každé setkání, je otevřená otázka v TODO.md.
+klimatu. Účastníci se registrují jednou na celý běh, prezenční listina se vede
+na každém setkání zvlášť (vytiskne se z detailu akce), stejně jako u akademie
+Fakt o klimatu.
+
+## Poznámky pro NaZemi k zadávání akcí a výstupů
+
+**Délka akcí hlídaná řídicím orgánem.** ŘO porovnává délku každé akce
+s rozsahem v ZPP a s časem na prezenční listině, a to velmi pečlivě. Kratší
+akce hrozí neuznáním. AMOS proto u akce kratší, než stanoví ZPP, hlásí chybu
+na stránce Kontrola ZoR. Pozor hlavně na dva výstupy, kde Podrobný popis
+realizace počítá s kratšími formáty, než připouští ZPP:
+
+- Participativní přednášky a semináře (4.2.1.1): ZPP stanoví 2 hodiny,
+  Podrobný popis počítá i s přednáškami na 60–90 minut. Každá akce musí trvat
+  nejméně 2 hodiny.
+- Participativní setkání (4.2.4.2): ZPP stanoví 4 hodiny, Podrobný popis
+  „v průměru 4 hodiny“. ŘO průměr nepočítá, každé setkání musí trvat nejméně
+  4 hodiny.
+
+Pokud je kratší formát potřeba, je nutné požádat o změnu parametru výstupu
+v ISKP21+ dřív, než se akce uskuteční. Rozsah hlídaný AMOS je pak potřeba
+upravit v `src/config/projekt.ts` (`durationMinutes`). Exkurze a pobyty venku
+mají v ZPP 3 hodiny.
+
+**Zpravodaje (4.2.1.2) potřebují URL.** Každý díl v AMOS musí mít adresu.
+U zpravodaje je to odkaz na webovou verzi („zobrazit v prohlížeči“), kterou
+vytvoří Ecomail i Mailchimp. Odkaz musí fungovat i pro kontrolu ze strany ŘO,
+tedy bez přihlášení.
 
 ## Funkce, které NaZemi nevyužívá
 
