@@ -35,7 +35,7 @@ export default async function SdpPage({
           <p className="mt-1 text-sm text-muted">
             Čísla k přepisu do Specifických datových položek OPJAK_RgŠ27–RgŠ30 ve Zprávě
             o realizaci v ISKP21+, kumulativně k {formatCzechDate(to)}. Dokument k ZoR je totéž
-            ve formě k tisku nebo uložení do PDF.
+            ve formě k tisku nebo uložení do PDF a přiložení k ZoR.
           </p>
         </div>
         <div className="flex gap-2">

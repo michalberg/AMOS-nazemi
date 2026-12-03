@@ -16,7 +16,7 @@ export default function PeriodForm({
   action: string;
   hint?: string;
   // NaZemi: období zvolené automaticky, protože právě skončilo (viz parsePeriod).
-  justEnded?: { number: number } | null;
+  justEnded?: { number: number; to: string } | null;
 }) {
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" });
   // Předvolby: období ZoR, která už začala (probíhající do dneška), a celý projekt.
@@ -82,8 +82,8 @@ export default function PeriodForm({
       </button>
       {justEnded ? (
         <p className="basis-full rounded-lg bg-panel px-3 py-2 text-sm text-ink">
-          Zobrazuje se právě skončené {justEnded.number}. období ZoR, za které se připravuje
-          zpráva o realizaci. Probíhající období vyberete v nabídce Sledované období.
+          Zobrazuje se {justEnded.number}. období ZoR, které skončilo{" "}
+          {formatCzechDate(justEnded.to)}. Probíhající období vyberete v nabídce Sledované období.
         </p>
       ) : null}
       <p className="basis-full text-xs text-muted">

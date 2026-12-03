@@ -17,6 +17,7 @@ export interface ScrapedEventMetadata {
   endTime?: string; // HH:mm
   location?: string;
   description?: string; // prostý text, odstavce oddělené prázdným řádkem
+  image?: string; // absolutní URL obrázku pro náhled při sdílení (og:image)
 }
 
 const USER_AGENT =
@@ -36,7 +37,13 @@ export async function fetchEventMetadata(url: string): Promise<ScrapedEventMetad
   if (!res.ok) throw new Error(`Stránku se nepodařilo načíst (HTTP ${res.status}).`);
   const html = await res.text();
   const host = parsed.hostname.replace(/^www\./, "");
+  const data = parsePage(html, host, parsed);
+  // Obrázek pro náhled při sdílení: og:image stránky, jinak obrázek z JSON-LD.
+  const image = absoluteUrl(metaContent(html, "og:image") ?? data.image, parsed);
+  return { ...data, image };
+}
 
+function parsePage(html: string, host: string, parsed: URL): ScrapedEventMetadata {
   if (host === "nazemi.cz" && parsed.pathname.startsWith("/kalendar/")) {
     const slug = parsed.pathname.replace(/\/+$/, "").split("/").pop() ?? "";
     const data = parseNazemiKalendar(html, slug);
@@ -45,6 +52,29 @@ export async function fetchEventMetadata(url: string): Promise<ScrapedEventMetad
   const ld = parseJsonLdEvent(html);
   if (ld) return ld;
   return parseGeneric(html);
+}
+
+// Obsah meta značky podle property nebo name, v libovolném pořadí atributů.
+function metaContent(html: string, key: string): string | undefined {
+  const re = /<meta\b[^>]*>/gi;
+  for (const m of Array.from(html.matchAll(re))) {
+    const tag = m[0];
+    const k = tag.match(/\b(?:property|name)=["']([^"']*)["']/i)?.[1];
+    if (k?.toLowerCase() !== key) continue;
+    const c = tag.match(/\bcontent=["']([^"']*)["']/i)?.[1];
+    if (c) return decodeEntities(c).trim();
+  }
+  return undefined;
+}
+
+function absoluteUrl(value: string | undefined, base: URL): string | undefined {
+  if (!value) return undefined;
+  try {
+    const u = new URL(value, base);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 // ---------- nazemi.cz/kalendar/… (CMS Payload, Next.js) ----------
@@ -219,6 +249,7 @@ function parseJsonLdEvent(html: string): ScrapedEventMetadata | null {
       if (result.date && e.date !== result.date) result.endDate = e.date;
     }
     result.location = jsonLdLocation(event.location);
+    result.image = jsonLdImage(event.image);
     return result;
   }
   return null;
@@ -259,6 +290,14 @@ function jsonLdLocation(loc: unknown): string | undefined {
   }
   const unique = parts.map((p) => p.trim()).filter((p, i, arr) => p && !arr.slice(0, i).some((x) => x.includes(p)));
   return unique.length ? unique.join(", ") : undefined;
+}
+
+function jsonLdImage(img: unknown): string | undefined {
+  if (!img) return undefined;
+  if (typeof img === "string") return img;
+  if (Array.isArray(img)) return jsonLdImage(img[0]);
+  const url = (img as JsonObject).url;
+  return typeof url === "string" ? url : undefined;
 }
 
 // ---------- obecná stránka ----------

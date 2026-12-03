@@ -130,7 +130,7 @@ export async function createEventAction(
 
   let slug = parsed.data.slug || slugify(parsed.data.name);
   if (await slugExists(slug)) {
-    return { ok: false, fieldErrors: { slug: "Tato adresa přihlášky už existuje, zvolte jinou." } };
+    return { ok: false, fieldErrors: { slug: "Toto URL přihlášky už existuje, zvolte jiné." } };
   }
 
   const id = await createEvent(toEventData({ ...parsed.data, slug }));
@@ -148,7 +148,7 @@ export async function updateEventAction(
   if (!parsed.success) return zodToState(parsed.error);
 
   if (await slugExists(parsed.data.slug, id)) {
-    return { ok: false, fieldErrors: { slug: "Tato adresa přihlášky už existuje, zvolte jinou." } };
+    return { ok: false, fieldErrors: { slug: "Toto URL přihlášky už existuje, zvolte jiné." } };
   }
 
   await updateEvent(id, toEventData(parsed.data));

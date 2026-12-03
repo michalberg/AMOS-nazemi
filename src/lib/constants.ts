@@ -105,7 +105,7 @@ export function defaultConfirmationEmail(isWebinar = false): string {
     : "";
   return `Děkujeme za vaše přihlášení na akci ${EVENT_NAME_TOKEN}.${recording}
 
-Pokud se nebudete moci zúčastnit, dejte nám prosím co nejdříve vědět – odhlásit se můžete jedním kliknutím na odkaz na konci tohoto e-mailu, ať můžeme uvolnit místo náhradníkům.
+Pokud se nebudete moci zúčastnit, dejte nám prosím co nejdříve vědět – odhlásit se můžete jedním kliknutím na odkaz na konci tohoto e-mailu, ať můžeme uvolnit místo náhradnictvu.
 
 V případě dotazů nám napište na ${CONTACT_EMAIL}.
 

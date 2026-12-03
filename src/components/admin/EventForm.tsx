@@ -65,6 +65,7 @@ export default function EventForm({
   const locationRef = useRef<HTMLInputElement>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const moreInfoRef = useRef<HTMLInputElement>(null);
+  const ogImageRef = useRef<HTMLInputElement>(null);
 
   // Načtení údajů ze stránky akce na webu (jen u nové akce).
   const [sourceUrl, setSourceUrl] = useState("");
@@ -113,6 +114,10 @@ export default function EventForm({
       if (r.description && descriptionRef.current) {
         descriptionRef.current.value = r.description;
         filled.push("popis");
+      }
+      if (r.image && ogImageRef.current && !ogImageRef.current.value) {
+        ogImageRef.current.value = r.image;
+        filled.push("obrázek pro sdílení");
       }
       if (moreInfoRef.current && !moreInfoRef.current.value) moreInfoRef.current.value = url;
       setFetchInfo(
@@ -210,9 +215,9 @@ export default function EventForm({
             </select>
           </Field>
           <Field
-            label="Adresa přihlášky"
+            label="URL přihlášky na webu"
             error={state.fieldErrors?.slug}
-            hint={`Vyplní se sama podle názvu: ${ORGANIZATION.baseUrl.replace(/^https?:\/\//, "")}/akce/${slug || "…"}. Měnit ji není potřeba, jen pokud chcete kratší adresu (bez diakritiky a mezer).`}
+            hint={`Vyplní se samo podle názvu: ${ORGANIZATION.baseUrl.replace(/^https?:\/\//, "")}/akce/${slug || "…"}. Měnit ho není potřeba, jen pokud chcete kratší URL (bez diakritiky a mezer).`}
           >
             <input
               name="slug"
@@ -443,8 +448,8 @@ export default function EventForm({
           </label>
         </div>
 
-        <Field label="Obrázek pro náhled při sdílení (volitelné)" error={state.fieldErrors?.ogImageUrl} hint="Adresa obrázku, který se ukáže při sdílení odkazu na akci na sociálních sítích.">
-          <input name="ogImageUrl" type="url" defaultValue={event?.ogImageUrl ?? ""} className={inputClass} placeholder="https://…" />
+        <Field label="Obrázek pro náhled při sdílení (volitelné)" error={state.fieldErrors?.ogImageUrl} hint="URL obrázku, který se ukáže při sdílení odkazu na akci na sociálních sítích. Při načtení ze stránky akce se doplní sám.">
+          <input ref={ogImageRef} name="ogImageUrl" type="url" defaultValue={event?.ogImageUrl ?? ""} className={inputClass} placeholder="https://…" />
         </Field>
       </Section>
 

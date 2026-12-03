@@ -73,8 +73,9 @@ export default function HelpPage() {
           přepnou na neúčastníky, aby se nepočítali do indikátorů.
         </p>
         <p>
-          Nakonec pošlete účastníkům dotazník zpětné vazby tlačítkem v detailu akce. Odpovědi
-          najdete u akce pod odkazem Zpětná vazba.
+          Nakonec pošlete účastníkům dotazník zpětné vazby tlačítkem v detailu akce. Odkaz na
+          dotazník je možné zobrazit i jako QR kód, například pro projekci na semináři; najdete
+          ho v detailu akce. Odpovědi najdete u akce pod odkazem Zpětná vazba.
         </p>
       </Section>
 

@@ -148,7 +148,8 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
   účastníky bez kontaktu, tlačítko s testovacími daty (generuje se
   z konfigurace, funguje pro každou organizaci), výchozí právě skončené období
   ZoR, texty jen k funkcím projektu (`PROJECT_HAS_*`), úvodní věty stránek
-  a Nápověda, přejmenování na Online výstupy a díly, popisky formuláře akce. Nepřebírat: hlášky u Facebooku
+  a Nápověda, přejmenování na Online výstupy a díly, popisky formuláře akce,
+  načtení obrázku pro sdílení (og:image) ze stránky akce. Nepřebírat: hlášky u Facebooku
   a Instagramu (FoK je nepoužívá), automatické započítání samostatných dílů
   (FoK má obsah jen jako série), vizuál a načítání z kalendáře NaZemi.
 - [x] Nápověda a srozumitelnější texty administrace: úvodní věty stránek,
