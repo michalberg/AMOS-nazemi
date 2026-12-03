@@ -84,8 +84,9 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
     do Mailchimpu by se dalo doplnit. Možnosti:
     - souhlas s newsletterem na přihláškách nenabízet (nejjednodušší, stačí
       vypnout v nastavení),
-    - nabízet jeden newsletter, do kterého se zapíší přihlášení ze všech akcí,
-    - u každé akce vybrat, do kterého newsletteru se přihlášení zapíší.
+    - nabízet napevno jeden vybraný newsletter,
+    - nabídnout na přihlášce až čtyři newslettery a účastník si zaškrtne,
+      které chce odebírat.
 
 16. **Odesílatel e-mailů.** Ze které adresy mají chodit e-maily účastníkům
     (například akce@nazemi.cz) a pod jakým jménem odesílatele? Může to být
@@ -155,9 +156,9 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
 - [ ] Nápověda u pole dosahu podle výstupu (9), doplnit do konfigurace výstupů.
 - [ ] Načítání z Facebooku a Instagramu podle zvolené varianty (10).
 - [ ] `PROJECT.infoUrl` (14).
-- [ ] Newsletter (15): pokud ho chtějí nabízet, doplnit zápis do Mailchimpu
-  (jeden seznam, nebo volba seznamu u akce); jinak jen odstranit Ecomail
-  z `apphosting.yaml`.
+- [ ] Newsletter (15): pokud ho chtějí nabízet, doplnit přihlašování do
+  Mailchimpu (jeden newsletter napevno, nebo výběr až ze čtyř na přihlášce);
+  jinak jen odstranit Ecomail z `apphosting.yaml`.
 - [ ] Upravit Poznámky pro NaZemi v NAZEMI.md podle odpovědí (5, 8).
 
 ## Testovací instance na webu
