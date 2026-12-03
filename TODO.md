@@ -114,6 +114,10 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
   do AMOS zadávat.
 - [x] Vizuál podle webu NaZemi v administraci i na veřejných stránkách,
   stránka akce s tmavě hnědým úvodním blokem, inverzní favicon administrace.
+- [ ] **Načítání příspěvků z Facebooku a Instagramu.** Bez přihlášení to nejde,
+  teď se vyplňují ručně. Šlo by to přes Graph API Mety (aplikace a přístupový
+  token ke stránce NaZemi), což by umožnilo načítat i dosah příspěvků. Zvážit,
+  jestli to za nastavení stojí při 50 příspěvcích.
 - [ ] Komentáře v kódu zmiňují `akce.faktaoklimatu.cz`
   (`src/app/[code]/page.tsx`, `src/app/akce/[slug]/qr/page.tsx`,
   `src/lib/events.ts`). Funkčně nevadí.

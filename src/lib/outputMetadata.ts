@@ -22,6 +22,14 @@ export async function fetchOutputMetadata(url: string, seriesType: OutputSeriesT
     throw new Error("Neplatná URL.");
   }
 
+  // NaZemi: Facebook a Instagram vracejí nepřihlášeným automatickým požadavkům
+  // chybu (HTTP 400 apod.), z odkazu na příspěvek se tedy nic načíst nedá.
+  if (/(^|\.)(facebook\.com|fb\.com|fb\.watch|instagram\.com)$/.test(parsed.hostname)) {
+    throw new Error(
+      "Facebook a Instagram nedovolují načíst příspěvek bez přihlášení. Název, datum a popis vyplňte ručně, odkaz na příspěvek ponechte."
+    );
+  }
+
   const res = await fetch(parsed.toString(), {
     headers: { "User-Agent": USER_AGENT },
     cache: "no-store",

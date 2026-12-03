@@ -160,6 +160,13 @@ přebírání oprav z verze Fakt o klimatu se v tomto souboru dají čekat konfl
 symbol na světlém pozadí), aby se v prohlížeči odlišila od veřejných stránek.
 Nový soubor layoutu jen nastavuje ikonu, ve verzi Fakt o klimatu neexistuje.
 
+**Odkazy na Facebook a Instagram u dílů výstupů** (`src/lib/outputMetadata.ts`).
+Tyto sítě vracejí nepřihlášeným automatickým požadavkům chybu, takže tlačítko
+pro načtení dat dřív končilo hláškou „HTTP 400“. Teď se u nich stránka vůbec
+nestahuje a admin dostane srozumitelnou hlášku, že údaje má vyplnit ručně.
+Automatické načítání by šlo jen přes Graph API Mety s přístupovým tokenem
+(viz TODO.md).
+
 Každá další úprava kódu se sem zapíše i s důvodem.
 
 ## Lokální vývoj bez Google Cloudu
