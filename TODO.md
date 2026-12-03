@@ -103,8 +103,14 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
   se musí ručně uzavřít na stránce Plnění výstupů, celkem 110×. Navrhovaná
   úprava: obsahový výstup s `unitsPerRun: 1` započítat k datu zveřejnění bez
   ručního uzavírání. Vhodné nabídnout i do repozitáře Fakt o klimatu.
-- [ ] Nabídnout úpravy pro emulátory (viz NAZEMI.md) do repozitáře Fakt
-  o klimatu.
+- [x] Načtení nové akce ze stránky kalendáře NaZemi (tlačítko „Načíst data“
+  ve formuláři nové akce). Ověřeno na https://nazemi.cz/kalendar/toulky-prosinec.
+- [x] První otázka zpětné vazby obecně „na této akci“ místo „na tomto semináři“.
+- [ ] Nabídnout úpravy kódu z NAZEMI.md do repozitáře Fakt o klimatu
+  (emulátory, načítání akcí z URL, text otázky zpětné vazby).
+- [ ] Načítání akcí z URL: odkazy z kalendáře s parametrem `?site=flowmakers`
+  (akce Flowmakers) vracejí bez parametru 404 – ověřit, jestli je NaZemi bude
+  do AMOS zadávat.
 - [ ] Komentáře v kódu zmiňují `akce.faktaoklimatu.cz`
   (`src/app/[code]/page.tsx`, `src/app/akce/[slug]/qr/page.tsx`,
   `src/lib/events.ts`). Funkčně nevadí.

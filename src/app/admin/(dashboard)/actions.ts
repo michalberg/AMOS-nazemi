@@ -29,6 +29,7 @@ import {
   updateOutputItem,
 } from "@/lib/outputs";
 import { fetchOutputMetadata } from "@/lib/outputMetadata";
+import { fetchEventMetadata, type ScrapedEventMetadata } from "@/lib/eventMetadata";
 import { eventSchema, eventSchemaRefined, outputItemSchema, parseBulkRows } from "@/lib/validation";
 import {
   OUTPUT_SERIES_LABELS,
@@ -248,6 +249,28 @@ export async function fetchOutputMetadataAction(
   await requireAdmin();
   try {
     const data = await fetchOutputMetadata(url, seriesType);
+    return { ok: true, ...data };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Data se nepodařilo načíst.",
+    };
+  }
+}
+
+export interface EventMetadataState extends ScrapedEventMetadata {
+  ok: boolean;
+  error?: string;
+}
+
+// Předvyplnění nové akce ze stránky akce na webu (viz src/lib/eventMetadata.ts).
+export async function fetchEventMetadataAction(url: string): Promise<EventMetadataState> {
+  await requireAdmin();
+  try {
+    const data = await fetchEventMetadata(url);
+    if (!data.name && !data.date && !data.description) {
+      return { ok: false, error: "Na stránce se nepodařilo najít údaje o akci." };
+    }
     return { ok: true, ...data };
   } catch (err) {
     return {

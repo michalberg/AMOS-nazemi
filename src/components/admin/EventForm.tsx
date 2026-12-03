@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useFormState, useFormStatus } from "react-dom";
-import type { EventFormState } from "@/app/admin/(dashboard)/actions";
+import { fetchEventMetadataAction, type EventFormState } from "@/app/admin/(dashboard)/actions";
 import {
   AGE_TARGET_GROUP_LABELS,
   EVENT_TYPES,
@@ -59,6 +59,68 @@ export default function EventForm({
 
   const confirmRef = useRef<HTMLTextAreaElement>(null);
   const substituteRef = useRef<HTMLTextAreaElement>(null);
+  const dateRef = useRef<HTMLInputElement>(null);
+  const endDateRef = useRef<HTMLInputElement>(null);
+  const locationRef = useRef<HTMLInputElement>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
+  const moreInfoRef = useRef<HTMLInputElement>(null);
+
+  // Načtení údajů ze stránky akce na webu (jen u nové akce).
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [fetchInfo, setFetchInfo] = useState<string | null>(null);
+  const [fetching, startFetching] = useTransition();
+
+  function loadFromUrl() {
+    const url = sourceUrl.trim();
+    if (!url) {
+      setFetchError("Nejdřív vyplňte adresu stránky akce.");
+      return;
+    }
+    setFetchError(null);
+    setFetchInfo(null);
+    startFetching(async () => {
+      const r = await fetchEventMetadataAction(url);
+      if (!r.ok) {
+        setFetchError(r.error ?? "Data se nepodařilo načíst.");
+        return;
+      }
+      const filled: string[] = [];
+      if (r.name) {
+        setName(r.name);
+        // Stejně pojmenované akce (opakované termíny) odliší datum v adrese.
+        if (!slugTouched) setSlug(slugify(r.date ? `${r.name} ${r.date}` : r.name));
+        filled.push("název");
+      }
+      if (r.date && dateRef.current) {
+        dateRef.current.value = r.date;
+        filled.push("datum");
+      }
+      if (r.endDate && endDateRef.current) endDateRef.current.value = r.endDate;
+      if (r.startTime) {
+        setStartTime(r.startTime);
+        filled.push("začátek");
+      }
+      if (r.endTime) {
+        setEndTime(r.endTime);
+        filled.push("konec");
+      }
+      if (r.location && locationRef.current) {
+        locationRef.current.value = r.location;
+        filled.push("místo");
+      }
+      if (r.description && descriptionRef.current) {
+        descriptionRef.current.value = r.description;
+        filled.push("popis");
+      }
+      if (moreInfoRef.current && !moreInfoRef.current.value) moreInfoRef.current.value = url;
+      setFetchInfo(
+        filled.length
+          ? `Doplněno: ${filled.join(", ")}. Zkontrolujte typ akce, kapacitu a ostatní údaje.`
+          : "Stránka se načetla, ale údaje o akci se na ní nenašly."
+      );
+    });
+  }
 
   function onNameChange(v: string) {
     setName(v);
@@ -69,6 +131,41 @@ export default function EventForm({
     <form action={formAction} className="space-y-6">
       {state.error ? (
         <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{state.error}</div>
+      ) : null}
+
+      {!isEdit ? (
+        <Section title="Načíst ze stránky akce">
+          <Field
+            label="Adresa stránky akce (volitelné)"
+            hint="Např. https://nazemi.cz/kalendar/… Načte se název, datum, čas, místo a popis; formulář pak zkontrolujte a doplňte."
+          >
+            <div className="flex gap-2">
+              <input
+                type="url"
+                value={sourceUrl}
+                onChange={(e) => setSourceUrl(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    loadFromUrl();
+                  }
+                }}
+                placeholder="https://…"
+                className={inputClass}
+              />
+              <button
+                type="button"
+                onClick={loadFromUrl}
+                disabled={fetching}
+                className="shrink-0 rounded-lg border border-accent px-3 py-2 text-sm font-medium text-accent hover:bg-accent/5 disabled:opacity-60"
+              >
+                {fetching ? "Načítám…" : "Načíst data"}
+              </button>
+            </div>
+            {fetchError ? <p className="mt-1 text-sm text-red-600">{fetchError}</p> : null}
+            {fetchInfo ? <p className="mt-1 text-sm text-ink">{fetchInfo}</p> : null}
+          </Field>
+        </Section>
       ) : null}
 
       <Section title="Základní informace">
@@ -127,7 +224,7 @@ export default function EventForm({
 
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label={output?.multiDay ? "Datum začátku *" : "Datum *"} error={state.fieldErrors?.date}>
-            <input type="date" name="date" defaultValue={event?.date} required className={inputClass} />
+            <input ref={dateRef} type="date" name="date" defaultValue={event?.date} required className={inputClass} />
           </Field>
           <Field label="Začátek *" error={state.fieldErrors?.startTime}>
             <input
@@ -155,7 +252,7 @@ export default function EventForm({
             error={state.fieldErrors?.endDate}
             hint="Vícedenní akce se do indikátoru 510 172 započítá až k tomuto datu, tj. po skončení."
           >
-            <input type="date" name="endDate" defaultValue={event?.endDate ?? ""} className={inputClass} />
+            <input ref={endDateRef} type="date" name="endDate" defaultValue={event?.endDate ?? ""} className={inputClass} />
           </Field>
         ) : null}
         {output?.durationMinutes ? (
@@ -173,7 +270,7 @@ export default function EventForm({
         ) : null}
 
         <Field label="Místo konání *" error={state.fieldErrors?.location}>
-          <input name="location" defaultValue={event?.location} required className={inputClass} />
+          <input ref={locationRef} name="location" defaultValue={event?.location} required className={inputClass} />
         </Field>
         <label className="flex items-center gap-2 text-sm">
           <input
@@ -225,6 +322,7 @@ export default function EventForm({
           hint="Nový řádek = odřádkování. Bez formátování."
         >
           <textarea
+            ref={descriptionRef}
             name="descriptionHtml"
             rows={6}
             defaultValue={event?.descriptionHtml ?? ""}
@@ -236,7 +334,7 @@ export default function EventForm({
           <input name="lecturers" defaultValue={event?.lecturers ?? ""} className={inputClass} />
         </Field>
         <Field label="Odkaz na více informací (volitelné)" error={state.fieldErrors?.moreInfoUrl}>
-          <input name="moreInfoUrl" type="url" defaultValue={event?.moreInfoUrl ?? ""} className={inputClass} placeholder="https://…" />
+          <input ref={moreInfoRef} name="moreInfoUrl" type="url" defaultValue={event?.moreInfoUrl ?? ""} className={inputClass} placeholder="https://…" />
         </Field>
         {RECORDING_URL_EVENT_TYPES.includes(eventType) ? (
           <Field label="URL záznamu (volitelné)" error={state.fieldErrors?.recordingUrl}>

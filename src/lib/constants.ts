@@ -23,7 +23,7 @@ export const FEEDBACK_LINK_TOKEN = "{odkaz na formulář}";
 export const FEEDBACK_SCALE_QUESTIONS = [
   {
     key: "q1",
-    text: "Byl pro Vás čas strávený na tomto semináři dobrou investicí?",
+    text: "Byl pro Vás čas strávený na této akci dobrou investicí?",
     low: "Naprostá ztráta času",
     high: "Skvěle investovaný čas",
   },

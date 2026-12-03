@@ -82,9 +82,10 @@ nasazovat.
 
 ## Úpravy kódu proti verzi Fakt o klimatu
 
-Obě dosavadní úpravy slouží lokálnímu vývoji proti Firebase emulátorům
-a v produkci se nijak neprojeví. Hodí se i verzi Fakt o klimatu, proto jsou
-vhodné k nabídnutí do původního repozitáře.
+První dvě úpravy slouží lokálnímu vývoji proti Firebase emulátorům a v produkci
+se nijak neprojeví. Všechny se hodí i verzi Fakt o klimatu, proto jsou vhodné
+k nabídnutí do původního repozitáře (u načítání akcí by FoK potřebovala parser
+pro svůj web, obecné JSON-LD funguje rovnou).
 
 **Přihlašování proti emulátoru** (`src/lib/firebaseClient.ts`). Je-li nastavena
 proměnná `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST`, prohlížečová část se
@@ -97,6 +98,27 @@ o klimatu zapíná `preferRest: true`, protože gRPC v některých prostředích
 selhává. S tímto nastavením ale klient emulátor ignoruje a hledá Google
 credentials. Při nastaveném `FIRESTORE_EMULATOR_HOST` se proto REST nepoužije;
 v produkci zůstává zapnutý jako dosud.
+
+**Načtení nové akce ze stránky na webu** (`src/lib/eventMetadata.ts`,
+`fetchEventMetadataAction` v `src/app/admin/(dashboard)/actions.ts`, oddíl
+„Načíst ze stránky akce“ v `src/components/admin/EventForm.tsx`). Formulář nové
+akce má pole pro adresu stránky akce a tlačítko „Načíst data“, podobně jako
+formulář dílu výstupu. Ze stránky kalendáře NaZemi (`https://nazemi.cz/kalendar/…`)
+se načte název, datum, začátek a konec, místo a popis; adresa se zároveň uloží
+jako odkaz na více informací a do URL slugu se přidá datum, aby se opakované
+termíny stejné akce (např. měsíční Toulky) nepřekrývaly. Web NaZemi běží na
+CMS Payload a Next.js a záznam akce posílá ve stránce jako strukturovaná data
+(začátek a konec v UTC, místo s městem, popis ve formátu Lexical), ze kterých
+se údaje čtou; časy se převádějí na místní čas. U jiných webů se použijí
+strukturovaná data schema.org Event (JSON-LD), pokud je stránka má, jinak jen
+název a popis z meta značek. Důvod: akce NaZemi už jsou zveřejněné v jejich
+kalendáři a opisování údajů do AMOS je zbytečná práce s rizikem překlepů.
+
+**Obecnější otázka zpětné vazby** (`src/lib/constants.ts`). První otázka
+dotazníku zní „Byl pro Vás čas strávený na této akci dobrou investicí?“ místo
+„…na tomto semináři…“, protože NaZemi pořádá i procházky, exkurze, fórum
+a dlouhodobé programy. Odpovědi se ukládají pod klíčem otázky (`q1`), takže
+změna textu sebraná data neovlivní.
 
 Každá další úprava kódu se sem zapíše i s důvodem.
 
