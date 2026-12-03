@@ -91,7 +91,8 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
     - nabídnout na přihlášce až čtyři newslettery a účastník si zaškrtne,
       které chce odebírat.
 
-17. **Adresa AMOS na webu**, například akce.nazemi.cz. Je v odkazech
+17. **Adresa AMOS na webu.** Jaká má být adresa, na které poběží přihlášky
+    na akce a administrace (například akce.nazemi.cz)? Je v odkazech
     v e-mailech a v QR kódech, proto by se po spuštění neměla měnit.
 
 ### Technické
