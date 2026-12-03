@@ -42,6 +42,21 @@ už nejsou zajímavé.
 
 ## Doplnit
 
+- [ ] **Načítání příspěvků z Facebooku a Instagramu** (kampaň 4.2.1.3).
+  Bez přihlášení to nejde, teď se díly vyplňují ručně. Kdo vyplňuje AMOS,
+  nemusí být správcem stránky NaZemi. Dvě možnosti k rozhodnutí s NaZemi:
+  - *Graph API Mety:* správce stránky jednou propojí AMOS s aplikací v Meta
+    for Developers (vývojový režim stačí), AMOS si uloží token stránky jako
+    secret a data pak načítá kdokoli z administrace, včetně dosahu. Token se
+    zneplatní, když správce změní heslo nebo ztratí roli, pak se propojení
+    zopakuje. Propojit by měl dlouhodobý správce, ideálně účet organizace.
+    Instagram musí být firemní nebo tvůrčí účet propojený se stránkou.
+  - *Import CSV z Meta Business Suite:* správce jednou za období stáhne
+    export příspěvků s dosahem, nebo dá vyplňujícímu částečný přístup jen ke
+    statistikám. AMOS by doplnil hromadný import dílů. Potřeba ukázkový
+    export od NaZemi (názvy sloupců se liší podle jazyka).
+  Preferovaná varianta: Graph API (nastaví se jednou, pak běží samo).
+
 - [ ] **Stránka projektu na nazemi.cz** – `PROJECT.infoUrl` v `src/config/projekt.ts`
   (zatím úvodní stránka webu).
 - [ ] **Ecomail**, pokud ho NaZemi používá pro newsletter: `ECOMAIL_LIST_ID`
@@ -114,10 +129,6 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
   do AMOS zadávat.
 - [x] Vizuál podle webu NaZemi v administraci i na veřejných stránkách,
   stránka akce s tmavě hnědým úvodním blokem, inverzní favicon administrace.
-- [ ] **Načítání příspěvků z Facebooku a Instagramu.** Bez přihlášení to nejde,
-  teď se vyplňují ručně. Šlo by to přes Graph API Mety (aplikace a přístupový
-  token ke stránce NaZemi), což by umožnilo načítat i dosah příspěvků. Zvážit,
-  jestli to za nastavení stojí při 50 příspěvcích.
 - [ ] Komentáře v kódu zmiňují `akce.faktaoklimatu.cz`
   (`src/app/[code]/page.tsx`, `src/app/akce/[slug]/qr/page.tsx`,
   `src/lib/events.ts`). Funkčně nevadí.
