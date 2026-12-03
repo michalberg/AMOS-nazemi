@@ -9,6 +9,7 @@ import {
 } from "@/lib/types";
 import { progressColor } from "@/lib/utils";
 import OutputItemsTable from "./OutputItemsTable";
+import { PROJECT_HAS_MEDIA } from "@/lib/zpp";
 
 export const dynamic = "force-dynamic";
 
@@ -21,18 +22,20 @@ export default async function OutputsPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-dark">Výstupy</h1>
+          <h1 className="text-2xl font-bold text-dark">Online výstupy</h1>
           <p className="mt-1 text-sm text-muted">
-            Evidence obsahových výstupů projektu bez účastníků (
-            {OUTPUT_SERIES_TYPES.map((t) => OUTPUT_SERIES_LABELS[t]).join(", ")}). U dílu načte
-            tlačítko „Načíst data“ údaje z odkazu, u videí z YouTube i délku a počet zhlédnutí.
+            Online výstupy ze ZPP, které nemají účastníky (
+            {OUTPUT_SERIES_TYPES.map((t) => OUTPUT_SERIES_LABELS[t]).join(", ")}). Každý kus
+            zadejte jako jeden díl s odkazem, datem a dosahem. Tlačítko „Načíst data“ u dílu zkusí
+            údaje načíst z odkazu
+            {PROJECT_HAS_MEDIA ? ", u videí z YouTube i délku a počet zhlédnutí" : ""}.
           </p>
         </div>
         <Link
           href="/admin/vystupy/novy"
           className="rounded-lg bg-accent px-4 py-2 font-bold text-white hover:bg-accent/90"
         >
-          + Nový výstup
+          + Nový díl
         </Link>
       </div>
 

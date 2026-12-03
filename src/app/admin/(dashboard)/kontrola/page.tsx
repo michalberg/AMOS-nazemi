@@ -13,7 +13,7 @@ export default async function KontrolaPage({
 }: {
   searchParams: { od?: string; do?: string };
 }) {
-  const { from, to } = parsePeriod(searchParams);
+  const { from, to, justEnded } = parsePeriod(searchParams);
   const issues = buildChecks(await loadReportingData(), from, to, todayIso());
   const errors = issues.filter((i) => i.severity === "chyba");
   const warnings = issues.filter((i) => i.severity === "varovani");
@@ -23,12 +23,13 @@ export default async function KontrolaPage({
       <div>
         <h1 className="text-2xl font-bold text-dark">Kontrola před ZoR</h1>
         <p className="mt-1 max-w-3xl text-sm text-muted">
-          Kontrola souladu evidence s parametry výstupů projektu za zvolené období. Až bude vše v
-          pořádku, stáhněte povinné přílohy ZoR níže.
+          Před odevzdáním zprávy o realizaci: najde v akcích a dílech za zvolené období nesoulady
+          s parametry ZPP a chybějící údaje (délka akce, počet podpisů, věková skupina, dosah…).
+          Až bude vše v pořádku, stáhněte povinné přílohy ZoR níže.
         </p>
       </div>
 
-      <PeriodForm from={from} to={to} action="/admin/kontrola" />
+      <PeriodForm from={from} to={to} action="/admin/kontrola" justEnded={justEnded} />
 
       <Attachments
         to={to}

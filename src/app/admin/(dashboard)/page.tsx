@@ -15,8 +15,19 @@ export default async function AdminEventsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-dark">Akce</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-dark">Akce</h1>
+          <p className="mt-1 max-w-3xl text-sm text-muted">
+            Akce s účastníky (přednášky, pobyty, exkurze, programy…): založení a zveřejnění
+            přihlášky, seznam přihlášených, prezenční listina, doplnění účastníků po akci
+            a zpětná vazba. Postup krok za krokem je v{" "}
+            <Link href="/admin/napoveda" className="text-accent hover:underline">
+              nápovědě
+            </Link>
+            .
+          </p>
+        </div>
         <Link
           href="/admin/akce/nova"
           className="rounded-lg bg-accent px-4 py-2 font-bold text-white hover:bg-accent/90"

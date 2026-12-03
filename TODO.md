@@ -146,9 +146,19 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
   v menu administrace (bez barev NaZemi), předvyplnění výchozí věkové
   skupiny podle typu ve formuláři akce i dílu, mírnější upozornění na
   účastníky bez kontaktu, tlačítko s testovacími daty (generuje se
-  z konfigurace, funguje pro každou organizaci). Nepřebírat: hlášky u Facebooku
+  z konfigurace, funguje pro každou organizaci), výchozí právě skončené období
+  ZoR, texty jen k funkcím projektu (`PROJECT_HAS_*`), úvodní věty stránek
+  a Nápověda, přejmenování na Online výstupy a díly, popisky formuláře akce. Nepřebírat: hlášky u Facebooku
   a Instagramu (FoK je nepoužívá), automatické započítání samostatných dílů
   (FoK má obsah jen jako série), vizuál a načítání z kalendáře NaZemi.
+- [x] Nápověda a srozumitelnější texty administrace: úvodní věty stránek,
+  stránka Nápověda, výchozí právě skončené období, texty jen k funkcím
+  projektu, Online výstupy a díly, popisky formuláře akce.
+- [ ] **Metrika dosahu u jednotlivých online výstupů** (nápověda u pole
+  dosahu, např. otevření zpravodaje, dosah příspěvku, zobrazení stránky).
+  Dohodnout s NaZemi, jakou metriku budou vykazovat, pak doplnit do
+  konfigurace výstupů.
+- [ ] Detail akce rozdělit na části „Před akcí“ a „Po akci“ (později).
 - [ ] Načítání akcí z URL: odkazy z kalendáře s parametrem `?site=flowmakers`
   (akce Flowmakers) vracejí bez parametru 404 – ověřit, jestli je NaZemi bude
   do AMOS zadávat.

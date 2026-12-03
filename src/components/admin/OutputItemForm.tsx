@@ -18,7 +18,7 @@ import {
   type OutputSeriesType,
   type ReachEntry,
 } from "@/lib/types";
-import { checkDuration, formatDurationRange, getOutput } from "@/lib/zpp";
+import { checkDuration, formatDurationRange, getOutput, PROJECT_HAS_MEDIA } from "@/lib/zpp";
 import { REACH_SOURCES } from "@/config/projekt";
 
 type Action = (prev: OutputItemFormState, fd: FormData) => Promise<OutputItemFormState>;
@@ -110,7 +110,7 @@ export default function OutputItemForm({
       <Field
         label="URL *"
         error={state.fieldErrors?.url}
-        hint={`${getOutput(seriesType)?.urlHint ?? ""} Podle URL se zkusí načíst název, popis, autor, datum a u videa/podcastu i délka (u YouTube i počet zhlédnutí).`}
+        hint={`${getOutput(seriesType)?.urlHint ? `${getOutput(seriesType)?.urlHint}. ` : ""}Tlačítko „Načíst data“ zkusí z odkazu načíst název, popis, autora a datum${PROJECT_HAS_MEDIA ? ", u videa nebo podcastu i délku (u YouTube i počet zhlédnutí)" : ""}.`}
       >
         <div className="flex gap-2">
           <input
@@ -309,7 +309,7 @@ function DurationField({
   if (!output?.durationMinutes) {
     return (
       <div className="text-xs text-muted sm:pt-7">
-        Téma (SDP RgŠ27) se bere ze série: {topics}.
+        Téma (SDP RgŠ27) se bere z nastavení výstupu: {topics}.
       </div>
     );
   }
@@ -319,7 +319,7 @@ function DurationField({
     <Field
       label="Délka dílu v minutách"
       error={error}
-      hint={`Rozsah dle ZPP: ${formatDurationRange(output)}. Téma (SDP RgŠ27) se bere ze série: ${topics}.`}
+      hint={`Rozsah dle ZPP: ${formatDurationRange(output)}. Téma (SDP RgŠ27) se bere z nastavení výstupu: ${topics}.`}
     >
       <input
         name="durationMinutes"
@@ -347,7 +347,7 @@ function SubmitButton({ isEdit }: { isEdit: boolean }) {
       disabled={pending}
       className="rounded-lg bg-accent px-6 py-3 font-bold text-white hover:bg-accent/90 disabled:opacity-60"
     >
-      {pending ? "Ukládám…" : isEdit ? "Uložit změny" : "Přidat výstup"}
+      {pending ? "Ukládám…" : isEdit ? "Uložit změny" : "Přidat díl"}
     </button>
   );
 }

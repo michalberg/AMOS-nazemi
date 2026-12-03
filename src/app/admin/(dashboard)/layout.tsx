@@ -18,11 +18,11 @@ export default async function DashboardLayout({
   return (
     <div className="min-h-screen">
       <header className="border-b border-black/10 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3">
-          <Link href="/admin" className="font-bold text-dark">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-3">
+          <Link href="/admin" className="shrink-0 font-bold text-dark">
             AMOS – administrace OPJAK
           </Link>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-sm">
             <AdminNav hasContentOutputs={hasContentOutputs} />
             <span className="border-l-2 border-dark pl-4 text-muted">{user.email}</span>
             <LogoutButton />

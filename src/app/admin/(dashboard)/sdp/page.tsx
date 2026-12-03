@@ -3,6 +3,7 @@ import { dayBefore } from "@/lib/reporting";
 import { buildSdpReport, deltaByName, formatIskpNumber } from "@/lib/sdp";
 import PeriodForm, { formatCzechDate, periodQuery } from "@/components/admin/PeriodForm";
 import { AGE_TARGET_GROUP_LABELS, SDP_TOPIC_LABELS } from "@/lib/types";
+import { PROJECT_HAS_COMMUNITY, PROJECT_HAS_SERIES } from "@/lib/zpp";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export default async function SdpPage({
   searchParams: { od?: string; do?: string };
 }) {
   // SDP se vykazují kumulativně – výchozí období je od začátku projektu do dneška.
-  const { from, to } = parsePeriod(searchParams, { defaultFromStart: true });
+  const { from, to, justEnded } = parsePeriod(searchParams, { defaultFromStart: true });
   const data = await loadReportingData();
   const report = buildSdpReport(data, to);
   const prev = from ? buildSdpReport(data, dayBefore(from)) : null;
@@ -32,8 +33,9 @@ export default async function SdpPage({
         <div>
           <h1 className="text-2xl font-bold text-dark">Podklady pro SDP (ISKP21+)</h1>
           <p className="mt-1 text-sm text-muted">
-            Kumulativní stav k {formatCzechDate(to)} pro ruční přepis do Specifických datových
-            položek OPJAK_RgŠ27–RgŠ30 ve Zprávě o realizaci.
+            Čísla k přepisu do Specifických datových položek OPJAK_RgŠ27–RgŠ30 ve Zprávě
+            o realizaci v ISKP21+, kumulativně k {formatCzechDate(to)}. Dokument k ZoR je totéž
+            ve formě k tisku nebo uložení do PDF.
           </p>
         </div>
         <div className="flex gap-2">
@@ -56,6 +58,7 @@ export default async function SdpPage({
         from={from}
         to={to}
         action="/admin/sdp"
+        justEnded={justEnded}
         hint="SDP se do ISKP zapisují vždy kumulativně k datu „do“. Datum „od“ je nepovinné, slouží jen k zobrazení přírůstku za sledované období."
       />
 
@@ -63,7 +66,11 @@ export default async function SdpPage({
 
       <Section
         title="OPJAK_RgŠ27 – Téma akcí občanského vzdělávání"
-        note="Počet osvětových akcí započítaných v indikátoru 510 172 (série až po uzavření). Cena = odhadovaný počet osob, na které měly akce dopad: u samostatné akce její účastníci, u série unikátní účastníci série, u online obsahu dosah, u komunity počet členů; za téma se sčítá. Série vedená pod více tématy je započítaná v každém z nich."
+        note={
+          PROJECT_HAS_SERIES || PROJECT_HAS_COMMUNITY
+            ? "Počet osvětových akcí započítaných v indikátoru 510 172 (série až po uzavření). Cena = odhadovaný počet osob, na které měly akce dopad: u samostatné akce její účastníci, u série unikátní účastníci série, u online obsahu dosah, u komunity počet členů; za téma se sčítá. Série vedená pod více tématy je započítaná v každém z nich."
+            : "Počet osvětových akcí započítaných v indikátoru 510 172. Cena = odhadovaný počet osob, na které měly akce dopad: u akce její účastníci, u online výstupu dosah; za téma se sčítá."
+        }
       >
         <Table
           head={["Číselník", "Číslo", "Cena/Sazba", ...(showDelta ? ["Přírůstek"] : []), "Text"]}
@@ -109,7 +116,7 @@ export default async function SdpPage({
 
       <Section
         title="OPJAK_RgŠ30 – Způsob komunikace s cílovou skupinou"
-        note="Vázané na aktivitu: průběžně ze všech akcí a dílů k datu, včetně neuzavřených sérií. Do pole „Číslo“ se zapisuje počet interakcí – u akcí součet účastníků jednotlivých akcí (unikátní osoby se počítají jen v indikátoru 525 105). Text metriky ŘO požaduje uvést u každé ZoR (vložte ho do komentáře/vypořádání)."
+        note={`Vázané na aktivitu: průběžně ze všech akcí a dílů k datu${PROJECT_HAS_SERIES ? ", včetně neuzavřených sérií" : ""}. Do pole „Číslo“ se zapisuje počet interakcí – u akcí součet účastníků jednotlivých akcí (unikátní osoby se počítají jen v indikátoru 525 105). Text metriky ŘO požaduje uvést u každé ZoR (vložte ho do komentáře/vypořádání).`}
       >
         <Table
           head={["Číselník", "Číslo (interakce)", ...(showDelta ? ["Přírůstek"] : []), "Metrika", "Akcí/dílů"]}
@@ -127,7 +134,7 @@ export default async function SdpPage({
 
       <Section
         title={`Osvětové akce, ze kterých vychází RgŠ27–29 (${report.akce.length})`}
-        note="Seznam odpovídá indikátoru 510 172 k datu „do“. Neuzavřené série se zde neobjeví – uzavřete je na stránce Plnění výstupů."
+        note={`Seznam odpovídá indikátoru 510 172 k datu „do“.${PROJECT_HAS_SERIES ? " Neuzavřené série se zde neobjeví – uzavřete je na stránce Plnění výstupů." : ""}`}
       >
         <Table
           head={["Výstup", "Akce", "Započteno k", "Témata", "Věková skupina", "Cena"]}
@@ -209,8 +216,11 @@ function SdpGuide() {
         </p>
         <p>
           RgŠ27, 28 a 29 jsou vázané na indikátor 510 172, takže obsahují jen akce, které jsou v
-          indikátoru vykázané. Série (výstup složený z více dílů nebo akcí)
-          se do nich dostane až po uzavření na stránce Plnění výstupů. U RgŠ27 vyplňte i pole
+          indikátoru vykázané.
+          {PROJECT_HAS_SERIES
+            ? " Série (výstup složený z více dílů nebo akcí) se do nich dostane až po uzavření na stránce Plnění výstupů."
+            : ""}{" "}
+          U RgŠ27 vyplňte i pole
           „Cena/Sazba“. RgŠ30 je vázaná na aktivitu a vykazuje se průběžně; ke každému číslu uveďte
           metriku ze sloupce „Metrika“.
         </p>

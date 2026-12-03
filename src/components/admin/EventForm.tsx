@@ -208,7 +208,7 @@ export default function EventForm({
               })}
             </select>
           </Field>
-          <Field label="URL slug *" error={state.fieldErrors?.slug} hint="Použije se v adrese /akce/…">
+          <Field label="Adresa přihlášky v AMOS *" error={state.fieldErrors?.slug} hint="Konec adresy stránky s přihláškou (/akce/…), vytvoří se z názvu. Bez diakritiky a mezer.">
             <input
               name="slug"
               value={slug}
@@ -411,8 +411,10 @@ export default function EventForm({
             <span className="text-sm text-ink">
               <span className="font-medium">Akce již naplněna</span>
               <span className="mt-0.5 block text-xs text-muted">
-                Úplně uzavře registraci – nelze se přihlásit ani jako náhradník. Přebíjí volbu
-                „Pouze náhradníci“.
+                Úplně uzavře registraci – nelze se přihlásit ani jako náhradník a akce se nenabízí na
+                webu. Přebíjí volbu „Pouze náhradníci“. Použijte i u akcí bez vlastní registrace
+                (festival, škola, akce jiného pořadatele): účastníky pak doplníte po akci
+                z prezenční listiny.
               </span>
             </span>
           </label>
@@ -436,7 +438,7 @@ export default function EventForm({
           </label>
         </div>
 
-        <Field label="OG obrázek pro sdílení (volitelné)" error={state.fieldErrors?.ogImageUrl} hint="URL obrázku pro náhled na sociálních sítích.">
+        <Field label="Obrázek pro náhled při sdílení (volitelné)" error={state.fieldErrors?.ogImageUrl} hint="Adresa obrázku, který se ukáže při sdílení odkazu na akci na sociálních sítích.">
           <input name="ogImageUrl" type="url" defaultValue={event?.ogImageUrl ?? ""} className={inputClass} placeholder="https://…" />
         </Field>
       </Section>

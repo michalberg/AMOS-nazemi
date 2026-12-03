@@ -5,6 +5,7 @@ import { useTransition } from "react";
 import { deleteOutputItemAction } from "../actions";
 import type { OutputItemDoc } from "@/lib/types";
 import { checkDuration, formatDurationRange, getOutput } from "@/lib/zpp";
+import { formatCzechDate } from "@/components/admin/PeriodForm";
 
 export default function OutputItemsTable({ items }: { items: OutputItemDoc[] }) {
   if (items.length === 0) {
@@ -44,7 +45,7 @@ function Row({ item }: { item: OutputItemDoc }) {
 
   return (
     <tr className="border-b border-black/5 last:border-0">
-      <td className="px-4 py-2 align-top">{item.date}</td>
+      <td className="whitespace-nowrap px-4 py-2 align-top">{formatCzechDate(item.date)}</td>
       <td className="px-4 py-2 align-top">
         {item.title}
         {item.description ? (

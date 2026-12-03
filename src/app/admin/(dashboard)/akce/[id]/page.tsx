@@ -182,7 +182,10 @@ export default async function EventDetailPage({
         capacity={event.capacity}
       />
 
-      <AttendanceUpload eventId={event.id} processedCount={processedCount} />
+      {/* NaZemi: docházka ze Zoomu jen u online akcí (prezenční akce mají prezenční listinu). */}
+      {event.isOnline || getOutput(event.eventType)?.form === "online" ? (
+        <AttendanceUpload eventId={event.id} processedCount={processedCount} />
+      ) : null}
 
       <BulkAddForm eventId={event.id} />
 

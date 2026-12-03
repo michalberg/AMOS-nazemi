@@ -5,6 +5,7 @@ import { buildSdpReport, deltaByName, formatIskpNumber } from "@/lib/sdp";
 import { AGE_TARGET_GROUP_LABELS, SDP_TOPIC_LABELS } from "@/lib/types";
 import { formatCzechDate } from "@/components/admin/PeriodForm";
 import PrintButton from "./PrintButton";
+import { PROJECT_HAS_SERIES } from "@/lib/zpp";
 
 export const dynamic = "force-dynamic";
 
@@ -70,8 +71,11 @@ export default async function SdpDocumentPage({
 
         <p className="rounded-lg bg-surface p-3 text-xs text-muted">
           SDP se vykazují kumulativně. RgŠ27, RgŠ28 a RgŠ29 jsou vázané na indikátor 510 172 Počet
-          osvětových akcí, proto zahrnují jen akce v něm vykázané: samostatné akce k datu konání a
-          série jako jednu akci po jejich dokončení. Cena u RgŠ27 je odhadovaný počet osob, na
+          osvětových akcí, proto zahrnují jen akce v něm vykázané:{" "}
+          {PROJECT_HAS_SERIES
+            ? "samostatné akce k datu konání a série jako jednu akci po jejich dokončení."
+            : "akce k datu konání a díly online výstupů k datu zveřejnění."}{" "}
+          Cena u RgŠ27 je odhadovaný počet osob, na
           které měly akce dopad (unikátní účastníci, u online obsahu dosah). RgŠ30 je vázaná na
           aktivitu a vykazuje se průběžně ze všech akcí a dílů, metrika je uvedena u každého řádku.
         </p>

@@ -1,6 +1,6 @@
 import { loadReportingData, todayIso } from "@/lib/reportingData";
 import { buildPlneni, type OutputPlneni, type RunStatus } from "@/lib/reporting";
-import { needsManualCompletion, totalRunsTarget } from "@/lib/zpp";
+import { needsManualCompletion, PROJECT_HAS_SERIES, totalRunsTarget } from "@/lib/zpp";
 import { progressColor } from "@/lib/utils";
 import { indicator } from "@/config/projekt";
 import { formatCzechDate } from "@/components/admin/PeriodForm";
@@ -31,11 +31,12 @@ export default async function PlneniPage() {
       <div>
         <h1 className="text-2xl font-bold text-dark">Plnění výstupů projektu</h1>
         <p className="mt-1 max-w-3xl text-sm text-muted">
-          Kolik akcí a dílů jednotlivých výstupů ze Základních parametrů projektu už proběhlo, bez
-          ohledu na to, zda jsou už započítané v indikátorech. Série (výstup složený z více dílů
-          nebo akcí) se do indikátoru {indicator("akce").code} a do SDP RgŠ27–29 dostane až po
-          uzavření tlačítkem níže. Výstupy a jejich počty jsou nastavené v souboru
-          src/config/projekt.ts.
+          Jak daleko je projekt s jednotlivými výstupy ze Základních parametrů projektu (ZPP):
+          kolik akcí a dílů už proběhlo a kolik se jich započítalo do indikátoru{" "}
+          {indicator("akce").code}. U každého výstupu je i stav jeho příkladu dobré praxe.
+          {PROJECT_HAS_SERIES
+            ? ` Série (výstup složený z více dílů nebo akcí) se do indikátoru ${indicator("akce").code} a do SDP RgŠ27–29 dostane až po uzavření tlačítkem níže.`
+            : ""}
         </p>
       </div>
 

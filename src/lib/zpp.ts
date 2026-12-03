@@ -30,6 +30,13 @@ export function needsManualCompletion(o: ZppOutputConfig): boolean {
   return o.unitsPerRun > 1 || o.kind === "komunita";
 }
 
+// Rysy projektu pro texty v administraci: texty o sériích, komunitě, videích
+// nebo online docházce se zobrazí jen projektům, které je mají (NaZemi má jen
+// samostatné prezenční akce a samostatné díly).
+export const PROJECT_HAS_SERIES = OUTPUTS.some((o) => o.kind !== "komunita" && o.unitsPerRun > 1);
+export const PROJECT_HAS_COMMUNITY = OUTPUTS.some((o) => o.kind === "komunita");
+export const PROJECT_HAS_MEDIA = OUTPUTS.some((o) => o.kind === "obsah" && !!o.durationMinutes);
+
 // Akce s více běhy série (např. 2 × 6 webinářů) – u akce se vybírá číslo běhu.
 export function hasMultipleSeriesRuns(o: ZppOutputConfig): boolean {
   return o.runs > 1 && needsManualCompletion(o);

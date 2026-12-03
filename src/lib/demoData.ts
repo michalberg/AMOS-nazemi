@@ -81,9 +81,16 @@ export async function seedDemoData(): Promise<{ events: number; registrations: n
       futureDone = true;
       let date: string;
       let endDate: string | undefined;
+      // Vícedenní program: krátký (do 3 dnů, např. fórum) proběhne v souvislých
+      // dnech, delší (série víkendů) se rozloží do několika týdnů.
+      const days = o.multiDay ? Number(/(\d+)\s*dn/.exec(o.scope)?.[1] ?? 2) : 1;
+      const contiguous = days <= 3;
       if (future) {
         date = isoDaysFrom(today, 14);
-        endDate = o.multiDay ? isoDaysFrom(today, 16) : undefined;
+        endDate = o.multiDay ? isoDaysFrom(today, 14 + (contiguous ? days - 1 : 42)) : undefined;
+      } else if (o.multiDay && contiguous) {
+        date = pastDate(12 + i * 3);
+        endDate = isoDaysFrom(new Date(date), days - 1);
       } else if (o.multiDay) {
         date = pastDate(60 + i * 3);
         endDate = pastDate(5 + i);

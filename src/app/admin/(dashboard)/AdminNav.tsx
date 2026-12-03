@@ -17,7 +17,7 @@ export default function AdminNav({ hasContentOutputs }: { hasContentOutputs: boo
   const items: NavItem[] = [
     { href: "/admin", label: "Akce", match: (p) => p === "/admin" || p.startsWith("/admin/akce") },
     ...(hasContentOutputs
-      ? [{ href: "/admin/vystupy", label: "Výstupy", match: (p: string) => p.startsWith("/admin/vystupy") }]
+      ? [{ href: "/admin/vystupy", label: "Online výstupy", match: (p: string) => p.startsWith("/admin/vystupy") }]
       : []),
     { href: "/admin/indikatory", label: "Indikátory", match: (p) => p.startsWith("/admin/indikatory") },
     { href: "/admin/plneni", label: "Plnění", match: (p) => p.startsWith("/admin/plneni") },
@@ -27,6 +27,7 @@ export default function AdminNav({ hasContentOutputs }: { hasContentOutputs: boo
       label: "Kontrola ZoR",
       match: (p) => p.startsWith("/admin/kontrola") || p.startsWith("/admin/zor"),
     },
+    { href: "/admin/napoveda", label: "Nápověda", match: (p) => p.startsWith("/admin/napoveda") },
   ];
 
   return (

@@ -263,6 +263,45 @@ Automatické načítání by šlo jen přes Graph API Mety s přístupovým toke
 (`fetchOutputMetadataAction` v `src/app/admin/(dashboard)/actions.ts`),
 zobrazí se hláška místo dřívějšího ticha.
 
+**Výchozí období na Indikátorech, SDP a Kontrole ZoR**
+(`src/lib/reportingData.ts`, `src/components/admin/PeriodForm.tsx`). Do 60 dnů
+po konci sledovaného období ZoR se tyto stránky bez zadaných dat otevírají na
+právě skončeném období, protože za něj se v té době připravuje zpráva
+o realizaci. Nad formulářem je to vysvětleno a probíhající období jde vybrat
+v nabídce. Mimo tuto lhůtu se chovají jako dřív.
+
+**Texty jen k funkcím, které projekt má** (`src/lib/zpp.ts`:
+`PROJECT_HAS_SERIES`, `PROJECT_HAS_COMMUNITY`, `PROJECT_HAS_MEDIA`). Vysvětlivky
+o sériích, uzavírání běhů, komunitě, videích a délce záznamů se na Plnění,
+Indikátorech, SDP, v dokumentu k ZoR a ve formuláři dílu zobrazí jen tehdy,
+když je projekt v konfiguraci má. Z textů zmizela i odkazovaná cesta
+`src/config`, která adminům nic neříká. Blok pro nahrání docházky ze Zoomu
+v detailu akce je jen u online akcí.
+
+**Úvodní věty a stránka Nápověda** (`src/app/admin/(dashboard)/napoveda/page.tsx`,
+úvody stránek Akce, Online výstupy, Indikátory, Plnění, SDP a Kontrola ZoR).
+Pod každým nadpisem je jedna až dvě věty, k čemu stránka slouží. Nápověda
+v menu popisuje postup od založení akce po přílohy ZoR; seznamy výstupů
+a kódy indikátorů bere z konfigurace, takže platí i pro jinou organizaci.
+
+**Online výstupy a díly** (menu, stránky `vystupy`, `OutputItemsTable.tsx`).
+Sekce Výstupy se jmenuje Online výstupy (výstupy s účastníky jsou v Akcích),
+nový záznam je „díl“ a data v tabulce jsou v českém formátu.
+
+**Popisky ve formuláři akce** (`src/components/admin/EventForm.tsx`). Pole pro
+slug se jmenuje „Adresa přihlášky v AMOS“, aby se nepletlo s načtením ze
+stránky akce. U „Akce již naplněna“ je vysvětleno použití pro akce bez vlastní
+registrace (festival, škola) s doplněním účastníků z prezenční listiny,
+obrázek pro sdílení má srozumitelný název a popis.
+
+**Záhlaví administrace** (`src/app/admin/(dashboard)/layout.tsx`). Název
+a menu se při delším menu zalomí pod sebe a nesplývají.
+
+**Testovací data: délka vícedenních programů** (`src/lib/demoData.ts`).
+Program do 3 dnů (Inspirační fórum) se vytvoří v po sobě jdoucích dnech, delší
+programy (série víkendů) se dál rozloží do několika týdnů. Počet dnů se čte
+z rozsahu výstupu v konfiguraci.
+
 Každá další úprava kódu se sem zapíše i s důvodem.
 
 ## Lokální vývoj bez Google Cloudu

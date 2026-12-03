@@ -2,7 +2,7 @@ import Link from "next/link";
 import { indicator, INDICATORS } from "@/config/projekt";
 import { loadReportingData, parsePeriod } from "@/lib/reportingData";
 import { buildPeriodIndicators } from "@/lib/reporting";
-import { OUTPUTS } from "@/lib/zpp";
+import { OUTPUTS, PROJECT_HAS_COMMUNITY, PROJECT_HAS_SERIES } from "@/lib/zpp";
 import { progressColor } from "@/lib/utils";
 import PeriodForm, { formatCzechDate, periodQuery } from "@/components/admin/PeriodForm";
 import IndicatorsFilter from "./IndicatorsFilter";
@@ -16,7 +16,7 @@ export default async function IndicatorsPage({
 }: {
   searchParams: { od?: string; do?: string; types?: string; events?: string; duplicates?: string };
 }) {
-  const { from, to } = parsePeriod(searchParams);
+  const { from, to, justEnded } = parsePeriod(searchParams);
   const activeTypes = searchParams.types?.split(",").filter(Boolean) ?? [];
   const activeEventIds = searchParams.events?.split(",").filter(Boolean) ?? [];
   const duplicatesOnly = searchParams.duplicates === "1";
@@ -54,7 +54,14 @@ export default async function IndicatorsPage({
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-bold text-dark">Indikátory</h1>
+        <div>
+          <h1 className="text-2xl font-bold text-dark">Indikátory</h1>
+          <p className="mt-1 max-w-3xl text-sm text-muted">
+            Hodnoty indikátorů projektu za zvolené období: kolik osvětových akcí se započítalo
+            a kolik různých lidí se akcí zúčastnilo. Pod nimi je seznam započítaných akcí
+            a přehled účastníků.
+          </p>
+        </div>
         <a
           href={`/admin/indikatory/csv?${q}`}
           className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white hover:bg-accent/90"
@@ -63,7 +70,7 @@ export default async function IndicatorsPage({
         </a>
       </div>
 
-      <PeriodForm from={from} to={to} action="/admin/indikatory" />
+      <PeriodForm from={from} to={to} action="/admin/indikatory" justEnded={justEnded} />
 
       <section className="grid gap-3 md:grid-cols-2">
         <IndicatorCard
@@ -74,7 +81,11 @@ export default async function IndicatorsPage({
           cumulative={ind.akceCumulative.length}
           target={indicator("akce").target}
           hasPeriod={!!from}
-          note="Samostatné akce k datu konání, série až po uzavření na stránce Plnění výstupů."
+          note={
+            PROJECT_HAS_SERIES
+              ? "Samostatné akce k datu konání, série až po uzavření na stránce Plnění výstupů."
+              : "Každá akce k datu konání (vícedenní k datu konce), každý díl online výstupu k datu zveřejnění."
+          }
         />
         <IndicatorCard
           code={indicator("osoby").code}
@@ -84,7 +95,7 @@ export default async function IndicatorsPage({
           cumulative={ind.personsCumulative.length}
           target={indicator("osoby").target}
           hasPeriod={!!from}
-          note={`Unikátní osoby z akcí v AMOS a z registrací do komunity; přírůstek = osoby, které se poprvé zúčastnily v období. Všech účastí celkem: ${ind.participationsCumulative}.`}
+          note={`Unikátní osoby z akcí v AMOS${PROJECT_HAS_COMMUNITY ? " a z registrací do komunity" : ""}; přírůstek = osoby, které se poprvé zúčastnily v období. Všech účastí celkem: ${ind.participationsCumulative}.`}
         />
       </section>
 
