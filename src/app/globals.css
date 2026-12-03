@@ -93,3 +93,22 @@ input[type="file"]::file-selector-button {
 .rounded-lg.bg-white.shadow-sm:hover {
   background-color: theme("colors.panel");
 }
+
+/* NaZemi: horní menu administrace. Odkazy podtržené jako v textu, aktuální
+   sekce tmavě, tučněji a se silnou linkou jako v menu webu NaZemi. */
+.admin-nav a {
+  color: theme("colors.link");
+  text-decoration: underline;
+  text-decoration-color: theme("colors.linkDecoration");
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.admin-nav a:hover {
+  text-decoration-color: theme("colors.link");
+}
+.admin-nav a[aria-current="page"] {
+  color: theme("colors.ink");
+  font-weight: 600;
+  text-decoration-color: theme("colors.dark");
+  text-decoration-thickness: 3px;
+}

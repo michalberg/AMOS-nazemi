@@ -155,6 +155,14 @@ a lektory, jako stránky akcí na webu NaZemi. Popis akce následuje pod ním
 volně jako text, bez karty. Komponenta `MetaItem` nahrazena `HeroItem`. Při
 přebírání oprav z verze Fakt o klimatu se v tomto souboru dají čekat konflikty.
 
+**Horní menu administrace** (`src/app/admin/(dashboard)/AdminNav.tsx`, úprava
+`layout.tsx`, styly `.admin-nav` v `globals.css`). Odkazy menu jsou v nové
+klientské komponentě, která podle adresy označí aktuální sekci
+(`aria-current="page"`, tmavý tučný text se silnou linkou jako v menu webu
+NaZemi). Přílohy ZoR (`/admin/zor/...`) patří pod Kontrolu ZoR, detail akce
+pod Akce. Ostatní odkazy jsou podtržené jako odkazy v textu. E-mail
+přihlášeného a Odhlásit odděluje svislá čára.
+
 **Favicon administrace** (`src/app/admin/layout.tsx`,
 `public/logo-icon-nazemi-admin.svg`). Administrace má inverzní ikonu (hnědý
 symbol na světlém pozadí), aby se v prohlížeči odlišila od veřejných stránek.

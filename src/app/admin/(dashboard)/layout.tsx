@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { OUTPUT_SERIES_TYPES } from "@/lib/types";
+import AdminNav from "./AdminNav";
 import LogoutButton from "./LogoutButton";
 
 export const dynamic = "force-dynamic";
@@ -22,27 +23,8 @@ export default async function DashboardLayout({
             Administrace akcí
           </Link>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            <Link href="/admin" className="text-accent hover:underline">
-              Akce
-            </Link>
-            {hasContentOutputs ? (
-              <Link href="/admin/vystupy" className="text-accent hover:underline">
-                Výstupy
-              </Link>
-            ) : null}
-            <Link href="/admin/indikatory" className="text-accent hover:underline">
-              Indikátory
-            </Link>
-            <Link href="/admin/plneni" className="text-accent hover:underline">
-              Plnění
-            </Link>
-            <Link href="/admin/sdp" className="text-accent hover:underline">
-              SDP
-            </Link>
-            <Link href="/admin/kontrola" className="text-accent hover:underline">
-              Kontrola ZoR
-            </Link>
-            <span className="text-muted">{user.email}</span>
+            <AdminNav hasContentOutputs={hasContentOutputs} />
+            <span className="border-l-2 border-dark pl-4 text-muted">{user.email}</span>
             <LogoutButton />
           </div>
         </div>

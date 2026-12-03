@@ -128,7 +128,8 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
   (akce Flowmakers) vracejí bez parametru 404 – ověřit, jestli je NaZemi bude
   do AMOS zadávat.
 - [x] Vizuál podle webu NaZemi v administraci i na veřejných stránkách,
-  stránka akce s tmavě hnědým úvodním blokem, inverzní favicon administrace.
+  stránka akce s tmavě hnědým úvodním blokem, inverzní favicon administrace,
+  menu administrace se zvýrazněnou aktuální sekcí.
 - [ ] Komentáře v kódu zmiňují `akce.faktaoklimatu.cz`
   (`src/app/[code]/page.tsx`, `src/app/akce/[slug]/qr/page.tsx`,
   `src/lib/events.ts`). Funkčně nevadí.
