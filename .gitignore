@@ -37,3 +37,4 @@ serviceAccountKey.json
 
 # lokální emulátory
 .emulator-data/
+*-debug.log
