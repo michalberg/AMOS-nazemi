@@ -222,13 +222,13 @@ do odkazů, QR kódů a textů e-mailů při založení akce.
   obecnější otázka zpětné vazby, hláška při prázdném načtení dat dílu,
   zvýraznění aktuální sekce v menu administrace (bez barev NaZemi),
   předvyplnění výchozí věkové skupiny ve formuláři akce i dílu, mírnější
-  upozornění na účastníky bez kontaktu, tlačítko s testovacími daty, výchozí
-  právě skončené období ZoR, texty jen k funkcím projektu (`PROJECT_HAS_*`),
-  úvodní věty stránek a Nápověda, přejmenování na Online výstupy a díly,
-  popisky formuláře akce, načtení obrázku pro sdílení ze stránky akce.
-  Nepřebírat: hlášky u Facebooku a Instagramu, automatické započítání
-  samostatných dílů (FoK má obsah jen jako série), vizuál a načítání
-  z kalendáře NaZemi.
+  upozornění na účastníky bez kontaktu, výchozí právě skončené období ZoR,
+  texty jen k funkcím projektu (`PROJECT_HAS_*`), popisky formuláře akce,
+  načtení obrázku pro sdílení ze stránky akce.
+  Nepřebírat: názvy v menu (Online výstupy, díly), úvodní věty stránek
+  a stránku Nápověda, tlačítko s testovacími daty, hlášky u Facebooku
+  a Instagramu, automatické započítání samostatných dílů (FoK má obsah jen
+  jako série), vizuál a načítání z kalendáře NaZemi.
 
 ## Později
 
