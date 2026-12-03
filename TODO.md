@@ -80,8 +80,8 @@ U každé otázky je uvedeno, co je v AMOS nastaveno teď.
 14. **Stránka projektu na nazemi.cz**, na kterou mají vést odkazy ze stránek
     akcí a e-mailů. Teď vedou na úvodní stránku webu.
 15. **Newsletter.** NaZemi má čtyři newslettery, některé v Mailchimpu. AMOS
-    umí souhlas s newsletterem zapsat jen do jednoho seznamu v Ecomailu,
-    zápis do Mailchimpu by se dal doplnit. Možnosti:
+    nyní umí přihlásit jen do jednoho newsletteru v Ecomailu, přihlašování
+    do Mailchimpu by se dalo doplnit. Možnosti:
     - souhlas s newsletterem na přihláškách nenabízet (nejjednodušší, stačí
       vypnout v nastavení),
     - nabízet jeden newsletter, do kterého se zapíší přihlášení ze všech akcí,
