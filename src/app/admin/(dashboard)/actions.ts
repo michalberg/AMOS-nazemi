@@ -40,6 +40,7 @@ import {
 } from "@/lib/types";
 import { nameKey, slugify } from "@/lib/utils";
 import { getOutput, hasMultipleSeriesRuns, needsManualCompletion } from "@/lib/zpp";
+import { clearDemoData, demoDataCount, demoDataEnabled, seedDemoData } from "@/lib/demoData";
 import { todayIso } from "@/lib/reportingData";
 import { saveGoodPractice } from "@/lib/goodPractice";
 import { GOOD_PRACTICE_STATUSES, type GoodPracticeStatus } from "@/lib/types";
@@ -811,4 +812,31 @@ function zodToState(error: import("zod").ZodError): EventFormState {
     fieldErrors[String(issue.path[0])] = issue.message;
   }
   return { ok: false, error: "Zkontrolujte prosím formulář.", fieldErrors };
+}
+
+// --- testovací data (jen emulátor nebo DEMO_DATA_ENABLED=true) ---
+
+export interface DemoDataState {
+  ok: boolean;
+  message?: string;
+  error?: string;
+}
+
+export async function seedDemoDataAction(_prev: DemoDataState): Promise<DemoDataState> {
+  await requireAdmin();
+  if (!demoDataEnabled()) return { ok: false, error: "Testovací data jsou v této instanci vypnutá." };
+  if ((await demoDataCount()) > 0) {
+    return { ok: false, error: "Testovací data už v systému jsou. Nejdřív je smažte." };
+  }
+  const r = await seedDemoData();
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: `Vytvořeno ${r.events} akcí, ${r.registrations} účastí a ${r.items} dílů.` };
+}
+
+export async function clearDemoDataAction(_prev: DemoDataState): Promise<DemoDataState> {
+  await requireAdmin();
+  if (!demoDataEnabled()) return { ok: false, error: "Testovací data jsou v této instanci vypnutá." };
+  const r = await clearDemoData();
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: `Smazáno ${r.events} akcí (i s účastníky a zpětnou vazbou) a ${r.items} dílů.` };
 }

@@ -93,6 +93,11 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
   a `NEXT_PUBLIC_FIREBASE_*` v `apphosting.yaml`.
 - [ ] GitHub repozitář převést na účet NaZemi (*Settings → Transfer ownership*)
   a upravit `sourceCodeUrl`.
+- [ ] **Testovací data vypnout.** Až NaZemi testovací instanci vyzkouší:
+  smazat testovací data tlačítkem v administraci, nastavit
+  `DEMO_DATA_ENABLED` v `apphosting.yaml` na `"false"` a nasadit. Pak lze
+  odstranit i panel a `src/lib/demoData.ts`, pokud nebude potřeba pro lokální
+  vývoj (tam funguje automaticky proti emulátoru).
 - [ ] Ochrana osobních údajů: ověřit, že zásady na nazemi.cz pokrývají tento
   účel zpracování (`gdprPolicyUrl`).
 
@@ -140,7 +145,8 @@ Teď jsou nastavené vývojové hodnoty Michala Berga (Fakta o klimatu).
   vazby, hláška při prázdném načtení dat dílu, zvýraznění aktuální sekce
   v menu administrace (bez barev NaZemi), předvyplnění výchozí věkové
   skupiny podle typu ve formuláři akce i dílu, mírnější upozornění na
-  účastníky bez kontaktu. Nepřebírat: hlášky u Facebooku
+  účastníky bez kontaktu, tlačítko s testovacími daty (generuje se
+  z konfigurace, funguje pro každou organizaci). Nepřebírat: hlášky u Facebooku
   a Instagramu (FoK je nepoužívá), automatické započítání samostatných dílů
   (FoK má obsah jen jako série), vizuál a načítání z kalendáře NaZemi.
 - [ ] Načítání akcí z URL: odkazy z kalendáře s parametrem `?site=flowmakers`

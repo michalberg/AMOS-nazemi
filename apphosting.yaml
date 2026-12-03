@@ -42,6 +42,12 @@ env:
     availability: [BUILD, RUNTIME]
 
   # ---- Admin / provoz ----
+  # NaZemi: tlačítko „Naplnit testovacími daty“ v administraci (testovací
+  # instance). Před prvními skutečnými přihláškami smazat testovací data
+  # a nastavit na "false" (viz TODO.md).
+  - variable: DEMO_DATA_ENABLED
+    value: "true"
+    availability: [RUNTIME]
   - variable: ADMIN_ALLOWED_DOMAIN
     value: faktaoklimatu.cz
     availability: [RUNTIME]

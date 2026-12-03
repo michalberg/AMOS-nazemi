@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { listEvents } from "@/lib/events";
+import { demoDataCount, demoDataEnabled } from "@/lib/demoData";
+import DemoDataPanel from "./DemoDataPanel";
 import { EVENT_TYPE_LABELS } from "@/lib/types";
 import { formatEventDate, isRegistrationClosed } from "@/lib/utils";
 
@@ -8,6 +10,8 @@ export const dynamic = "force-dynamic";
 export default async function AdminEventsPage() {
   const events = await listEvents();
   const now = new Date();
+  // Testovací data jen proti emulátoru nebo s DEMO_DATA_ENABLED=true.
+  const demoCount = demoDataEnabled() ? await demoDataCount() : null;
 
   return (
     <div>
@@ -75,6 +79,7 @@ export default async function AdminEventsPage() {
           </table>
         </div>
       )}
+      {demoCount !== null ? <DemoDataPanel count={demoCount} /> : null}
     </div>
   );
 }

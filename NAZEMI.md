@@ -224,6 +224,19 @@ evaluaci). ŘO ale potvrdil, že kontakt nemusí mít úplně každý, takže up
 se zobrazí, až když kontakt chybí u více než poloviny účastníků akce. Hranici
 jde změnit na jednom místě v `checks.ts`.
 
+**Testovací data** (`src/lib/demoData.ts`, `src/app/admin/(dashboard)/DemoDataPanel.tsx`,
+akce `seedDemoDataAction` a `clearDemoDataAction` v `actions.ts`, panel na
+úvodní stránce administrace, pole `demo` v `EventDoc` a `OutputItemDoc`).
+Tlačítko „Naplnit testovacími daty“ vytvoří z konfigurace výstupů ukázkové
+akce ke všem výstupům typu akce (jedna budoucí s otevřenou přihláškou, ostatní
+proběhlé s vymyšlenými účastníky, kteří se na akcích opakují), díly ke všem
+obsahovým výstupům, zpětnou vazbu a několik typických chyb pro Kontrolu ZoR.
+Tlačítko „Smazat testovací data“ odstraní jen záznamy s příznakem `demo`
+(registrace a zpětnou vazbu podle akce), ručně zadaná data zůstanou. Panel se
+zobrazí jen proti emulátoru nebo s `DEMO_DATA_ENABLED=true` a server to hlídá
+i v akcích. Je určený pro vyzkoušení testovací instance NaZemi a po
+vyzkoušení se vypne (TODO.md).
+
 **Horní menu administrace** (`src/app/admin/(dashboard)/AdminNav.tsx`, úprava
 `layout.tsx`, styly `.admin-nav` v `globals.css`). Odkazy menu jsou v nové
 klientské komponentě, která podle adresy označí aktuální sekci

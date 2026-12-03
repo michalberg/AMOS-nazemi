@@ -89,6 +89,7 @@ export interface EventDoc {
   confirmationEmailText: string;
   substituteEmailText: string;
   participantCount: number; // počet aktivních účastníků (status === participant)
+  demo?: boolean; // testovací data (src/lib/demoData.ts), mažou se tlačítkem v administraci
   createdAt: number; // epoch ms
 }
 
@@ -256,6 +257,7 @@ export interface OutputItemDoc {
   reach?: ReachEntry[]; // SDP OPJAK_RgŠ30 – dosah/interakce po platformách
   topic?: string; // zastaralé – téma (RgŠ27) se nově bere ze série v config/projekt.ts
   durationMinutes?: number; // délka dílu (podcast, video) – kontrola rozsahu dle ZPP
+  demo?: boolean; // testovací data (src/lib/demoData.ts)
   createdAt: number; // epoch ms
 }
 
