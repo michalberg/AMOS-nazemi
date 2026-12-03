@@ -40,14 +40,16 @@ Fakta o klimatu vykazují například podcast jako jednu sérii o 25 dílech, kt
 se do 510 172 započte jednou. NaZemi uvádějí u zpravodajů, příspěvků na
 sociálních sítích, populárně naučných textů a stránek webové knihovny četnost
 po kusech (25, 50, 5 a 30), takže každý kus je samostatná osvětová akce. Proto
-mají tyto výstupy `runs` rovné počtu kusů a `unitsPerRun: 1`. Současný kód je
-přesto bere jako série a každý kus se musí ručně uzavřít na stránce Plnění
-výstupů; úprava je navržená v TODO.md.
+mají tyto výstupy `runs` rovné počtu kusů a `unitsPerRun: 1`. Každý kus se do
+510 172 započítá sám k datu zveřejnění, bez ručního uzavírání (viz Úpravy kódu).
+Mezi zdroji dosahu je kromě Ecomailu i Mailchimp, protože Podrobný popis
+uvádí oba nástroje.
 
 Generace symbiocén, Akademie transformace a Inspirační fórum jsou vícedenní
 akce (`multiDay`). Jeden běh programu je v AMOS jedna akce a do 510 172 se
 započítá k datu svého konce, stejně jako Akademie ochrany klimatu u Fakt o
-klimatu.
+klimatu. Jedna registrace a jedna prezenční listina na celý běh; jestli ŘO
+nechce docházku za každé setkání, je otevřená otázka v TODO.md.
 
 ## Funkce, které NaZemi nevyužívá
 

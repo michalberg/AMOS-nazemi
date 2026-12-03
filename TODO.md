@@ -35,6 +35,38 @@ už nejsou zajímavé.
 - [ ] **Metodika GreenComp (4.2.0.1).** ZPP ji vede v tabulce Výstupy aktivity 4
   a započítává do 510 172 (190 + 1 = 191). Číslo výstupu `4.2.0.1` jsem zvolil
   sám, v ZPP je jen „4.2“. Ověřit, jak ji vykazovat.
+- [ ] **Generace symbiocén a Akademie transformace: jak dokládat docházku.**
+  Běh je v AMOS jedna vícedenní akce od prvního do posledního setkání
+  (GS 5 víkendovek čt–ne, AT 2 víkendy a 4 jednodenní setkání, k tomu
+  nejméně 3 setkání s mentory). Účastníci se registrují jednou, je jedna
+  prezenční listina a jeden počet podpisů. Ověřit, jestli ŘO chce listinu za
+  každé setkání nebo den. Pokud ano: buď tisknout prázdnou listinu za každé
+  setkání a archivovat mimo AMOS, nebo upravit AMOS (série vícedenních
+  setkání s jednou registrací na celý běh, docházka po setkáních). Totéž
+  v menším u třídenního Inspiračního fóra. Patří setkání s mentory do
+  programu jako akce, nebo se nevykazují?
+- [ ] **Délka akcí proti ZPP.** AMOS hlásí chybu u akce kratší než rozsah
+  v ZPP. Přednášky a semináře (4.2.1.1): ZPP 2 hodiny, Podrobný popis
+  počítá i s přednáškami 60–90 min. Participativní setkání (4.2.4.2): ZPP
+  4 hodiny, Podrobný popis „v průměru 4 hodiny“. ŘO porovnává každou akci
+  zvlášť, kratší akce tedy hrozí neuznáním. Probrat s NaZemi, případně
+  změna parametru výstupu.
+- [ ] **Akce na cizích akcích** (přednášky na festivalech a ve školách,
+  participativní setkání na festivalech s průměrně 50 lidmi). AMOS to umí:
+  akce s uzavřenou registrací (není na úvodní stránce), prázdná prezenční
+  listina, hromadné přidání účastníků i bez e-mailu, počet podpisů. Pro
+  525 105 je ale potřeba jméno a věková kategorie každého účastníka,
+  a AMOS upozorní na chybějící e-maily (RoPD 20.2). Ověřit, že NaZemi s tím
+  na festivalech počítá.
+- [ ] **Kampaň na sociálních sítích (4.2.1.3)** běží na dvou profilech
+  NaZemi a Generace symbiocén má vlastní Instagram. Ověřit, jestli příspěvky
+  z účtu GS patří do 50 příspěvků. Stejný příspěvek na Facebooku
+  i Instagramu se zadává jednou, s dosahem za obě sítě.
+- [ ] **Zpravodaje (4.2.1.2)** potřebují URL: odkaz na webovou verzi
+  z Ecomailu nebo Mailchimpu.
+- [ ] **Webová knihovna (4.2.1.5):** jedna URL = jeden díl, opakovaná
+  aktualizace téže stránky se tedy započítá jen jednou. Ověřit, že to
+  odpovídá tomu, jak NaZemi počítá 30 stránek.
 - [ ] **Rozpad cíle 525 105 (1880 osob)** podle výstupů. Doplněno, kde ho
   dokumenty uvádějí: přednášky 1000, GS 40, AT 40, fórum 80, exkurze 50,
   participativní setkání 500, celkem 1710. U pobytů venku dokumenty uvádějí jen

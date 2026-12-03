@@ -415,6 +415,7 @@ export const ZOR_SCHEDULE: ZorScheduleConfig = {
 export const REACH_SOURCES = [
   "Google Analytics",
   "Ecomail",
+  "Mailchimp",
   "Instagram",
   "Facebook",
 ] as const;
