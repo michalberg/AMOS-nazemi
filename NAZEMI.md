@@ -155,6 +155,11 @@ a lektory, jako stránky akcí na webu NaZemi. Popis akce následuje pod ním
 volně jako text, bez karty. Komponenta `MetaItem` nahrazena `HeroItem`. Při
 přebírání oprav z verze Fakt o klimatu se v tomto souboru dají čekat konflikty.
 
+**Favicon administrace** (`src/app/admin/layout.tsx`,
+`public/logo-icon-nazemi-admin.svg`). Administrace má inverzní ikonu (hnědý
+symbol na světlém pozadí), aby se v prohlížeči odlišila od veřejných stránek.
+Nový soubor layoutu jen nastavuje ikonu, ve verzi Fakt o klimatu neexistuje.
+
 Každá další úprava kódu se sem zapíše i s důvodem.
 
 ## Lokální vývoj bez Google Cloudu
